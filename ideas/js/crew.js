@@ -7,15 +7,17 @@ const JOBS = {
   app: { plan: "an app for the crew", parts: [["today", ["row", "row", "row", "button"]], ["one job", ["pic", "big", "line", "button"]], ["photos", ["pic", "pic", "button"]]], outs: ["tests", "App Store", "Google Play"] },
   workflow: { plan: "orders that file themselves", parts: [["email", ["line", "line", "short", "row"]], ["sheet", ["cells", "cells", "cells"]], ["text", ["bubble", "reply", "bubble"]]], outs: ["tests pass", "running"] },
 };
-const TALL = { big: 1.1, line: 0.55, short: 0.55, button: 1, row: 1.05, pic: 2.5, cells: 1.15, bubble: 1.4, reply: 1 };
+const TALL = { big: 1.1, line: 0.55, short: 0.55, button: 1.1, row: 1.35, pic: 3, cells: 1.5, bubble: 1.4, reply: 1 };
 
 // Lays the blocks of one part down a card. A redo tries them in another order.
 function blocks(list, version) {
   const order = list.map((_, i) => list[(i + version) % list.length]);
-  let y = 0.75;
+  const full = order.reduce((sum, kind) => sum + TALL[kind], 0);
+  const gap = Math.min(1.1, (9.4 - 1.8 - full) / (order.length - 1));
+  let y = 0.9;
   return order.map((kind) => {
     const block = { kind, y, h: TALL[kind] };
-    y += TALL[kind] + 0.42;
+    y += TALL[kind] + gap;
     return block;
   });
 }
