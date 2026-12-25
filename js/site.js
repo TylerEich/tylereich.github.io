@@ -184,8 +184,13 @@ function steps(root) {
       z,
     );
   };
-  const home = (who) =>
-    go(who, { 1: -60, 2: -26, 3: 8, me: 126 }[who], who === "me" ? 104 : 126);
+  const wide = matchMedia("(min-width: 1000px)");
+  const home = (who) => {
+    const x = wide.matches
+      ? { 1: -60, 2: -26, 3: 8, me: 126 }
+      : { 1: -30, 2: 18, 3: 66, me: 120 };
+    go(who, x[who], who === "me" ? 84 : 126);
+  };
   // One helper, one part: walk over, build it, carry it in, set it down.
   const job = (who, n, at, line) => [
     [at, () => stand(who, n, true)],

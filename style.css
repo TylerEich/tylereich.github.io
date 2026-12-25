@@ -249,6 +249,11 @@ h3 {
     display: none;
   }
 }
+@media (max-width: 359px) {
+  .top a.opt2 {
+    display: none;
+  }
+}
 
 /* first screen */
 .hero > .wrap {
@@ -864,11 +869,12 @@ figcaption {
   transition: transform 1.3s cubic-bezier(0.5, 0, 0.2, 1);
 }
 .bench.run .floor {
-  --fs: 0.56;
-  --rx: 48deg;
+  --fs: 0.6;
+  --rx: 42deg;
   --rz: -20deg;
-  --lw: 2.4px;
-  transform: translate(0, 4cqw) scale(0.56) rotateX(48deg) rotateY(0)
+  --lw: 2.2px;
+  --label: 12px;
+  transform: translate(0, 1cqw) scale(0.6) rotateX(42deg) rotateY(0)
     rotateZ(-20deg);
 }
 .pane {
@@ -1064,28 +1070,28 @@ figcaption {
 }
 /* where each part is built: above and below the sheet on phones */
 [data-n="title"] {
-  --fx: -34;
+  --fx: -20;
   --fy: -48;
 }
 [data-n="dates"] {
-  --fx: -50;
+  --fx: -38;
   --fy: -28;
 }
 [data-n="pay"] {
-  --fx: 46;
-  --fy: -22;
+  --fx: 56;
+  --fy: -24;
 }
 [data-n="part"] {
-  --fx: 72;
-  --fy: 142;
+  --fx: 34;
+  --fy: 130;
 }
 [data-n="note"] {
-  --fx: -32;
-  --fy: 132;
+  --fx: -64;
+  --fy: 130;
 }
 [data-n="send"] {
-  --fx: 66;
-  --fy: 160;
+  --fx: 34;
+  --fy: 150;
 }
 .pin {
   --tall: 15;
@@ -1200,6 +1206,8 @@ figcaption {
   }
   .bench.run .floor {
     --fs: 0.77;
+    --rx: 48deg;
+    --label: 14px;
     --lw: 2px;
     transform: translate(0, 2cqw) scale(0.77) rotateX(48deg) rotateY(0)
       rotateZ(-20deg);
@@ -1257,16 +1265,19 @@ figcaption {
 .line3 {
   container-type: size;
   position: relative;
-  aspect-ratio: 100/100;
+  aspect-ratio: 100/104;
 }
 .line3 .floor {
-  --u: 0.36cqw;
-  --rx: 56deg;
-  --rz: -16deg;
+  --u: 0.33cqw;
+  --rx: 50deg;
+  --rz: -14deg;
   --label: 13px;
   --tag: var(--on-paper);
   --tag-ink: var(--paper);
-  transform: translate(-33cqw, -36cqw) rotateX(56deg) rotateZ(-16deg);
+  transform: translate(-25cqw, -41cqw) rotateX(50deg) rotateZ(-14deg);
+}
+.line3 .view {
+  perspective: 520cqw;
 }
 .road {
   left: calc(-28 * var(--u));
@@ -1352,6 +1363,19 @@ figcaption {
   --tall: 60;
   left: 0;
   top: calc(var(--y) * var(--u));
+}
+/* beside its arch on phones, above it where there is room */
+@media (max-width: 759px) {
+  .sign:not(.spot) {
+    --tall: 38;
+    left: calc(42 * var(--u));
+  }
+  .sign:not(.spot) b {
+    translate: 50% 0;
+  }
+  .spot {
+    --label: 12px;
+  }
 }
 .sign b::before {
   content: "";
@@ -1522,8 +1546,12 @@ figcaption {
     aspect-ratio: 100/42;
     margin-inline: calc(-1 * var(--side));
   }
+  .line3 .view {
+    perspective: 260cqw;
+  }
   .line3 .floor {
     --u: 0.2cqw;
+    --rx: 56deg;
     --rz: -62deg;
     --label: 15px;
     transform: translate(-36cqw, -8.6cqw) rotateX(56deg) rotateZ(-62deg);
@@ -1542,10 +1570,10 @@ figcaption {
 
 /* an app taken apart: each layer lines up with the skills that make it */
 .layers {
-  --row: 172px;
+  --row: 158px;
   --lift: 1;
   display: grid;
-  grid-template-columns: 38% minmax(0, 1fr);
+  grid-template-columns: 42% minmax(0, 1fr);
   column-gap: 28px;
   margin-top: var(--part);
 }
@@ -1687,6 +1715,7 @@ figcaption {
 }
 @media (min-width: 760px) {
   .layers {
+    grid-template-columns: 38% minmax(0, 1fr);
     --row: 164px;
     column-gap: 56px;
     margin-top: calc(var(--part) + 48px);
