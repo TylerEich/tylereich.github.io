@@ -286,7 +286,7 @@ function arrows() {
       : arrow([[30, 14], [24, 30], [26, 48], [36, 64]], 12);
     const label =
       w > 60
-        ? letters(node.dataset.label, across ? { size: 22, x: w / 2, y: h / 2 - 30, align: 0.5 } : { size: 22, x: 56, y: 46 })
+        ? letters(node.dataset.label, across ? { size: w > 100 ? 22 : 18, x: w / 2, y: h / 2 - 28, align: 0.5 } : { size: 22, x: 56, y: 46 })
         : [];
     if (Hand.still) draw(svg, [...strokes, ...label]);
     else Hand.seen(node, 0.6, () => draw(svg, [...strokes, ...label], { at: 900, speed: 420, pause: 20 }));
@@ -365,8 +365,8 @@ function board() {
     curve([[15 * q, 2.6 * q], [16 * q, 3.6 * q], [18.4 * q, 3.9 * q], [19 * q, 5.1 * q]]),
   ];
   const outs = ["web", "App Store", "Google Play"];
-  const outAt = [0, 5.6, 13].map((x) => x * q);
-  const outBox = (n) => [box(outAt[n], 18.7 * q, 1.1 * q, 1.1 * q, 2), ...letters(outs[n], { size: q * 1.3, x: outAt[n] + 1.7 * q, y: 19.7 * q })];
+  const outAt = [0, 5, 12.6].map((x) => x * q);
+  const outBox = (n) => [box(outAt[n], 18.7 * q, 1.1 * q, 1.1 * q, 2), ...letters(outs[n], { size: q * 1.2, x: outAt[n] + 1.6 * q, y: 19.7 * q })];
   const pass = (n) => tick(at(2) + 1.1 * q, top + (3 + n * 1.4) * q, q * 0.75);
   const sent = (n) => tick(outAt[n] + 0.2 * q, 19.6 * q, q * 1.15);
 
@@ -467,7 +467,8 @@ function trail() {
     curve([[2, h], [2, r], [r * 0.3, r * 0.3], [r, 2], [w - r, 2], [w - r * 0.3, r * 0.3], [w - 2, r], [w - 2, h]].flatMap((p, i, all) => (i && all[i - 1] ? [[(all[i - 1][0] + p[0]) / 2, (all[i - 1][1] + p[1]) / 2], p] : [p]))),
     line(6, 184 * k, w - 6, 184 * k),
   ];
-  const title = letters("Fort Wayne Trails", { size: 52 * k * 1.25, x: 172 * k, y: 104 * k });
+  const name = "Fort Wayne Trails";
+  const title = letters(name, { size: (490 * k) / Hand.measure(name, 1), x: 172 * k, y: 106 * k });
   const badge = [poly([[34 * k, 40 * k], [140 * k, 40 * k], [140 * k, 110 * k], [88 * k, 146 * k], [34 * k, 110 * k], [34 * k, 40 * k]])];
   if (Hand.still) {
     draw(svg, [...shell, ...badge, ...title, ...roads], { tool: "pencil" });
@@ -489,9 +490,35 @@ function lists() {
     const svg = el("svg", { width: 24, height: 32, "aria-hidden": "true" }, li);
     draw(svg, [ring(10, 17, 11), ...letters(String(i + 1), { size: 18, x: 10, y: 24, align: 0.5 })]);
   });
-  $$(".boxes li").forEach((li) => {
-    const svg = el("svg", { width: 24, height: 32, "aria-hidden": "true" }, li);
+  // Tick a box and it goes in the email.
+  const mail = $(".mail a");
+  const href = mail.href;
+  const ticked = new Set();
+  $$(".boxes li").forEach((li, i, all) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("role", "checkbox");
+    button.setAttribute("aria-label", li.dataset.ask);
+    li.prepend(button);
+    const svg = el("svg", { width: 24, height: 32, "aria-hidden": "true" }, button);
     draw(svg, [box(1, 8, 16, 16, 2)]);
+    let mark;
+    const set = (on) => {
+      button.setAttribute("aria-checked", on);
+      ticked[on ? "add" : "delete"](i);
+      if (on) {
+        mark = draw(svg, [tick(3, 21, 17)], { speed: 150 }).g;
+        mark.style.strokeWidth = "2.6px";
+      } else mark?.remove();
+      const list = all.filter((_, n) => ticked.has(n)).map((one) => `- ${one.dataset.ask}`);
+      mail.href = list.length
+        ? `${href}&body=${encodeURIComponent(`Hi Tyler,\n\nI could use a hand with:\n${list.join("\n")}\n\n`)}`
+        : href;
+    };
+    set(false);
+    li.addEventListener("click", ({ target }) => {
+      if (!target.closest("a")) set(!ticked.has(i));
+    });
   });
 }
 

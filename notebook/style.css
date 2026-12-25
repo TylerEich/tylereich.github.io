@@ -9,7 +9,7 @@
   color-scheme: light dark;
   --d: 16px;
   --paper: light-dark(#fdfdfc, #15171b);
-  --dot: light-dark(#c6cad2, #3a3f48);
+  --dot: light-dark(#cfd3da, #353a43);
   --ink: light-dark(#1c2a4d, #e3e9f7);
   --pencil: light-dark(#8a8f99, #7e8591);
   --cols: 70;
@@ -97,6 +97,7 @@ svg {
   opacity: 0.45;
 }
 .sketch svg,
+.boxes button svg,
 .board svg,
 .race svg,
 .to svg {
@@ -210,7 +211,7 @@ main > .open + * {
   margin-top: var(--d);
 }
 .steps li > svg,
-.boxes li > svg {
+.boxes button {
   position: absolute;
   left: 0;
   top: 0;
@@ -237,7 +238,12 @@ main > .open + * {
 .lists li + li {
   margin-top: var(--d);
 }
+.tip {
+  margin-top: calc(2 * var(--d));
+  --nib: 1.3px;
+}
 .boxes li {
+  cursor: pointer;
   position: relative;
   padding-left: calc(2 * var(--d));
 }
