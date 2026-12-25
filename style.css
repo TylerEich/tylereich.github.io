@@ -422,6 +422,12 @@ h1 span::before {
   .second .story:last-child {
     grid-column: auto;
   }
+  .second {
+    align-items: start;
+  }
+  #trails .beat {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
 }
 
 /* the 3D stage. All device sizes are in --s, a share of the stage, and the
@@ -443,7 +449,7 @@ h1 span::before {
 .view {
   position: absolute;
   inset: 0;
-  perspective: max(900px, 150cqw);
+  perspective: 260cqw;
 }
 .rig {
   --s: 1cqw;
@@ -800,7 +806,7 @@ summary:hover {
   font-size: calc(4.4 * var(--u));
   line-height: 1.15;
   transform-style: preserve-3d;
-  transform: perspective(1100px) rotateX(4deg) rotateY(-9deg);
+  transform: perspective(300cqw) rotateX(4deg) rotateY(-9deg);
   transition:
     transform 1.1s cubic-bezier(0.5, 0, 0.2, 1),
     background 0.6s,
@@ -812,7 +818,7 @@ summary:hover {
     0 0 0 1.5px var(--ln),
     0 0 0 1.5px #0000,
     0 0 0 #0000;
-  transform: perspective(1100px) translateX(-13cqw) rotateX(36deg)
+  transform: perspective(300cqw) translateX(-13cqw) rotateX(36deg)
     rotateZ(-10deg);
 }
 .bk {
