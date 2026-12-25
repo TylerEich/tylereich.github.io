@@ -3,76 +3,40 @@
   <head>
     <meta charset="UTF-8" />
     <title>Share image</title>
-    <!-- Source for og.png, 1200x630. Render with: node scripts/render-og.mjs -->
     <style>
-      @page {
-        size: 1200px 630px;
-        margin: 0;
-      }
       @font-face {
-        font-family: "Space Grotesk";
-        font-weight: 300 700;
-        src: url("../fonts/space-grotesk-latin-wght.woff2") format("woff2");
+        font-family: "Libre Franklin";
+        src: url("../fonts/libre-franklin-latin-wght.woff2") format("woff2");
+        font-weight: 100 900;
       }
       body {
-        margin: 0;
-        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-sizing: border-box;
         width: 1200px;
         height: 630px;
-        overflow: hidden;
-        background: #17479e;
-        color: #fff;
-        font-family: "Space Grotesk", sans-serif;
-      }
-      img {
-        position: absolute;
-        left: 612px;
-        top: 40px;
-        width: 640px;
-      }
-      .line {
-        position: absolute;
-        left: 0;
-        width: 1200px;
-        height: 1px;
-        background: #fff;
-        opacity: 0.3;
-      }
-      h1 {
-        position: absolute;
-        left: 64px;
-        top: 112px;
         margin: 0;
-        font-size: 98px;
-        font-weight: 700;
-        line-height: 90px;
-        letter-spacing: -5px;
+        padding: 64px 72px 60px;
+        background: #16294a;
+        color: #fff;
+        font: 400 32px/1.3 "Libre Franklin";
       }
       p {
-        position: absolute;
-        left: 68px;
         margin: 0;
       }
-      .sub {
-        top: 416px;
-        width: 480px;
-        font-size: 31px;
-        line-height: 40px;
-      }
-      .name {
-        top: 524px;
-        padding: 9px 16px;
-        background: #ffd84d;
-        color: #0b1d45;
-        font-size: 25px;
-        font-weight: 700;
+      h1 {
+        margin: 0;
+        font-size: 136px;
+        font-weight: 600;
+        letter-spacing: -0.036em;
+        line-height: 1;
       }
     </style>
   </head>
   <body>
-    <img src="og-devices.webp" alt="" />
-    <h1>Need<br />a guy?<br />I’m your guy.</h1>
-    <p class="sub">Websites and apps. Built, finished or fixed.</p>
-    <p class="name">tylereich.com</p>
+    <p style="font-weight: 600">Tyler Eich</p>
+    <h1>Good software<br />from one guy.</h1>
+    <p>Apps and websites for small businesses</p>
   </body>
 </html>

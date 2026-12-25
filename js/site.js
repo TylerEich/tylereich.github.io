@@ -48,10 +48,10 @@ const words = {
   lunch: { is: "On lunch", note: "Enjoy your lunch." },
   out: { is: "Clocked out", note: "See you next time." },
 };
-const describe = ({ state, since }) =>
-  since
-    ? `${words[state].is} ${state === "lunch" ? "since " : ""}${clock(since)}`
-    : "Not in yet";
+const describe = ({ state, since }) => {
+  const verb = { in: "In since", lunch: "Lunch since", out: "Out at" }[state];
+  return since ? `${verb} ${clock(since)}` : "Not in yet";
+};
 
 function drawOffice() {
   people.forEach((person, i) => {
@@ -165,7 +165,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   new IntersectionObserver(
     ([entry], observer) => {
       if (!entry.isIntersecting) return;
-      log.classList.add("go");
+      log.classList.add("drawn");
       observer.disconnect();
     },
     { rootMargin: "0px 0px -35% 0px" },

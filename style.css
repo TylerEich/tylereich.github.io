@@ -166,6 +166,11 @@ button {
   color: rgb(255 255 255 / 0.76);
   font-size: 0.9375rem;
 }
+.ground #hint {
+  color: #fff;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
 .ground :focus-visible {
   outline-color: #fff;
 }
@@ -434,6 +439,9 @@ table {
 .window tbody th {
   font-weight: 600;
 }
+.window :is(small, thead th) {
+  white-space: nowrap;
+}
 .window small {
   display: block;
   margin-top: 1px;
@@ -561,11 +569,11 @@ dd a {
 .log.wait circle {
   opacity: 0;
 }
-.log.wait.go path {
+.log.wait.drawn path {
   stroke-dashoffset: 0;
   transition: stroke-dashoffset var(--for) linear var(--at);
 }
-.log.wait.go circle {
+.log.wait.drawn circle {
   opacity: 1;
   transition: opacity 0.15s var(--at);
 }
