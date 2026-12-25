@@ -59,12 +59,13 @@ demo("tree", (root, w) => {
   const node = (text, onclick) => {
     const button = make("button", "leaf hand");
     button.type = "button";
-    say(button, text);
+    button.textContent = text;
     button.onclick = onclick;
     return button;
   };
   const why = TREE.map(({ why }, i) => node(why, () => choose(i, null)));
   reasons.replaceChildren(...why);
+  why.forEach((leaf) => say(leaf, leaf.textContent));
 
   function wire(from, to, tool, fresh) {
     const own = holder.getBoundingClientRect();
@@ -107,6 +108,7 @@ demo("tree", (root, w) => {
     const branch = pick[0] !== i || !fixes.children.length;
     root.pick = pick = [i, k];
     if (branch) fixes.replaceChildren(...TREE[i].fixes.map(({ name }, n) => node(name, () => choose(i, n))));
+    [...fixes.children].forEach((leaf) => say(leaf, leaf.dataset.said ?? leaf.textContent));
     paint(fresh);
     const sheet = $(".result", root);
     const wide = Math.min(sheet.clientWidth, 380);

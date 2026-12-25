@@ -99,6 +99,8 @@ demo("thread", (root, w) => {
   el("circle", { r: 7 }, grip);
 
   const words = $$(".mutter", root);
+  const places = tall ? [[5, 2], [30, 47], [6, 54], [40, 61]] : [[4, 5], [36, 16], [5, 86], [30, 90]];
+  words.forEach((word, i) => Object.assign(word.style, { left: `${places[i][0]}%`, top: `${(places[i][1] * h) / 100}px` }));
   const clear = $(".clear", root);
   const button = $(".act", root);
   clear.style.cssText = tall ? `left:20px;right:20px;top:${oy - 96}px;text-align:center` : `left:${Math.max(24, knot.x - 170)}px;width:${Math.min(360, ox - 60)}px;top:${h / 2 - 60}px`;

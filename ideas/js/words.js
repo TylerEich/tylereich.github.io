@@ -20,9 +20,9 @@ demo("words", (root, w) => {
     list.append(...Object.keys(LISTED).map((word) => {
       const item = make("li", "hand");
       item.dataset.word = word;
-      say(item, word.toLowerCase());
       return item;
     }));
+  $$("li", list).forEach((item) => say(item, item.dataset.word.toLowerCase()));
   function loop(a, b, tool, speed) {
     const [p, q] = [middle(a), middle(b)];
     const t = Math.atan2(q[1] - p[1], q[0] - p[0]);

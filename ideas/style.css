@@ -109,7 +109,7 @@ dt { font-size: 0.875rem; font-weight: 600; }
 .cord { stroke: var(--ink); stroke-width: 2.4px; }
 .grip circle { fill: var(--blue); }
 .grip .halo { opacity: 0.16; }
-.mutter { position: absolute; left: var(--x); top: var(--y); pointer-events: none; }
+.mutter { position: absolute; pointer-events: none; }
 #thread .mutter { color: var(--pencil); }
 #thread .mutter .ink { stroke: var(--pencil); }
 .clear { position: absolute; pointer-events: none; }
