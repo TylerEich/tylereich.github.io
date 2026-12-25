@@ -40,14 +40,14 @@
       crossorigin
     />
     <script>
-      // The devices start as drawings (js/site.js), unless the visitor asks for
-      // reduced motion.
+      // Pictures start as drawings and play when they come into view
+      // (js/site.js), unless the visitor asks for reduced motion.
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
         document.documentElement.classList.add("draw");
     </script>
-    <link rel="stylesheet" href="style.css?v=e20976b3" />
+    <link rel="stylesheet" href="style.css?v=7e162e75" />
     <script
-      src="js/site.js?v=259fbb11"
+      src="js/site.js?v=22e32a43"
       defer
       onerror="document.documentElement.classList.remove('draw')"
     ></script>
@@ -80,8 +80,8 @@
       <nav class="wrap" aria-label="Main">
         <a class="name" href="#top">Tyler Eich</a>
         <a href="#work">Work</a>
-        <a class="opt" href="#help">What I do</a>
-        <a class="opt" href="#how">How it works</a>
+        <a class="opt" href="#build">How I build</a>
+        <a class="opt" href="#skills">Skills</a>
         <a class="btn" href="mailto:me@tylereich.com?subject=Need%20a%20guy"
           >Email me</a
         >
@@ -89,247 +89,292 @@
     </header>
 
     <main id="top">
-      <div class="wrap">
-        <h1><span>Need a guy?</span><span>I’m your guy.</span></h1>
-        <div class="first">
-          <div class="intro">
-            <p class="big">
-              I build websites and apps, fix what’s broken, and finish the
-              projects that got stuck.
-            </p>
-            <a class="btn" href="mailto:me@tylereich.com?subject=Need%20a%20guy"
-              >Tell me what you need</a
-            >
-            <p class="small">I take on a few projects at a time.</p>
+      <section class="hero">
+        <div class="wrap">
+          <h1><span>Need a guy?</span><span>I’m your guy.</span></h1>
+          <div class="under">
+            <div class="intro">
+              <p class="big">
+                I build websites and apps, fix what’s broken, and finish the
+                projects that got stuck.
+              </p>
+              <a
+                class="btn"
+                href="mailto:me@tylereich.com?subject=Need%20a%20guy"
+                >Tell me what you need</a
+              >
+              <p class="small">I take on a few projects at a time.</p>
+            </div>
+            <div class="now">
+              <h2>What I’m working on now</h2>
+              <ul>
+                <li>
+                  <a href="#tracker"
+                    ><b>Business Time Tracker</b
+                    ><span>A time clock for small shops</span></a
+                  >
+                </li>
+                <li>
+                  <a href="#trails"
+                    ><b>Fort Wayne Trails</b
+                    ><span>A trail map for iPhone and Android</span></a
+                  >
+                </li>
+              </ul>
+            </div>
           </div>
+        </div>
+      </section>
 
-          <div class="track" id="track1">
-            <figure>
-              <div class="stage">
-                <div class="view">
-                  <div class="rig" id="rig1">
-                    <div class="dev tab">
-                      <div class="sh"></div>
-                      <div class="o back"></div>
-                      <div class="o mid"></div>
-                      <div class="face"></div>
-                      <div class="cam"></div>
-                      <div class="scr wire">
-                        <svg viewBox="0 0 1265 949" aria-hidden="true">
-                          <path d="M0 77H1265" />
-                          <rect x="30" y="21" width="34" height="34" rx="7" />
-                          <path class="t" d="M78 39H180M910 39H1234" />
-                          <path class="t" d="M500 176H766" />
-                          <rect
-                            class="f"
-                            x="297"
-                            y="226"
-                            width="672"
-                            height="164"
-                            rx="26"
+      <div id="work">
+        <article class="project paper" id="tracker" aria-labelledby="h-tracker">
+          <div class="wrap">
+            <header>
+              <h2 id="h-tracker">Business Time Tracker</h2>
+              <p class="lede">
+                A time clock and time-off book for small shops.
+              </p>
+            </header>
+            <div class="pair">
+              <figure class="scene" id="scene1">
+                <div class="stage">
+                  <div class="view">
+                    <div class="rig" id="rig1">
+                      <div class="dev tab">
+                        <div class="sh"></div>
+                        <div class="o back"></div>
+                        <div class="o mid"></div>
+                        <div class="face"></div>
+                        <div class="cam"></div>
+                        <div class="scr wire">
+                          <svg viewBox="0 0 1265 949" aria-hidden="true">
+                            <path d="M0 77H1265" />
+                            <rect x="30" y="21" width="34" height="34" rx="7" />
+                            <path class="t" d="M78 39H180M910 39H1234" />
+                            <path class="t" d="M500 176H766" />
+                            <rect
+                              class="f"
+                              x="297"
+                              y="226"
+                              width="672"
+                              height="164"
+                              rx="26"
+                            />
+                            <path class="t" d="M462 286H802M542 342H723" />
+                            <rect
+                              class="f"
+                              x="297"
+                              y="420"
+                              width="672"
+                              height="147"
+                              rx="22"
+                            />
+                            <path class="t" d="M542 475H723M470 524H796" />
+                            <rect
+                              class="f"
+                              x="297"
+                              y="587"
+                              width="672"
+                              height="146"
+                              rx="22"
+                            />
+                            <path class="t" d="M528 642H737M507 691H758" />
+                            <path class="t" d="M548 849H717M1133 914H1237" />
+                          </svg>
+                        </div>
+                        <div class="scr shot">
+                          <img
+                            src="img/clock.webp"
+                            width="1200"
+                            height="900"
+                            alt="Time clock on a tablet. Marcus Bell is clocked in since 7:04 AM, with big buttons for Clock out and Start lunch."
                           />
-                          <path class="t" d="M462 286H802M542 342H723" />
-                          <rect
-                            class="f"
-                            x="297"
-                            y="420"
-                            width="672"
-                            height="147"
-                            rx="22"
-                          />
-                          <path class="t" d="M542 475H723M470 524H796" />
-                          <rect
-                            class="f"
-                            x="297"
-                            y="587"
-                            width="672"
-                            height="146"
-                            rx="22"
-                          />
-                          <path class="t" d="M528 642H737M507 691H758" />
-                          <path class="t" d="M548 849H717M1133 914H1237" />
-                        </svg>
+                        </div>
+                        <div class="edge"></div>
                       </div>
-                      <div class="scr shot">
-                        <img
-                          src="img/clock.webp"
-                          width="1200"
-                          height="900"
-                          alt="Time clock on a tablet. Marcus Bell is clocked in since 7:04 AM, with big buttons for Clock out and Start lunch."
-                        />
+                      <div class="dev ph">
+                        <div class="sh"></div>
+                        <div class="o back"></div>
+                        <div class="o mid"></div>
+                        <div class="face"></div>
+                        <div class="scr wire">
+                          <svg viewBox="0 -66 771 1624" aria-hidden="true">
+                            <path d="M0 89H771" />
+                            <rect x="26" y="24" width="41" height="41" rx="8" />
+                            <path
+                              class="t"
+                              d="M82 45H357M634 45H723M26 152H271M26 200H725M26 236H166"
+                            />
+                            <rect
+                              x="26"
+                              y="284"
+                              width="719"
+                              height="748"
+                              rx="20"
+                            />
+                            <path
+                              class="t"
+                              d="M59 336H267M59 405H150M396 405H592"
+                            />
+                            <rect
+                              class="f"
+                              x="59"
+                              y="432"
+                              width="317"
+                              height="73"
+                              rx="12"
+                            />
+                            <rect
+                              class="f"
+                              x="396"
+                              y="433"
+                              width="316"
+                              height="73"
+                              rx="12"
+                            />
+                            <rect
+                              x="60"
+                              y="536"
+                              width="27"
+                              height="27"
+                              rx="4"
+                            />
+                            <path class="t" d="M102 550H310M59 609H97" />
+                            <rect
+                              class="f"
+                              x="59"
+                              y="633"
+                              width="653"
+                              height="75"
+                              rx="12"
+                            />
+                            <path d="M386 633V708" />
+                            <path class="t" d="M59 752H263" />
+                            <rect
+                              class="f"
+                              x="59"
+                              y="778"
+                              width="653"
+                              height="70"
+                              rx="12"
+                            />
+                            <rect
+                              class="f"
+                              x="59"
+                              y="875"
+                              width="653"
+                              height="70"
+                              rx="12"
+                            />
+                            <path class="t" d="M306 911H466M59 982H544" />
+                            <rect
+                              x="26"
+                              y="1060"
+                              width="719"
+                              height="560"
+                              rx="20"
+                            />
+                            <path
+                              class="t"
+                              d="M59 1111H237M59 1177H431M81 1267H321M59 1356H354M81 1448H196M59 1538H305"
+                            />
+                            <path d="M59 1310H712M59 1492H712" />
+                            <rect
+                              class="f"
+                              x="603"
+                              y="1158"
+                              width="109"
+                              height="34"
+                              rx="17"
+                            />
+                            <rect
+                              class="f"
+                              x="603"
+                              y="1337"
+                              width="109"
+                              height="34"
+                              rx="17"
+                            />
+                            <rect
+                              class="f"
+                              x="589"
+                              y="1518"
+                              width="123"
+                              height="34"
+                              rx="17"
+                            />
+                          </svg>
+                        </div>
+                        <div class="scr shot">
+                          <img
+                            src="img/timeoff.webp"
+                            width="720"
+                            height="1517"
+                            alt="The same app on a phone, with a form to request time off and a list of requests marked pending or approved."
+                          />
+                        </div>
+                        <div class="edge"></div>
                       </div>
-                      <div class="edge"></div>
-                    </div>
-                    <div class="dev ph">
-                      <div class="sh"></div>
-                      <div class="o back"></div>
-                      <div class="o mid"></div>
-                      <div class="face"></div>
-                      <div class="scr wire">
-                        <svg viewBox="0 -66 771 1624" aria-hidden="true">
-                          <path d="M0 89H771" />
-                          <rect x="26" y="24" width="41" height="41" rx="8" />
-                          <path
-                            class="t"
-                            d="M82 45H357M634 45H723M26 152H271M26 200H725M26 236H166"
-                          />
-                          <rect
-                            x="26"
-                            y="284"
-                            width="719"
-                            height="748"
-                            rx="20"
-                          />
-                          <path
-                            class="t"
-                            d="M59 336H267M59 405H150M396 405H592"
-                          />
-                          <rect
-                            class="f"
-                            x="59"
-                            y="432"
-                            width="317"
-                            height="73"
-                            rx="12"
-                          />
-                          <rect
-                            class="f"
-                            x="396"
-                            y="433"
-                            width="316"
-                            height="73"
-                            rx="12"
-                          />
-                          <rect x="60" y="536" width="27" height="27" rx="4" />
-                          <path class="t" d="M102 550H310M59 609H97" />
-                          <rect
-                            class="f"
-                            x="59"
-                            y="633"
-                            width="653"
-                            height="75"
-                            rx="12"
-                          />
-                          <path d="M386 633V708" />
-                          <path class="t" d="M59 752H263" />
-                          <rect
-                            class="f"
-                            x="59"
-                            y="778"
-                            width="653"
-                            height="70"
-                            rx="12"
-                          />
-                          <rect
-                            class="f"
-                            x="59"
-                            y="875"
-                            width="653"
-                            height="70"
-                            rx="12"
-                          />
-                          <path class="t" d="M306 911H466M59 982H544" />
-                          <rect
-                            x="26"
-                            y="1060"
-                            width="719"
-                            height="560"
-                            rx="20"
-                          />
-                          <path
-                            class="t"
-                            d="M59 1111H237M59 1177H431M81 1267H321M59 1356H354M81 1448H196M59 1538H305"
-                          />
-                          <path d="M59 1310H712M59 1492H712" />
-                          <rect
-                            class="f"
-                            x="603"
-                            y="1158"
-                            width="109"
-                            height="34"
-                            rx="17"
-                          />
-                          <rect
-                            class="f"
-                            x="603"
-                            y="1337"
-                            width="109"
-                            height="34"
-                            rx="17"
-                          />
-                          <rect
-                            class="f"
-                            x="589"
-                            y="1518"
-                            width="123"
-                            height="34"
-                            rx="17"
-                          />
-                        </svg>
-                      </div>
-                      <div class="scr shot">
-                        <img
-                          src="img/timeoff.webp"
-                          width="720"
-                          height="1517"
-                          alt="The same app on a phone, with a form to request time off and a list of requests marked pending or approved."
-                        />
-                      </div>
-                      <div class="edge"></div>
                     </div>
                   </div>
                 </div>
+                <figcaption>
+                  <p>
+                    The tablet by the door clocks people in. Their own phones
+                    ask for time off. Sample names and dates.
+                  </p>
+                  <button class="again" type="button" hidden>
+                    Take it apart
+                  </button>
+                </figcaption>
+              </figure>
+              <div class="story">
+                <dl>
+                  <div>
+                    <dt>The problem</dt>
+                    <dd>
+                      Hours get written on paper. Time off gets asked for in
+                      passing. Then someone in the office has to add it all up.
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>What I built</dt>
+                    <dd>
+                      A tablet by the door is the time clock. People type a
+                      four-digit code, then tap one big button to clock in, go
+                      to lunch or head home. They ask for time off from their
+                      own phone.
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>What it does for the shop</dt>
+                    <dd>
+                      The office approves days off, fixes a missed punch, closes
+                      the week and downloads the hours as a spreadsheet.
+                    </dd>
+                  </div>
+                </dl>
+                <p class="acts">
+                  <a
+                    href="mailto:me@tylereich.com?subject=Business%20Time%20Tracker"
+                    >Ask me about it</a
+                  >
+                </p>
               </div>
-              <figcaption>
-                The tablet by the door clocks people in. Their own phones ask
-                for time off. Sample names and dates.
-              </figcaption>
-            </figure>
+            </div>
           </div>
+        </article>
 
-          <article class="work story" id="work">
-            <h2 id="h1">Business Time Tracker</h2>
-            <p class="lede">A time clock and time-off book for small shops.</p>
-            <dl>
-              <div>
-                <dt>The problem</dt>
-                <dd>
-                  Hours get written on paper. Time off gets asked for in
-                  passing. Then someone in the office has to add it all up.
-                </dd>
-              </div>
-              <div>
-                <dt>What I built</dt>
-                <dd>
-                  A tablet by the door is the time clock. People type a
-                  four-digit code, then tap one big button to clock in, go to
-                  lunch or head home. They ask for time off from their own
-                  phone.
-                </dd>
-              </div>
-              <div>
-                <dt>What it does for the shop</dt>
-                <dd>
-                  The office approves days off, fixes a missed punch, closes the
-                  week and downloads the hours as a spreadsheet.
-                </dd>
-              </div>
-            </dl>
-            <p class="acts">
-              <a
-                href="mailto:me@tylereich.com?subject=Business%20Time%20Tracker"
-                >Ask me about it</a
-              >
-            </p>
-          </article>
-        </div>
-      </div>
-
-      <section class="paper second" aria-label="More work">
-        <div class="wrap">
-          <div class="pair">
-            <div class="track" id="track2">
-              <figure>
+        <article class="project deep" id="trails" aria-labelledby="h-trails">
+          <div class="wrap">
+            <header>
+              <h2 id="h-trails">Fort Wayne Trails</h2>
+              <p class="lede">
+                The whole trail network, on the phone in your pocket.
+              </p>
+            </header>
+            <div class="pair">
+              <figure class="scene" id="scene2">
                 <div class="stage">
                   <div class="view">
                     <div class="rig" id="rig2">
@@ -503,57 +548,162 @@
                   </div>
                 </div>
                 <figcaption>
-                  Real screens from the App Store and Google Play listings.
+                  <p>
+                    Real screens from the App Store and Google Play listings.
+                  </p>
+                  <button class="again" type="button" hidden>
+                    Take it apart
+                  </button>
                 </figcaption>
               </figure>
+              <div class="story">
+                <dl>
+                  <div>
+                    <dt>The problem</dt>
+                    <dd>
+                      Trails, bike lanes and bike routes run all over town. You
+                      want to know what’s open, what’s planned, and where to
+                      park.
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>What we built</dt>
+                    <dd>
+                      One free app for iPhone and Android. Turn on what you care
+                      about, from trailheads to restrooms to repair stands. Tap
+                      a trail to see its name, how long it is and how far away
+                      it starts. Closures, news and events are a tap away.
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>My part</dt>
+                    <dd>
+                      I help build the app and look after it, working with
+                      another developer.
+                    </dd>
+                  </div>
+                </dl>
+                <p class="acts">
+                  <a
+                    href="https://apps.apple.com/us/app/fort-wayne-trails/id6462937464"
+                    >Get it on the App Store</a
+                  ><a
+                    href="https://play.google.com/store/apps/details?id=org.fwtrails.FortWayneTrails"
+                    >Get it on Google Play</a
+                  >
+                </p>
+              </div>
             </div>
-            <article class="story">
-              <h2 id="h2">Fort Wayne Trails</h2>
-              <p class="lede">
-                The whole trail network, on the phone in your pocket.
-              </p>
-              <dl>
-                <div>
-                  <dt>The problem</dt>
-                  <dd>
-                    Trails, bike lanes and bike routes run all over town. You
-                    want to know what’s open, what’s planned, and where to park.
-                  </dd>
-                </div>
-                <div>
-                  <dt>What we built</dt>
-                  <dd>
-                    One free app for iPhone and Android. Turn on what you care
-                    about, from trailheads to restrooms to repair stands. Tap a
-                    trail to see its name, how long it is and how far away it
-                    starts. Closures, news and events are a tap away.
-                  </dd>
-                </div>
-                <div>
-                  <dt>My part</dt>
-                  <dd>
-                    I help build the app and look after it, working with another
-                    developer.
-                  </dd>
-                </div>
-              </dl>
-              <p class="acts">
-                <a
-                  href="https://apps.apple.com/us/app/fort-wayne-trails/id6462937464"
-                  >Get it on the App Store</a
-                ><a
-                  href="https://play.google.com/store/apps/details?id=org.fwtrails.FortWayneTrails"
-                  >Get it on Google Play</a
-                >
-              </p>
-            </article>
           </div>
-          <p class="sites">
-            Need a website instead? I’ve built those too, for
-            <a href="https://penamechanical.com/">Peña Mechanical</a>,
-            <a href="https://gasolineequipment.com/">Gasoline Equipment</a> and
-            CR Carpet.
-          </p>
+        </article>
+      </div>
+
+      <section class="build paper" id="build" aria-labelledby="h-build">
+        <div class="wrap">
+          <header>
+            <h2 id="h-build">AI helpers do the legwork. I make the calls.</h2>
+            <p class="lede">
+              I hand the repetitive parts to AI helpers that work side by side.
+              I check every piece myself before it ships.
+            </p>
+          </header>
+
+          <div class="demo" id="crew">
+            <div class="bench" aria-hidden="true">
+              <div class="pane">
+                <div
+                  class="bk bar"
+                  data-n="bar"
+                  style="--x: 0; --y: 0; --w: 100; --h: 6.4"
+                >
+                  <b>Time clock</b>
+                </div>
+                <div
+                  class="bk name"
+                  data-n="name"
+                  style="--x: 29; --y: 11; --w: 42; --h: 6"
+                >
+                  <b>Marcus Bell</b>
+                </div>
+                <div
+                  class="bk in"
+                  data-n="in"
+                  style="--x: 23.5; --y: 18; --w: 53; --h: 13"
+                >
+                  <b>CLOCKED IN</b><i>since 7:04 AM</i>
+                </div>
+                <div
+                  class="bk out"
+                  data-n="out"
+                  style="--x: 23.5; --y: 33.2; --w: 53; --h: 11.6"
+                >
+                  <b>Clock out</b><i>Going home</i>
+                </div>
+                <div
+                  class="bk lunch"
+                  data-n="lunch"
+                  style="--x: 23.5; --y: 47; --w: 53; --h: 11.6"
+                >
+                  <b>Start lunch</b><i>Back later today</i>
+                </div>
+                <div class="tag" data-h="1" style="--tx: 14; --ty: 68">
+                  Helper 1
+                </div>
+                <div class="tag" data-h="2" style="--tx: 38; --ty: 68">
+                  Helper 2
+                </div>
+                <div class="tag" data-h="3" style="--tx: 62; --ty: 68">
+                  Helper 3
+                </div>
+                <div class="tag me" data-h="me" style="--tx: 86; --ty: 68">
+                  Me
+                </div>
+              </div>
+            </div>
+            <div class="side">
+              <h3>One screen, start to finish</h3>
+              <ol class="log">
+                <li>
+                  <b>Me</b><span>Build the time clock’s main screen.</span>
+                </li>
+                <li><b>Helper 1</b><span>Top bar and name are in.</span></li>
+                <li><b>Helper 2</b><span>Clocked-in status is in.</span></li>
+                <li><b>Helper 3</b><span>Clock out button is in.</span></li>
+                <li><b>Helper 1</b><span>Lunch button is in.</span></li>
+                <li>
+                  <b>Me</b><span>Lunch is too small to tap. Do it over.</span>
+                </li>
+                <li>
+                  <b>Helper 1</b><span>Lunch button is full size now.</span>
+                </li>
+                <li><b>Me</b><span>That’s right. Approved.</span></li>
+              </ol>
+              <button class="again" type="button" hidden>Play it again</button>
+            </div>
+          </div>
+
+          <div class="gate" id="gate">
+            <h3>Nothing goes live until it passes.</h3>
+            <ol>
+              <li>
+                <h4>Automatic checks</h4>
+                <p class="ck"><i></i>The hours still add up</p>
+                <p class="ck"><i></i>It fits a phone and a tablet</p>
+                <p class="ck"><i></i>Nothing old broke</p>
+              </li>
+              <li>
+                <h4>My OK</h4>
+                <p class="ck"><i></i>I look it over, then say go</p>
+              </li>
+              <li>
+                <h4>Live</h4>
+                <p class="ck"><i></i>On the web</p>
+                <p class="ck"><i></i>In the App Store</p>
+                <p class="ck"><i></i>On Google Play</p>
+              </li>
+            </ol>
+            <button class="again" type="button" hidden>Play it again</button>
+          </div>
         </div>
       </section>
 
@@ -563,7 +713,13 @@
           <ul>
             <li>
               <h3>A website for your business</h3>
-              <p>Clean and fast, and it looks right on every screen.</p>
+              <p>
+                Clean and fast, and it looks right on every screen. I’ve built
+                them for
+                <a href="https://penamechanical.com/">Peña Mechanical</a>,
+                <a href="https://gasolineequipment.com/">Gasoline Equipment</a>
+                and CR Carpet.
+              </p>
             </li>
             <li>
               <h3>A project that got stuck</h3>
@@ -583,6 +739,33 @@
               <p>From a sketch to a download in both stores.</p>
             </li>
           </ul>
+        </div>
+      </section>
+
+      <section class="skills" id="skills">
+        <div class="wrap">
+          <h2>What I work with</h2>
+          <dl>
+            <div>
+              <dt>Websites and web apps</dt>
+              <dd>React, Angular, TypeScript</dd>
+            </div>
+            <div>
+              <dt>iPhone and Android apps</dt>
+              <dd>React Native</dd>
+            </div>
+            <div>
+              <dt>Servers and data</dt>
+              <dd>C#, ASP.NET, SQL, Azure</dd>
+            </div>
+            <div>
+              <dt>Getting it built and live</dt>
+              <dd>
+                AI agents, automated tests, releases to the web and both app
+                stores
+              </dd>
+            </div>
+          </dl>
         </div>
       </section>
 
