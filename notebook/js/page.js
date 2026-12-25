@@ -199,7 +199,13 @@ const sketch = (() => {
       marks.push(draw(body, [shade(x - 6, y - 6, 12, 12, 3.4)], { speed: 900 }).g);
     }
   }
-  return { outline, show, fill, now };
+  // Cross the wrong code out.
+  function wrong() {
+    const { g } = draw(body, [curve([[108, 140], [150, 136], [190, 140], [230, 135]])], { speed: 900 });
+    g.style.strokeWidth = "3px";
+    g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 900, fill: "forwards" }).finished.then(() => g.remove());
+  }
+  return { outline, show, fill, wrong, now };
 })();
 
 function drawKiosk() {
@@ -236,7 +242,10 @@ function type(key) {
     typed = "";
     show();
     if (right) go("person");
-    else dots.classList.add("no");
+    else {
+      dots.classList.add("no");
+      sketch.wrong();
+    }
   }, 260);
 }
 function punch(to) {
