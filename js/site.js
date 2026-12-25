@@ -185,7 +185,7 @@ function steps(root) {
     );
   };
   const home = (who) =>
-    go(who, { 1: -26, 2: -8, 3: 10, me: 126 }[who], who === "me" ? 104 : 128);
+    go(who, { 1: -60, 2: -26, 3: 8, me: 126 }[who], who === "me" ? 104 : 126);
   // One helper, one part: walk over, build it, carry it in, set it down.
   const job = (who, n, at, line) => [
     [at, () => stand(who, n, true)],
@@ -264,26 +264,31 @@ function steps(root) {
     scene
       .querySelectorAll(`[data-a="${n}"]`)
       .forEach((el) => el.classList.toggle(name, on));
-  const PASS = 1500; // time to go through an arch
-  const move = (at, ms, ease) => {
-    card.style.setProperty("--ms", ms + "ms");
-    card.style.setProperty("--ease", ease || "cubic-bezier(.4,0,.2,1)");
-    card.style.setProperty("--at", at);
+  // Where the phone is on the line. Each arch adds what has gone through it.
+  let y = 345,
+    trip = 0;
+  const place = (to) => {
+    y = to;
+    const through = (arch) => clamp((y + 39 - arch) / 78) * 100 + "%";
+    card.style.setProperty("--at", y.toFixed(2));
+    card.style.setProperty("--body", through(60));
+    card.style.setProperty("--shot", through(150));
   };
-  // The card is 78 long and moves 100, so its front meets the arch after 11%
-  // of the way and its end after 89%. What the arch adds follows that edge.
-  const pass = (n, y, at, adds, line) => [
-    [
-      at,
-      () => {
-        mark(n, "scan", true);
-        card.style.setProperty("--wait", PASS * 0.11 + "ms");
-        card.style.setProperty("--wipe", PASS * 0.78 + "ms");
-        if (adds) card.classList.add(adds);
-        move(y + 50, PASS, "linear");
-      },
-    ],
-    [at + PASS, () => (mark(n, "scan", false), mark(n, "ok", true), say(line))],
+  const move = (to, ms, even) => {
+    const from = y,
+      start = performance.now(),
+      mine = ++trip;
+    const step = (now) => {
+      if (mine !== trip) return;
+      const t = clamp((now - start) / ms);
+      place(from + (to - from) * (even ? t : smooth(t)));
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const pass = (n, arch, at, line) => [
+    [at, () => (mark(n, "scan", true), move(arch + 45, 1500, true))],
+    [at + 1500, () => (mark(n, "scan", false), mark(n, "ok", true), say(line))],
   ];
 
   player(
@@ -293,26 +298,25 @@ function steps(root) {
     () => {
       scene.classList.add("run");
       scene.classList.remove("live");
-      card.classList.remove("solid", "shown");
       card.classList.add("broken");
       for (const n of [1, 2, 3])
         for (const c of ["ok", "scan", "stop"]) mark(n, c, false);
-      move(-90, 0);
+      trip++;
+      place(-110);
       say(0);
     },
     () => [
-      [500, () => move(60, 1300)],
-      [1800, () => (mark(1, "stop", true), say(1))],
-      [3400, () => (mark(1, "stop", false), move(0, 900))],
-      [4400, () => (card.classList.remove("broken"), say(2))],
-      [5400, () => move(50, 600)],
-      ...pass(1, 100, 6100, "solid", 3),
-      [8000, () => move(150, 100)],
-      ...pass(2, 200, 8500, "shown", 4),
-      ...pass(3, 300, 11000, "", 5),
-      [12700, () => move(400, 700)],
-      [13400, () => (scene.classList.add("live"), say(6))],
-      [15000, () => scene.classList.remove("run")],
+      [400, () => move(20, 1500)],
+      [1900, () => (mark(1, "stop", true), say(1))],
+      [3600, () => (mark(1, "stop", false), move(-8, 700))],
+      [4500, () => (card.classList.remove("broken"), say(2))],
+      [5600, () => move(15, 400)],
+      ...pass(1, 60, 6000, 3),
+      ...pass(2, 150, 7900, 4),
+      ...pass(3, 240, 10100, 5),
+      [12000, () => move(345, 700)],
+      [12700, () => (scene.classList.add("live"), say(6))],
+      [14200, () => scene.classList.remove("run")],
     ],
   );
 }

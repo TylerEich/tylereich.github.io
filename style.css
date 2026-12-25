@@ -1199,9 +1199,9 @@ figcaption {
     --u: 0.455cqw;
   }
   .bench.run .floor {
-    --fs: 0.72;
+    --fs: 0.77;
     --lw: 2px;
-    transform: translate(0, 2cqw) scale(0.72) rotateX(48deg) rotateY(0)
+    transform: translate(0, 2cqw) scale(0.77) rotateX(48deg) rotateY(0)
       rotateZ(-20deg);
   }
   [data-n="title"] {
@@ -1272,12 +1272,12 @@ figcaption {
   left: calc(-28 * var(--u));
   top: calc(-260 * var(--u));
   width: calc(56 * var(--u));
-  height: calc(590 * var(--u));
+  height: calc(640 * var(--u));
   border: solid var(--ln);
   border-width: 0 var(--lw);
   background: linear-gradient(var(--ln) 50%, #0000 0) 50% 0 / var(--lw)
     calc(12 * var(--u)) repeat-y;
-  -webkit-mask: linear-gradient(#0000, #000 45%);
+  -webkit-mask: linear-gradient(#0000, #000 45%, #000 80%, #0000);
   mask: linear-gradient(#0000, #000 45%);
   opacity: 0.55;
 }
@@ -1298,7 +1298,7 @@ figcaption {
   border: calc(4 * var(--u)) solid var(--arch, var(--paper-line));
   border-bottom: 0;
   border-radius: calc(5 * var(--u)) calc(5 * var(--u)) 0 0;
-  transform: translateZ(calc((var(--n) - 2) * 1.3 * var(--u)));
+  transform: translateZ(calc((var(--n) - 2) * 0.8 * var(--u)));
   transition: opacity 0.4s;
 }
 .arch .f:nth-of-type(3) {
@@ -1314,7 +1314,7 @@ figcaption {
   --n: 4;
 }
 .arch .f:not(:nth-of-type(6), :nth-of-type(2)) {
-  filter: brightness(0.75);
+  filter: brightness(0.86);
 }
 .arch.boss {
   --arch: var(--yellow);
@@ -1335,10 +1335,6 @@ figcaption {
 }
 .arch:not(.ok) .f {
   opacity: 0;
-}
-.arch:not(.ok)::before,
-.arch:not(.ok)::after {
-  border-style: dashed;
 }
 .arch .glass {
   inset: calc(4 * var(--u)) calc(4 * var(--u)) 0;
@@ -1377,7 +1373,7 @@ figcaption {
 }
 .spot {
   --tall: 40;
-  top: calc(400 * var(--u));
+  top: calc(345 * var(--u));
   transition: opacity 0.5s 0.4s;
 }
 .spot.web {
@@ -1398,21 +1394,19 @@ figcaption {
 }
 .card,
 .copy {
-  --at: 400;
+  --at: 345;
   transform: translate3d(
     calc(var(--side, 0) * var(--u)),
     calc(var(--at) * var(--u)),
     calc(3 * var(--u))
   );
-  transition: transform var(--ms, 0.9s)
-    var(--ease, cubic-bezier(0.4, 0, 0.2, 1));
 }
 .pad {
   border: var(--lw) dashed var(--ln);
   opacity: 0.6;
   transform: translate(
     calc(var(--side, 0) * var(--u) - 4 * var(--u)),
-    calc(396 * var(--u))
+    calc(341 * var(--u))
   );
 }
 .play:is(.pad, .copy) {
@@ -1485,17 +1479,12 @@ figcaption {
   height: 100%;
   object-fit: cover;
 }
-.b,
+/* how much of the phone is through the first arch, and the second */
+.b {
+  clip-path: inset(calc(100% - var(--body, 100%)) 0 0 0);
+}
 .pic {
-  clip-path: inset(0 0 0 0);
-}
-.line3.run .card:not(.solid) .b,
-.line3.run .card:not(.shown) .pic {
-  clip-path: inset(100% 0 0 0);
-}
-.line3.run .solid .b,
-.line3.run .shown .pic {
-  transition: clip-path var(--wipe) linear var(--wait);
+  clip-path: inset(calc(100% - var(--shot, 100%)) 0 0 0);
 }
 .line3.run:not(.live) .copy {
   --side: 0;
@@ -1511,14 +1500,14 @@ figcaption {
 }
 @media (min-width: 760px) {
   .line3 {
-    aspect-ratio: 100/46;
+    aspect-ratio: 100/38;
     margin-inline: calc(-1 * var(--side));
   }
   .line3 .floor {
-    --u: 0.225cqw;
+    --u: 0.2cqw;
     --rz: -62deg;
     --label: 15px;
-    transform: translate(-38cqw, -11cqw) rotateX(56deg) rotateZ(-62deg);
+    transform: translate(-36cqw, -10.4cqw) rotateX(56deg) rotateZ(-62deg);
   }
 }
 .three {
@@ -1555,7 +1544,7 @@ figcaption {
   --a: 78cqw;
   position: absolute;
   left: 50%;
-  top: calc(var(--row) / 2);
+  top: calc(var(--row) / 2 + 4cqw);
   width: var(--a);
   height: calc(var(--a) * 0.75);
   margin: calc(var(--a) * -0.375) 0 0 calc(var(--a) / -2);
@@ -1592,9 +1581,12 @@ figcaption {
 }
 .plate svg {
   fill: none;
-  stroke-width: 2.5;
+  stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.defs * {
+  vector-effect: non-scaling-stroke;
 }
 .wire1 {
   stroke: #fff;
@@ -1673,6 +1665,28 @@ figcaption {
 }
 .layers li p:last-child {
   display: none;
+}
+@media (min-width: 760px) {
+  .layers {
+    --row: 164px;
+    column-gap: 56px;
+    margin-top: calc(var(--part) + 48px);
+  }
+  .layers li {
+    padding-top: calc(var(--row) / 2 - 1.55rem);
+  }
+  .layers li::before {
+    width: calc(56px - 8px + 6px);
+  }
+  .layers .with {
+    font-size: var(--t-sub);
+    letter-spacing: -0.03em;
+  }
+  .layers li p:last-child {
+    display: block;
+    margin-top: var(--hug);
+    color: var(--soft);
+  }
 }
 .layers .again {
   justify-self: start;
