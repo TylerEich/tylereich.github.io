@@ -39,8 +39,6 @@ function map(x, y, w, h) {
         .filter(([, py]) => py * k < h - 12)
         .map(([px, py]) => [x + 9 + Math.min(716, Math.max(4, px)) * k, y + 9 + py * k]),
     );
-  const r = w * 0.115;
-  const shell = [[0, h], [0, r], [r * 0.3, r * 0.3], [r, 0], [w - r, 0], [w - r * 0.3, r * 0.3], [w, r], [w, h]];
   const roads = [
     [[0, 236], [300, 234], [590, 236]],
     [[85, 236], [100, 271], [280, 336], [360, 446], [460, 481]],
@@ -61,7 +59,8 @@ function map(x, y, w, h) {
   const px = (n) => x + 9 + n * k;
   const py = (n) => y + 9 + n * k;
   return [
-    [curve(shell.flatMap((p, i) => (i ? [[(shell[i - 1][0] + p[0]) / 2, (shell[i - 1][1] + p[1]) / 2], p] : [p])).map(([a, b]) => [x + a, y + b]))],
+    // It runs off the bottom of the section, like the real one.
+    [box(x, y, w, h + 90, w * 0.118)],
     [line(px(4), py(178), px(716), py(178))],
     [poly([[34, 34], [140, 34], [140, 104], [88, 140], [34, 104], [34, 34]].map(([a, b]) => [px(a), py(b)]))],
     [letters(name, { size: (430 * k) / Hand.measure(name, 1), x: px(172), y: py(105) })],

@@ -773,6 +773,9 @@ table {
 }
 
 @media (min-width: 700px) {
+  :root {
+    --wide: min(calc(70 * var(--d)), round(down, 100vw - 80px, 32px));
+  }
   .hand {
     --s: 22px;
   }
@@ -795,6 +798,17 @@ table {
   }
   .trails .head {
     padding-bottom: 80px;
+  }
+}
+@media (min-width: 700px) and (max-width: 1159px) {
+  .steps {
+    display: grid;
+    grid-template-columns: minmax(0, 27.5em) 330px;
+    justify-items: start;
+    column-gap: calc(2 * var(--d));
+  }
+  .steps .race {
+    margin-top: 0;
   }
 }
 @media (min-width: 960px) {
