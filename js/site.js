@@ -1,357 +1,183 @@
-// Pictures start as drawings and play by themselves when they come into view.
-// style.css holds the finished look, so without this script or with reduced
-// motion everything is simply finished. The buttons play it for anyone.
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
-document.getElementById("year").textContent = new Date().getFullYear();
+/* ---------- The time clock ----------
+   One list of people, two screens. The tablet changes a person, and both
+   screens are drawn again from the same list. */
 
-const auto = document.documentElement.classList.contains("draw");
-const clamp = (n) => Math.min(1, Math.max(0, n));
-const smooth = (n) => n * n * (3 - 2 * n);
+const CODE = "1234";
+const MINUTE = 60_000;
+const kiosk = $("#kiosk");
+const hint = $("#hint");
+const rows = $$("#sheet tr");
+const start = Date.now();
 
-// Run fn once, when enough of el is on screen.
-function whenSeen(el, share, fn) {
-  const watch = new IntersectionObserver(
-    (list) => {
-      if (!list.some((e) => e.intersectionRatio >= share)) return;
-      watch.disconnect();
-      fn();
-    },
-    { threshold: share },
-  );
-  watch.observe(el);
-}
+// today and week are milliseconds already worked; since is when this stretch began.
+const people = [
+  {
+    state: "in",
+    since: start - 187 * MINUTE,
+    today: 0,
+    week: 24 * 60 * MINUTE,
+  },
+  {
+    state: "in",
+    since: start - 41 * MINUTE,
+    today: 236 * MINUTE,
+    week: 23.5 * 60 * MINUTE,
+  },
+  {
+    state: "lunch",
+    since: start - 12 * MINUTE,
+    today: 214 * MINUTE,
+    week: 16 * 60 * MINUTE,
+  },
+  { state: "out", since: 0, today: 0, week: 24 * 60 * MINUTE },
+];
+const marcus = people.at(-1);
 
-/* ---------- The devices ---------- */
-
-// Give each device its thickness and the dashed lines between layers.
-for (const dev of document.querySelectorAll(".dev")) {
-  const face = dev.querySelector(".face"),
-    mid = dev.querySelector(".mid");
-  for (let i = 0; i < 8; i++) {
-    const slab = document.createElement("div");
-    slab.className = "slab";
-    slab.style.setProperty("--i", i);
-    dev.insertBefore(slab, face);
-  }
-  const inset = "calc(var(--r)*.3)",
-    far = "calc(100% - var(--r)*.3)";
-  for (const [l, t] of [
-    [inset, inset],
-    [far, inset],
-    [inset, far],
-    [far, far],
-  ]) {
-    const post = document.createElement("div");
-    post.className = "post";
-    post.style.setProperty("--pl", l);
-    post.style.setProperty("--pt", t);
-    dev.insertBefore(post, mid);
-  }
-}
-
-// p: 0 = drawing in layers, 1 = finished device.
-function paint(stage, p) {
-  const turn = smooth(clamp((p - 0.04) / 0.56)),
-    close = smooth(clamp((p - 0.08) / 0.42));
-  const solid = smooth(clamp((p - 0.42) / 0.2)),
-    wipe = clamp((p - 0.62) / 0.34);
-  const set = (k, v) => stage.style.setProperty(k, v);
-  set("--q", (1 - turn).toFixed(4));
-  set("--e", (1 - close).toFixed(4));
-  set("--solid", solid.toFixed(3));
-  set("--wipe", (wipe * 100).toFixed(2) + "%");
-  set("--wn", wipe.toFixed(4));
-  set("--ev", wipe > 0 && wipe < 1 ? "visible" : "hidden");
-  set("--wv", wipe < 1 ? "visible" : "hidden");
-}
-
-for (const scene of document.querySelectorAll(".scene")) {
-  const stage = scene.querySelector(".stage"),
-    button = scene.querySelector(".again");
-  let p = auto ? 0 : 1,
-    goal = p,
-    frame = 0,
-    last = 0;
-  const step = (now) => {
-    const time = goal ? 3000 : 1500;
-    const move = Math.min(now - last, 50) / time;
-    last = now;
-    p = goal ? Math.min(1, p + move) : Math.max(0, p - move);
-    paint(stage, p);
-    frame = p === goal ? 0 : requestAnimationFrame(step);
-  };
-  const go = (to) => {
-    goal = to;
-    button.textContent = to ? "Take it apart" : "Put it together";
-    if (frame) return;
-    last = performance.now();
-    frame = requestAnimationFrame(step);
-  };
-  button.textContent = p ? "Take it apart" : "Put it together";
-  button.hidden = false;
-  button.addEventListener("click", () => go(goal ? 0 : 1));
-  if (!auto) continue;
-  paint(stage, 0);
-  // A moment to see the drawing first.
-  whenSeen(stage, 0.6, () => setTimeout(() => go(1), 500));
-}
-
-// Finished devices turn a little as the page scrolls past them.
-if (auto) {
-  const stages = [...document.querySelectorAll(".stage")];
-  let queued = 0;
-  const turn = () => {
-    queued = 0;
-    for (const stage of stages) {
-      const { top, height } = stage.getBoundingClientRect();
-      const off = (top + height / 2 - innerHeight / 2) / innerHeight;
-      if (Math.abs(off) < 1.2)
-        stage.style.setProperty(
-          "--turn",
-          Math.max(-1, Math.min(1, off * 1.4)).toFixed(3),
-        );
-    }
-  };
-  addEventListener("scroll", () => (queued ||= requestAnimationFrame(turn)), {
-    passive: true,
+const clock = (ms) =>
+  new Date(ms).toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
   });
-  turn();
-}
+const worked = (person) =>
+  person.today + (person.state === "in" ? Date.now() - person.since : 0);
+const words = {
+  in: { is: "Clocked in", note: "Have a good shift." },
+  lunch: { is: "On lunch", note: "Enjoy your lunch." },
+  out: { is: "Clocked out", note: "See you next time." },
+};
+const describe = ({ state, since }) =>
+  since
+    ? `${words[state].is} ${state === "lunch" ? "since " : ""}${clock(since)}`
+    : "Not in yet";
 
-/* ---------- The three demos ---------- */
-
-const wide = matchMedia("(min-width: 1000px)");
-
-// Play a list of [when in milliseconds, what to do]. Playing again starts over.
-function player(root, scene, share, reset, plan) {
-  const button = root.querySelector(".again");
-  let timers = [];
-  const play = () => {
-    timers.forEach(clearTimeout);
-    reset();
-    timers = plan().map(([at, fn]) => setTimeout(fn, at));
-  };
-  button.hidden = false;
-  button.addEventListener("click", play);
-  if (!auto) return;
-  reset();
-  whenSeen(scene, share, play);
-}
-
-// The steps under a demo show one at a time. The button opens the whole list.
-function steps(root) {
-  const lines = [...root.querySelectorAll(".log li")];
-  const more = root.querySelector(".more");
-  more.hidden = false;
-  more.addEventListener("click", () => {
-    const all = root.querySelector(".log").classList.toggle("all");
-    more.setAttribute("aria-expanded", all);
-    more.textContent = all ? "Show one at a time" : "Read every step";
-  });
-  return (n) => lines.forEach((l, i) => l.classList.toggle("now", i === n));
-}
-
-/* Helpers build the parts of a form side by side, then I check it. */
-{
-  const crew = document.getElementById("crew"),
-    bench = crew.querySelector(".bench"),
-    parts = [...bench.querySelectorAll(".bk")],
-    pins = [...bench.querySelectorAll(".pin")];
-  const say = steps(crew);
-  const part = (n) => parts.find((p) => p.dataset.n === n);
-  const pin = (who) => pins.find((p) => p.dataset.h === who);
-  // Outlines: where a part is built, and where it goes.
-  for (const p of parts)
-    for (const kind of ["seat", "slot"]) {
-      const mark = document.createElement("div");
-      mark.className = kind;
-      mark.dataset.n = p.dataset.n;
-      mark.style.cssText = p.style.cssText;
-      p.parentNode.insertBefore(mark, parts[0]);
-    }
-  const num = (el, k) => +getComputedStyle(el).getPropertyValue(k);
-  const go = (who, x, y, z = 0) => {
-    const { style } = pin(who);
-    style.setProperty("--px", x);
-    style.setProperty("--py", y);
-    style.setProperty("--pz", z);
-  };
-  // Stand on a part, where it is built (f) or where it goes.
-  const stand = (who, n, f, z) => {
-    const p = part(n);
-    go(
-      who,
-      num(p, f ? "--fx" : "--x") + num(p, "--w") * 0.72,
-      num(p, f ? "--fy" : "--y") + num(p, "--h") * 0.5,
-      z,
+function drawOffice() {
+  people.forEach((person, i) => {
+    const today = Math.floor(worked(person) / 1000);
+    const [h, m, s] = [today / 3600, (today / 60) % 60, today % 60].map(
+      Math.floor,
     );
-  };
-  const home = (who) => {
-    const x = wide.matches
-      ? { 1: -60, 2: -26, 3: 8, me: 126 }
-      : { 1: -30, 2: 18, 3: 66, me: 120 };
-    go(who, x[who], who === "me" ? 84 : 126);
-  };
-  // One helper, one part: walk over, build it, carry it in, set it down.
-  const job = (who, n, at, line) => [
-    [at, () => stand(who, n, true)],
-    [
-      at + 700,
-      () => (pin(who).classList.add("busy"), part(n).classList.add("made")),
-    ],
-    [
-      at + 1950,
-      () => {
-        pin(who).classList.remove("busy");
-        part(n).classList.add("up");
-        stand(who, n, true, 18);
-      },
-    ],
-    [at + 2350, () => (part(n).classList.add("on"), stand(who, n, false, 18))],
-    [
-      at + 3000,
-      () => (
-        part(n).classList.remove("up"),
-        stand(who, n, false, 0),
-        say(line)
-      ),
-    ],
-  ];
+    const [first, week] = $$("td", rows[i]);
+    $("small", rows[i]).textContent = describe(person);
+    first.textContent = `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    week.textContent = ((person.week + worked(person)) / 3_600_000).toFixed(2);
+  });
+  $("[data-now]").textContent = new Date().toLocaleString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
 
-  player(
-    crew,
-    bench,
-    0.7,
-    () => {
-      bench.classList.add("run");
-      parts.forEach((p) =>
-        p.classList.remove("on", "made", "up", "small", "flag"),
-      );
-      part("send").classList.add("small");
-      pins.forEach((p) => (p.classList.remove("busy"), home(p.dataset.h)));
-      say(0);
-    },
-    () => [
-      ...job("1", "title", 900, 1),
-      ...job("2", "dates", 1250, 2),
-      ...job("3", "part", 1600, 3),
-      ...job("1", "pay", 4400, 4),
-      ...job("2", "send", 4850, 5),
-      ...job("3", "note", 5300, 6),
-      [7900, () => home("1")],
-      [8350, () => home("2")],
-      [8800, () => home("3")],
-      [9000, () => stand("me", "send", false)],
-      [9700, () => (part("send").classList.add("flag"), say(7))],
-      [11400, () => (home("me"), stand("2", "send", false))],
-      [12100, () => pin("2").classList.add("busy")],
-      [
-        12500,
-        () => {
-          part("send").classList.remove("flag", "small");
-          say(8);
-        },
-      ],
-      [13400, () => (pin("2").classList.remove("busy"), home("2"))],
-      [13900, () => stand("me", "send", false)],
-      [14800, () => say(9)],
-      [15400, () => bench.classList.remove("run")],
-    ],
+function drawKiosk(view) {
+  const { state, since } = marcus;
+  kiosk.dataset.view = view;
+  kiosk.dataset.state = state;
+  $(".state b").textContent = words[state].is;
+  $(".state span").textContent =
+    since && state !== "out" ? `since ${clock(since)}` : "";
+  $(".note b").textContent = words[state].is;
+  $(".note span:last-child").textContent =
+    `at ${clock(since)}. ${words[state].note}`;
+}
+
+let typed = "";
+let home;
+function type(key) {
+  if (kiosk.dataset.view !== "pad") return;
+  if (key === "clear") typed = "";
+  else if (key === "back") typed = typed.slice(0, -1);
+  else if (typed.length < CODE.length) typed += key;
+  const dots = $(".dots");
+  $$("i", dots).forEach((dot, i) =>
+    dot.classList.toggle("on", i < typed.length),
   );
+  dots.classList.remove("no");
+  if (typed.length < CODE.length) return;
+  const right = typed === CODE;
+  setTimeout(() => {
+    type("clear");
+    if (right) {
+      drawKiosk("person");
+      hint.textContent =
+        marcus.state === "in" ? "Take lunch, or go home." : "Now clock in.";
+    } else {
+      dots.classList.add("no");
+      hint.textContent = "That’s nobody’s code. Try 1234.";
+    }
+  }, 180);
 }
 
-/* A change goes down the line: it fails once, then passes and goes live. */
-{
-  const line = document.getElementById("line"),
-    scene = line.querySelector(".line3"),
-    card = scene.querySelector(".card");
-  const say = steps(line);
-  const mark = (n, name, on) =>
-    scene
-      .querySelectorAll(`[data-a="${n}"]`)
-      .forEach((el) => el.classList.toggle(name, on));
-  // Where the phone is on the line. Each arch adds what has gone through it.
-  let y = 345,
-    trip = 0;
-  const place = (to) => {
-    y = to;
-    const through = (arch) => clamp((y + 39 - arch) / 78) * 100 + "%";
-    card.style.setProperty("--at", y.toFixed(2));
-    card.style.setProperty("--body", through(60));
-    card.style.setProperty("--shot", through(150));
-  };
-  const move = (to, ms, even) => {
-    const from = y,
-      start = performance.now(),
-      mine = ++trip;
-    const step = (now) => {
-      if (mine !== trip) return;
-      const t = clamp((now - start) / ms);
-      place(from + (to - from) * (even ? t : smooth(t)));
-      if (t < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  };
-  const pass = (n, arch, at, line) => [
-    [at, () => (mark(n, "scan", true), move(arch + 45, 1500, true))],
-    [at + 1500, () => (mark(n, "scan", false), mark(n, "ok", true), say(line))],
-  ];
+function punch(to) {
+  if (to !== "cancel") {
+    const now = Date.now();
+    marcus.today = worked(marcus);
+    marcus.state = to;
+    marcus.since = now;
+    drawOffice();
+    const row = rows.at(-1);
+    row.classList.add("new");
+    setTimeout(() => row.classList.remove("new"), 900);
+    drawKiosk("done");
+    hint.textContent = "The office has it already.";
+    home = setTimeout(goHome, 3200);
+  } else goHome();
+}
+function goHome() {
+  clearTimeout(home);
+  drawKiosk("pad");
+  hint.textContent =
+    marcus.state === "in"
+      ? "Enter 1234 again to take lunch or clock out."
+      : "The code is 1234.";
+}
 
-  player(
-    line,
-    scene,
-    0.6,
-    () => {
-      scene.classList.add("run");
-      scene.classList.remove("live");
-      card.classList.add("broken");
-      for (const n of [1, 2, 3])
-        for (const c of ["ok", "scan", "stop"]) mark(n, c, false);
-      trip++;
-      place(wide.matches ? -110 : -16);
-      say(0);
+$(".keys").addEventListener("click", ({ target }) => {
+  const key = target.closest("button");
+  if (key) type(key.dataset.key ?? key.textContent.trim());
+});
+$(".person").addEventListener("click", ({ target }) => {
+  const button = target.closest("button");
+  if (button) punch(button.dataset.to);
+});
+$(".done").addEventListener("click", goHome);
+kiosk.addEventListener("keydown", ({ key }) => {
+  if (/^\d$/.test(key)) type(key);
+  else if (key === "Backspace") type("back");
+});
+
+drawOffice();
+drawKiosk("pad");
+setInterval(() => document.hidden || drawOffice(), 1000);
+
+/* ---------- The drawing of one change ---------- */
+
+const log = $("#log");
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  log.classList.add("wait");
+  new IntersectionObserver(
+    ([entry], observer) => {
+      if (!entry.isIntersecting) return;
+      log.classList.add("go");
+      observer.disconnect();
     },
-    () => [
-      [400, () => move(20, 1500)],
-      [1900, () => (mark(1, "stop", true), say(1))],
-      [3600, () => (mark(1, "stop", false), move(-8, 700))],
-      [4500, () => (card.classList.remove("broken"), say(2))],
-      [5600, () => move(15, 400)],
-      ...pass(1, 60, 6000, 3),
-      ...pass(2, 150, 7900, 4),
-      ...pass(3, 240, 10100, 5),
-      [12000, () => move(345, 700)],
-      [12700, () => (scene.classList.add("live"), say(6))],
-      [14200, () => scene.classList.remove("run")],
-    ],
-  );
+    { rootMargin: "0px 0px -35% 0px" },
+  ).observe(log);
 }
 
-/* The app comes apart into layers, bottom first. */
-{
-  const layers = document.getElementById("layers"),
-    plates = [...layers.querySelectorAll(".plate")],
-    button = layers.querySelector(".again");
-  let open = !auto;
-  const lift = (to) => {
-    open = to;
-    layers.style.setProperty("--lift", to ? 1 : 0);
-    button.textContent = to ? "Put it together" : "Take it apart";
-  };
-  button.hidden = false;
-  button.addEventListener("click", () => lift(!open));
-  lift(open);
-  if (auto) {
-    layers.classList.add("run");
-    plates.forEach((p) => p.classList.remove("real"));
-    whenSeen(layers.querySelector("ul"), 0.45, () => {
-      setTimeout(() => lift(true), 500);
-      plates.forEach((p, i) =>
-        setTimeout(() => p.classList.add("real"), 1500 + i * 500),
-      );
-    });
-  }
-}
+/* ---------- What this page weighed, measured in the visitor's browser ---------- */
 
-for (const li of document.querySelectorAll(".help li"))
-  if (auto) whenSeen(li, 0.8, () => li.classList.add("seen"));
+addEventListener("load", () =>
+  setTimeout(() => {
+    const [page] = performance.getEntriesByType("navigation");
+    const files = [page, ...performance.getEntriesByType("resource")];
+    const size = files.reduce((sum, file) => sum + file.encodedBodySize, 0);
+    if (!size || !page.loadEventEnd) return;
+    $("#weight").textContent =
+      `No framework, no tracking. ${Math.round(size / 1000)} KB, loaded in ${(page.loadEventEnd / 1000).toFixed(1)} seconds.`;
+  }),
+);

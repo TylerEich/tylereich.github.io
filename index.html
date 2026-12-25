@@ -3,22 +3,31 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tyler Eich · Need a guy? I'm your guy.</title>
+    <title>Tyler Eich · Software for small businesses</title>
     <meta
       name="description"
-      content="Tyler Eich builds websites and apps, fixes what's broken and finishes projects that got stuck. One guy, a few projects at a time."
+      content="Tyler Eich builds apps and websites for small businesses, on his own, from the first sketch to looking after it."
     />
-    <meta name="theme-color" content="#17479e" />
     <meta name="color-scheme" content="light dark" />
+    <meta
+      name="theme-color"
+      content="#ffffff"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#101317"
+      media="(prefers-color-scheme: dark)"
+    />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://tylereich.com/" />
     <meta
       property="og:title"
-      content="Tyler Eich · Need a guy? I'm your guy."
+      content="Tyler Eich · Good software from one guy"
     />
     <meta
       property="og:description"
-      content="I build websites and apps, fix what's broken, and finish projects that got stuck."
+      content="Apps and websites for small businesses, built and looked after by one person."
     />
     <meta
       property="og:image"
@@ -26,7 +35,7 @@
     />
     <meta
       property="og:image:alt"
-      content="Tyler Eich, freelance developer. Need a guy? I'm your guy."
+      content="Tyler Eich. Good software from one guy."
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -34,23 +43,13 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link
       rel="preload"
-      href="fonts/space-grotesk-latin-wght.woff2"
+      href="fonts/libre-franklin-latin-wght.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
-    <script>
-      // Pictures start as drawings and play when they come into view
-      // (js/site.js), unless the visitor asks for reduced motion.
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-        document.documentElement.classList.add("draw");
-    </script>
-    <link rel="stylesheet" href="style.css?v=3a052aa6" />
-    <script
-      src="js/site.js?v=0df02cb0"
-      defer
-      onerror="document.documentElement.classList.remove('draw')"
-    ></script>
+    <link rel="stylesheet" href="style.css?v=291c3cd9" />
+    <script src="js/site.js?v=112a0eba" defer></script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -76,837 +75,437 @@
   </head>
   <body>
     <a class="skip" href="#work">Skip to my work</a>
-    <header class="top">
-      <nav class="wrap" aria-label="Main">
-        <a class="name" href="#top">Tyler Eich</a>
+    <header class="wrap top">
+      <a class="name" href="#top">Tyler Eich</a>
+      <nav aria-label="Main">
         <a href="#work">Work</a>
-        <a class="opt" href="#build">How I build</a>
-        <a class="opt2" href="#skills">Skills</a>
-        <a class="mail" href="mailto:me@tylereich.com?subject=Need%20a%20guy"
-          >Email me</a
-        >
+        <a href="#how">How I work</a>
+        <a href="#contact">Contact</a>
       </nav>
     </header>
 
     <main id="top">
-      <section class="hero sheet">
-        <div class="wrap">
-          <h1><span>Need a guy?</span><span>I’m your guy.</span></h1>
-          <div class="intro">
+      <section class="wrap intro">
+        <h1>Good software from one guy.</h1>
+        <p class="lede">
+          I build apps and websites for small businesses. I design it, write it
+          and look after it, so you only ever have one person to call.
+        </p>
+      </section>
+
+      <article class="wrap project" id="work" aria-labelledby="h-clock">
+        <div class="about">
+          <h2 id="h-clock">Business Time Tracker</h2>
+          <div>
             <p>
-              I build websites and apps, fix what’s broken, and finish projects
-              that got stuck.
+              A time clock for small shops. People clock in on a tablet by the
+              door, and the office has their hours right away. This is a small
+              working copy. <b>Go ahead and clock in.</b>
             </p>
-            <a class="btn" href="mailto:me@tylereich.com?subject=Need%20a%20guy"
-              >Tell me what you need</a
+          </div>
+        </div>
+
+        <div class="ground blue clockdemo" id="clock">
+          <figure class="door">
+            <div class="tablet">
+              <div class="screen" id="kiosk" data-view="pad">
+                <div class="bar">
+                  <span class="mark"
+                    ><svg viewBox="0 0 34 34" aria-hidden="true">
+                      <rect width="34" height="34" rx="7" fill="#1d4ed8" />
+                      <circle
+                        cx="17"
+                        cy="17"
+                        r="9.5"
+                        fill="none"
+                        stroke="#fff"
+                        stroke-width="2.6"
+                      />
+                      <path
+                        d="M17 11.5V17l4 2.4"
+                        fill="none"
+                        stroke="#fff"
+                        stroke-width="2.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      /></svg
+                    >Time clock</span
+                  >
+                  <time data-now></time>
+                </div>
+
+                <div class="view pad">
+                  <p class="ask" id="ask">Enter your code</p>
+                  <div class="dots" aria-hidden="true">
+                    <i></i><i></i><i></i><i></i>
+                  </div>
+                  <div class="keys" role="group" aria-labelledby="ask">
+                    <button type="button">1</button
+                    ><button type="button">2</button
+                    ><button type="button">3</button>
+                    <button type="button">4</button
+                    ><button type="button">5</button
+                    ><button type="button">6</button>
+                    <button type="button">7</button
+                    ><button type="button">8</button
+                    ><button type="button">9</button>
+                    <button type="button" class="small" data-key="clear">
+                      Clear</button
+                    ><button type="button">0</button
+                    ><button
+                      type="button"
+                      class="small"
+                      data-key="back"
+                      aria-label="Delete"
+                    >
+                      <svg viewBox="0 0 26 18" aria-hidden="true">
+                        <path
+                          d="M8 1h15a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8L1 9zM12 5.5l7 7m0-7l-7 7"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2.2"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="view person">
+                  <p class="who">Marcus Bell</p>
+                  <p class="state"><b></b><span></span></p>
+                  <button type="button" class="go in" data-to="in">
+                    <b>Clock in</b><span>Start working</span>
+                  </button>
+                  <button type="button" class="go out" data-to="out">
+                    <b>Clock out</b><span>Done for the day</span>
+                  </button>
+                  <button type="button" class="go lunch" data-to="lunch">
+                    <b>Start lunch</b><span>Coming back later today</span>
+                  </button>
+                  <button type="button" class="quiet" data-to="cancel">
+                    Not you? Cancel
+                  </button>
+                </div>
+
+                <div class="view done">
+                  <p class="note">
+                    <span>Marcus, you are</span><b></b><span></span>
+                  </p>
+                </div>
+              </div>
+            </div>
+            <figcaption id="hint" aria-live="polite">
+              The code is 1234.
+            </figcaption>
+          </figure>
+
+          <figure class="office">
+            <div class="window">
+              <div class="bar">
+                <span class="mark"
+                  ><svg viewBox="0 0 34 34" aria-hidden="true">
+                    <rect width="34" height="34" rx="7" fill="#1d4ed8" />
+                    <circle
+                      cx="17"
+                      cy="17"
+                      r="9.5"
+                      fill="none"
+                      stroke="#fff"
+                      stroke-width="2.6"
+                    />
+                    <path
+                      d="M17 11.5V17l4 2.4"
+                      fill="none"
+                      stroke="#fff"
+                      stroke-width="2.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    /></svg
+                  >Timesheets</span
+                >
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Employee</th>
+                    <th scope="col">Today</th>
+                    <th scope="col">This week</th>
+                  </tr>
+                </thead>
+                <tbody id="sheet">
+                  <tr>
+                    <th scope="row">Jenna Ortiz<small></small></th>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Kevin Shaw<small></small></th>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Luis Romero<small></small></th>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Marcus Bell<small></small></th>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <figcaption>What the office sees</figcaption>
+          </figure>
+        </div>
+
+        <dl class="facts">
+          <div>
+            <dt>For the crew</dt>
+            <dd>
+              A four-digit code at the tablet. They can ask for time off from
+              their own phones.
+            </dd>
+          </div>
+          <div>
+            <dt>For the office</dt>
+            <dd>
+              Approve days off, fix a missed punch, close out the week and
+              download it as a spreadsheet.
+            </dd>
+          </div>
+          <div>
+            <dt>My part</dt>
+            <dd>
+              All of it.
+              <a
+                href="mailto:me@tylereich.com?subject=Business%20Time%20Tracker"
+                >Ask me about it</a
+              >
+            </dd>
+          </div>
+        </dl>
+      </article>
+
+      <article class="wrap project" aria-labelledby="h-trails">
+        <div class="ground green trails">
+          <div class="about">
+            <h2 id="h-trails">Fort Wayne Trails</h2>
+            <p>
+              A free map of the trails and bike routes around Fort Wayne. Tap a
+              trail to see its name, how long it is and how far away it starts.
+            </p>
+            <p>
+              I work on it with another developer. We build it for iPhone and
+              Android from the same code, and we look after it.
+            </p>
+            <p class="links">
+              <a
+                href="https://apps.apple.com/us/app/fort-wayne-trails/id6462937464"
+                >App Store</a
+              >
+              <a
+                href="https://play.google.com/store/apps/details?id=org.fwtrails.FortWayneTrails"
+                >Google Play</a
+              >
+            </p>
+          </div>
+          <div class="phone">
+            <img
+              src="img/trails-map.webp"
+              width="720"
+              height="1426"
+              loading="lazy"
+              alt="Fort Wayne Trails on a phone: a map with trails drawn in color, and a card for the Bass Trail from Hadley Road to Scott Road."
+            />
+          </div>
+        </div>
+      </article>
+
+      <section class="wrap how" id="how" aria-labelledby="h-how">
+        <div class="say">
+          <h2 id="h-how">How one person gets this much done</h2>
+          <p>
+            I use AI agents. I plan the work, they each take a piece of it at
+            the same time, and I look it all over before it goes anywhere.
+          </p>
+          <p>
+            The rest is automated. Every change gets the same tests and goes out
+            the same way, so moving fast doesn’t mean something breaks.
+          </p>
+        </div>
+        <figure>
+          <figcaption>
+            One change to the time clock, from the plan to the app stores
+          </figcaption>
+          <div class="log" id="log">
+            <svg
+              width="64"
+              height="480"
+              viewBox="0 0 64 480"
+              fill="none"
+              aria-hidden="true"
             >
-          </div>
-          <div class="desk">
-            <div class="stage" id="stage0">
-              <div class="view">
-                <div class="rig" id="rig0">
-                  <div class="dev tab">
-                    <div class="dim"></div>
-                    <div class="sh"></div>
-                    <div class="o back"></div>
-                    <div class="o mid"></div>
-                    <div class="face"></div>
-                    <div class="cam"></div>
-
-                    <div class="scr shot">
-                      <img
-                        src="img/clock.webp"
-                        width="1200"
-                        height="900"
-                        alt="Time clock on a tablet. Marcus Bell has been clocked in since 7:04 AM, with big buttons for Clock out and Start lunch."
-                      />
-                    </div>
-                    <div class="edge"></div>
-                  </div>
-                  <div class="dev ph">
-                    <div class="sh"></div>
-                    <div class="o back"></div>
-                    <div class="o mid"></div>
-                    <div class="face"></div>
-                    <div class="scr shot">
-                      <img
-                        src="img/trails-map.webp"
-                        width="720"
-                        height="1529"
-                        alt="Fort Wayne Trails on a phone, a map with trails drawn in color."
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <p>
-              On my desk now: <a href="#tracker">Business Time Tracker</a> and
-              <a href="#trails">Fort Wayne Trails</a>.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <div id="work">
-        <article class="sheet paper" id="tracker" aria-labelledby="h-tracker">
-          <div class="wrap">
-            <h2 class="big" id="h-tracker">Business Time Tracker</h2>
-            <p class="lede">
-              A time clock for small shops that handles time off too.
-            </p>
-            <div class="beat">
-              <figure class="scene">
-                <div class="stage" id="stage1">
-                  <div class="view">
-                    <div class="rig" id="rig1">
-                      <div class="dev tab">
-                        <div class="dim"></div>
-                        <div class="sh"></div>
-                        <div class="o back"></div>
-                        <div class="o mid"></div>
-                        <div class="face"></div>
-                        <div class="cam"></div>
-                        <div class="scr wire">
-                          <svg viewBox="0 0 1265 949" aria-hidden="true">
-                            <path d="M0 77H1265" />
-                            <rect x="30" y="21" width="34" height="34" rx="7" />
-                            <path class="t" d="M78 39H180M910 39H1234" />
-                            <path class="t" d="M500 176H766" />
-                            <rect
-                              class="f"
-                              x="297"
-                              y="226"
-                              width="672"
-                              height="164"
-                              rx="26"
-                            />
-                            <path class="t" d="M462 286H802M542 342H723" />
-                            <rect
-                              class="f"
-                              x="297"
-                              y="420"
-                              width="672"
-                              height="147"
-                              rx="22"
-                            />
-                            <path class="t" d="M542 475H723M470 524H796" />
-                            <rect
-                              class="f"
-                              x="297"
-                              y="587"
-                              width="672"
-                              height="146"
-                              rx="22"
-                            />
-                            <path class="t" d="M528 642H737M507 691H758" />
-                            <path class="t" d="M548 849H717M1133 914H1237" />
-                          </svg>
-                        </div>
-                        <div class="scr shot">
-                          <img
-                            src="img/clock.webp"
-                            width="1200"
-                            height="900"
-                            alt="Time clock on a tablet. Marcus Bell has been clocked in since 7:04 AM, with big buttons for Clock out and Start lunch."
-                          />
-                        </div>
-                        <div class="edge"></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <figcaption>
-                  <span>Sample names and dates.</span
-                  ><button class="again" type="button" hidden>
-                    Take it apart
-                  </button>
-                </figcaption>
-              </figure>
-              <div class="story">
-                <h3>The problem</h3>
-                <p>
-                  People write their hours on paper and ask for time off in
-                  passing. Then somebody in the office has to sort it all out.
-                </p>
-                <h3>What I built</h3>
-                <p>
-                  A tablet by the door is the time clock. Type a four-digit
-                  code, then tap one big button to clock in, go to lunch or head
-                  home.
-                </p>
-              </div>
-            </div>
-            <div class="beat second">
-              <div class="crop">
-                <img
-                  src="img/timeoff.webp"
-                  width="720"
-                  height="1517"
-                  loading="lazy"
-                  alt="The same app on a phone, with a short form to request time off."
+              <g class="lines">
+                <path
+                  class="a"
+                  style="--at: 0.1s; --for: 0.6s"
+                  pathLength="1"
+                  d="M8 24C8 48 24 48 24 72V168C24 196 8 192 8 216"
                 />
-              </div>
-              <div class="story">
-                <h3>On the crew’s phones</h3>
-                <p>
-                  They ask for time off from their own phones and can see when
-                  it’s approved.
-                </p>
-              </div>
-              <div class="story">
-                <h3>In the office</h3>
-                <p>
-                  Approve days off, fix a missed punch, close out the week and
-                  download the hours as a spreadsheet.
-                </p>
-                <p class="acts">
-                  <a
-                    href="mailto:me@tylereich.com?subject=Business%20Time%20Tracker"
-                    >Ask me about it</a
-                  >
-                </p>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <article class="sheet" id="trails" aria-labelledby="h-trails">
-          <div class="wrap">
-            <h2 class="big" id="h-trails">Fort Wayne Trails</h2>
-            <p class="lede">
-              A free map of the trails and bike routes around Fort Wayne.
-            </p>
-            <div class="beat">
-              <figure class="scene">
-                <div class="stage" id="stage2">
-                  <div class="view">
-                    <div class="rig" id="rig2">
-                      <div class="dev ph far">
-                        <div class="sh"></div>
-                        <div class="o back"></div>
-                        <div class="o mid"></div>
-                        <div class="face"></div>
-                        <div class="scr wire">
-                          <svg viewBox="0 0 723 1564" aria-hidden="true">
-                            <path
-                              d="M0 136Q0 119 18 119H705Q723 119 723 136M0 210H723"
-                            />
-                            <path class="t" d="M320 166H404M330 1480H394" />
-                            <path
-                              class="t"
-                              d="M60 253H385M60 338H347M60 423H320M60 508H385M60 593H300M21 678H369M21 763H502M21 848H493M21 933H234M21 1018H287M21 1103H298"
-                            />
-                            <g class="f">
-                              <rect
-                                x="622"
-                                y="228"
-                                width="82"
-                                height="50"
-                                rx="25"
-                              />
-                              <rect
-                                x="622"
-                                y="313"
-                                width="82"
-                                height="50"
-                                rx="25"
-                              />
-                              <rect
-                                x="622"
-                                y="398"
-                                width="82"
-                                height="50"
-                                rx="25"
-                              />
-                              <rect
-                                x="622"
-                                y="483"
-                                width="82"
-                                height="50"
-                                rx="25"
-                              />
-                              <rect
-                                x="622"
-                                y="568"
-                                width="82"
-                                height="50"
-                                rx="25"
-                              />
-                              <rect
-                                x="622"
-                                y="653"
-                                width="82"
-                                height="50"
-                                rx="25"
-                              />
-                            </g>
-                            <rect
-                              x="622"
-                              y="738"
-                              width="82"
-                              height="50"
-                              rx="25"
-                            />
-                            <rect
-                              x="622"
-                              y="823"
-                              width="82"
-                              height="50"
-                              rx="25"
-                            />
-                            <rect
-                              x="622"
-                              y="908"
-                              width="82"
-                              height="50"
-                              rx="25"
-                            />
-                            <rect
-                              x="622"
-                              y="993"
-                              width="82"
-                              height="50"
-                              rx="25"
-                            />
-                            <rect
-                              x="622"
-                              y="1078"
-                              width="82"
-                              height="50"
-                              rx="25"
-                            />
-                            <circle cx="33" cy="253" r="13" />
-                            <circle cx="33" cy="338" r="13" />
-                            <circle cx="33" cy="423" r="13" />
-                            <circle cx="33" cy="508" r="13" />
-                            <circle cx="33" cy="593" r="13" />
-                          </svg>
-                        </div>
-                        <div class="scr shot">
-                          <img
-                            src="img/trails-layers.webp"
-                            width="600"
-                            height="1304"
-                            loading="lazy"
-                            alt="The app's Layers list, with switches for existing trails, planned trails, bike lanes, parking, restrooms and more."
-                          />
-                        </div>
-                        <div class="edge"></div>
-                      </div>
-                      <div class="dev ph near">
-                        <div class="sh"></div>
-                        <div class="o back"></div>
-                        <div class="o mid"></div>
-                        <div class="face"></div>
-                        <div class="scr wire">
-                          <svg viewBox="4 2 735 1561" aria-hidden="true">
-                            <path
-                              d="M0 57H742M0 238H742M0 1437H742M0 1519H742"
-                            />
-                            <rect
-                              x="33"
-                              y="88"
-                              width="120"
-                              height="120"
-                              rx="8"
-                            />
-                            <path
-                              class="t"
-                              d="M184 104H346M184 150H532M184 194H554"
-                            />
-                            <path
-                              d="M0 298H608M95 298L108 336L290 400L372 512L474 550M356 238L350 420M598 238V548M474 550V980M690 794V1038M445 1290L600 1130L742 1020"
-                            />
-                            <path
-                              style="stroke-width: 3.2"
-                              d="M742 460L640 600C600 680 580 780 570 850C540 950 450 1030 380 1090C300 1170 275 1220 272 1297"
-                            />
-                            <path
-                              style="stroke-width: 3.2"
-                              d="M0 543L435 548L470 556L520 545L742 550M0 798L470 794M0 1041L470 1036H692M698 386L670 430L668 516L645 540M0 1287L370 1285L445 1290M165 1282H440L468 1297M608 1297L672 1256L742 1220"
-                            />
-                            <circle cx="350" cy="436" r="19" />
-                            <circle cx="488" cy="540" r="19" />
-                            <circle cx="265" cy="746" r="19" />
-                            <circle cx="650" cy="709" r="19" />
-                            <circle cx="624" cy="1021" r="19" />
-                            <path
-                              class="t"
-                              d="M34 1351H555M34 1393H314M92 1480H159M332 1480H410M570 1480H664"
-                            />
-                          </svg>
-                        </div>
-                        <div class="scr shot">
-                          <img
-                            src="img/trails-map.webp"
-                            width="720"
-                            height="1529"
-                            loading="lazy"
-                            alt="Fort Wayne Trails on a phone. A map with trails drawn in color and a card reading Bass Trail, Hadley Road to Scott Road."
-                          />
-                        </div>
-                        <div class="edge"></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <figcaption>
-                  <span>Pictures from the app stores.</span
-                  ><button class="again" type="button" hidden>
-                    Take it apart
-                  </button>
-                </figcaption>
-              </figure>
-              <div class="story">
-                <h3>What it does</h3>
-                <p>
-                  Turn on what you’re looking for, like trailheads, restrooms or
-                  repair stands. Tap a trail to see its name, how long it is and
-                  how far away it starts. You can see what’s planned, too.
-                </p>
-                <h3>My part</h3>
-                <p>
-                  I work on it with another developer. We build it and look
-                  after it.
-                </p>
-                <p class="acts">
-                  <a
-                    href="https://apps.apple.com/us/app/fort-wayne-trails/id6462937464"
-                    >App Store</a
-                  ><a
-                    href="https://play.google.com/store/apps/details?id=org.fwtrails.FortWayneTrails"
-                    >Google Play</a
-                  >
-                </p>
-              </div>
-            </div>
-          </div>
-        </article>
-      </div>
-
-      <section class="sheet paper help" id="help">
-        <div class="wrap">
-          <h2>Hand me the thing you’ve been putting off.</h2>
-          <ul>
-            <li>
-              <h3>A website for your business</h3>
-              <p>
-                I’ve built them for
-                <a href="https://penamechanical.com/">Peña Mechanical</a>,
-                <a href="https://gasolineequipment.com/">Gasoline Equipment</a>
-                and CR Carpet. They look right on a phone, too.
-              </p>
-            </li>
-            <li>
-              <h3>A project that got stuck</h3>
-              <p>
-                Developer moved on? I’ll look at what’s there and tell you what
-                it needs. If it’s worth finishing, I’ll finish it.
-              </p>
-            </li>
-            <li>
-              <h3>Something that broke</h3>
-              <p>
-                I’ll track it down and fix it, then tell you what happened in
-                plain English.
-              </p>
-            </li>
-            <li>
-              <h3>An app for iPhone and Android</h3>
-              <p>
-                Like the trails app. One app runs on both, and I can get it into
-                both stores.
-              </p>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <section class="sheet build" id="build" aria-labelledby="h-build">
-        <div class="wrap">
-          <h2 id="h-build">I use AI helpers, and I check their work.</h2>
-          <p class="lede">
-            I say what to build, and a few helpers each take a piece. Then I
-            look it all over and send back whatever isn’t right.
-          </p>
-          <div class="demo" id="crew">
-            <div class="bench" aria-hidden="true">
-              <div class="view">
-                <div class="floor">
-                  <div class="pane"><i></i><i></i><i></i><i></i></div>
-                  <div
-                    class="bk"
-                    data-n="title"
-                    style="--x: 7; --y: 7; --w: 52; --h: 9"
-                  >
-                    <div class="skin title"><b>Request time off</b></div>
-                  </div>
-                  <div
-                    class="bk"
-                    data-n="dates"
-                    style="--x: 7; --y: 21; --w: 86; --h: 18"
-                  >
-                    <div class="skin dates">
-                      <i>First day</i><i>Last day</i><u>mm/dd/yyyy</u
-                      ><u>mm/dd/yyyy</u>
-                    </div>
-                  </div>
-                  <div
-                    class="bk"
-                    data-n="part"
-                    style="--x: 7; --y: 43; --w: 60; --h: 8"
-                  >
-                    <div class="skin part">
-                      <u></u><i>Only part of the day</i>
-                    </div>
-                  </div>
-                  <div
-                    class="bk"
-                    data-n="pay"
-                    style="--x: 7; --y: 55; --w: 86; --h: 12"
-                  >
-                    <div class="skin pay"><u>Paid</u><u>Unpaid</u></div>
-                  </div>
-                  <div
-                    class="bk"
-                    data-n="note"
-                    style="--x: 7; --y: 72; --w: 86; --h: 17"
-                  >
-                    <div class="skin note">
-                      <i>Message</i><u>Doctor’s appointment</u>
-                    </div>
-                  </div>
-                  <div
-                    class="bk"
-                    data-n="send"
-                    style="--x: 7; --y: 96; --w: 86; --h: 14"
-                  >
-                    <div class="skin send"><b>Send request</b></div>
-                  </div>
-                  <div class="pin" data-h="1">
-                    <i class="ring"></i><i class="stem"></i><b>Helper 1</b>
-                  </div>
-                  <div class="pin" data-h="2">
-                    <i class="ring"></i><i class="stem"></i><b>Helper 2</b>
-                  </div>
-                  <div class="pin" data-h="3">
-                    <i class="ring"></i><i class="stem"></i><b>Helper 3</b>
-                  </div>
-                  <div class="pin boss" data-h="me">
-                    <i class="ring"></i><i class="stem"></i><b>Me</b>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="side">
-              <ol class="log">
-                <li><b>Me</b> <span>Build the time-off form.</span></li>
-                <li><b>Helper 1</b> <span>The title’s in.</span></li>
-                <li><b>Helper 2</b> <span>Dates are done.</span></li>
-                <li>
-                  <b>Helper 3</b> <span>Added a box for part of a day.</span>
-                </li>
-                <li>
-                  <b>Helper 1</b> <span>You can pick paid or unpaid.</span>
-                </li>
-                <li><b>Helper 2</b> <span>Send button’s in.</span></li>
-                <li><b>Helper 3</b> <span>Message box is in.</span></li>
-                <li>
-                  <b>Me</b> <span>Send is too small to tap. Do it over.</span>
-                </li>
-                <li><b>Helper 2</b> <span>Made it bigger.</span></li>
-                <li class="now"><b>Me</b> <span>Looks good.</span></li>
-              </ol>
-              <div class="ctl">
-                <button class="again" type="button" hidden>
-                  Play it again
-                </button>
-                <button class="more" type="button" aria-expanded="false" hidden>
-                  Read every step
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="sheet paper ship" id="ship" aria-labelledby="h-ship">
-        <div class="wrap">
-          <h2 id="h-ship">I let the computer do the boring part.</h2>
-          <p class="lede">
-            When I change something, it gets tested before it goes anywhere. If
-            it passes, I look it over and say go. Then it heads out to the web
-            and the app stores on its own.
-          </p>
-          <div class="demo" id="line">
-            <div class="line3" aria-hidden="true">
-              <div class="view">
-                <div class="floor">
-                  <div class="road"></div>
-                  <div class="pad web"></div>
-                  <div class="pad app"></div>
-                  <div class="pad play"></div>
-                  <div class="arch ok" data-a="1" style="--y: 60">
-                    <i class="glass"></i><i class="f"></i><i class="f"></i
-                    ><i class="f"></i><i class="f"></i><i class="f"></i>
-                  </div>
-                  <div class="sign ok" data-a="1" style="--y: 60">
-                    <b>Does it work?</b>
-                  </div>
-                  <div class="arch ok" data-a="2" style="--y: 150">
-                    <i class="glass"></i><i class="f"></i><i class="f"></i
-                    ><i class="f"></i><i class="f"></i><i class="f"></i>
-                  </div>
-                  <div class="sign ok" data-a="2" style="--y: 150">
-                    <b>Does it look right?</b>
-                  </div>
-                  <div class="arch boss ok" data-a="3" style="--y: 240">
-                    <i class="glass"></i><i class="f"></i><i class="f"></i
-                    ><i class="f"></i><i class="f"></i><i class="f"></i>
-                  </div>
-                  <div class="sign boss ok" data-a="3" style="--y: 240">
-                    <b>I say go</b>
-                  </div>
-                  <div class="copy web">
-                    <i class="b"></i><i class="b"></i><i class="b"></i
-                    ><i class="b"></i>
-                    <div class="pic">
-                      <img
-                        src="img/trails-map.webp"
-                        alt=""
-                        width="432"
-                        height="892"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </div>
-                  </div>
-                  <div class="copy play">
-                    <i class="b"></i><i class="b"></i><i class="b"></i
-                    ><i class="b"></i>
-                    <div class="pic">
-                      <img
-                        src="img/trails-map.webp"
-                        alt=""
-                        width="432"
-                        height="892"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </div>
-                  </div>
-                  <div class="card">
-                    <div class="wirep">
-                      <s></s><s></s><s class="bent"></s><s></s><s></s>
-                    </div>
-                    <i class="b"></i><i class="b"></i><i class="b"></i
-                    ><i class="b"></i>
-                    <div class="pic">
-                      <img
-                        src="img/trails-map.webp"
-                        alt=""
-                        width="432"
-                        height="892"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </div>
-                  </div>
-                  <div class="sign spot web"><b>Web</b></div>
-                  <div class="sign spot app"><b>App Store</b></div>
-                  <div class="sign spot play"><b>Google Play</b></div>
-                </div>
-              </div>
-            </div>
-            <div class="side">
-              <ol class="log">
-                <li><b>Me</b> <span>I changed one small thing.</span></li>
-                <li>
-                  <b>Check</b>
-                  <span
-                    >A test failed, so it stops here. Nobody else sees it.</span
-                  >
-                </li>
-                <li><b>Me</b> <span>My bad. Fixed it.</span></li>
-                <li>
-                  <b>Check</b>
-                  <span>That works now, and so does everything else.</span>
-                </li>
-                <li>
-                  <b>Check</b>
-                  <span
-                    >Here’s a picture of every screen, so you can see if
-                    anything moved.</span
-                  >
-                </li>
-                <li><b>Me</b> <span>Looks good. Send it.</span></li>
-                <li class="now">
-                  <b>Out</b>
-                  <span
-                    >It’s on the web, and on its way to the App Store and Google
-                    Play.</span
-                  >
-                </li>
-              </ol>
-              <div class="ctl">
-                <button class="again" type="button" hidden>
-                  Play it again
-                </button>
-                <button class="more" type="button" aria-expanded="false" hidden>
-                  Read every step
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="sheet skills" id="skills" aria-labelledby="h-skills">
-        <div class="wrap">
-          <h2 id="h-skills">What I work with.</h2>
-          <p class="lede">
-            I’m comfortable with all of an app, from the screens you tap to
-            getting it in the stores.
-          </p>
-          <div class="layers" id="layers">
-            <div class="tower" aria-hidden="true">
-              <svg class="defs">
-                <symbol id="p2" viewBox="0 0 160 120">
-                  <path d="M50 60h22M88 60h20M108 60V26h12M108 60v34h12" />
-                  <circle cx="80" cy="60" r="8" />
-                  <rect x="14" y="42" width="36" height="36" rx="4" />
-                  <path d="M22 54h20M22 62h14" />
-                  <rect x="120" y="14" width="28" height="24" rx="4" />
-                  <rect x="120" y="82" width="28" height="24" rx="4" />
-                  <path d="M127 26h14M127 94h14" />
-                </symbol>
-                <symbol id="p3" viewBox="0 0 160 120">
-                  <path
-                    d="M14 18h84v84H14zM14 36h84M14 53h84M14 70h84M14 86h84M42 18v84M70 18v84"
-                  />
-                  <ellipse cx="128" cy="32" rx="20" ry="9" />
-                  <path
-                    d="M108 32v54c0 5 9 9 20 9s20-4 20-9V32M108 50c0 5 9 9 20 9s20-4 20-9M108 68c0 5 9 9 20 9s20-4 20-9"
-                  />
-                </symbol>
-                <symbol id="p4" viewBox="0 0 160 120">
-                  <path
-                    d="M12 60h20M56 60h12M92 60h14M106 60V24h14M106 60v36h14M106 60h14"
-                  />
-                  <circle cx="44" cy="60" r="12" />
-                  <circle cx="80" cy="60" r="12" />
-                  <path d="m38 60 4 5 8-9M74 60l4 5 8-9" />
-                  <rect x="120" y="14" width="28" height="20" rx="4" />
-                  <rect x="120" y="50" width="28" height="20" rx="4" />
-                  <rect x="120" y="86" width="28" height="20" rx="4" />
-                </symbol>
-                <symbol id="p1" viewBox="0 0 160 120">
-                  <path d="M8 16h144" />
-                  <rect x="52" y="30" width="56" height="20" rx="3" />
-                  <rect x="52" y="55" width="56" height="16" rx="3" />
-                  <rect x="52" y="76" width="56" height="16" rx="3" />
-                  <path d="M12 10h20M118 10h34" />
-                </symbol></svg
-              ><i class="up l"></i><i class="up r"></i>
-              <div class="plate real" style="--i: 3">
-                <i></i><i></i><i></i><svg class="wire1"><use href="#p4" /></svg
-                ><svg class="top1"><use href="#p4" /></svg>
-              </div>
-              <div class="plate real" style="--i: 2">
-                <i></i><i></i><i></i><svg class="wire1"><use href="#p3" /></svg
-                ><svg class="top1"><use href="#p3" /></svg>
-              </div>
-              <div class="plate real" style="--i: 1">
-                <i></i><i></i><i></i><svg class="wire1"><use href="#p2" /></svg
-                ><svg class="top1"><use href="#p2" /></svg>
-              </div>
-              <div class="plate real" style="--i: 0">
-                <i></i><i></i><i></i><svg class="wire1"><use href="#p1" /></svg>
-                <div class="top1">
-                  <img
-                    src="img/clock.webp"
-                    alt=""
-                    width="1100"
-                    height="826"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-              </div>
-            </div>
-            <ul>
+                <path
+                  class="a"
+                  style="--at: 0.2s; --for: 0.7s"
+                  pathLength="1"
+                  d="M8 24C8 56 40 56 40 88V160C40 194 8 188 8 216"
+                />
+                <path
+                  class="a"
+                  style="--at: 0.3s; --for: 0.8s"
+                  pathLength="1"
+                  d="M8 24C8 64 56 64 56 104V152C56 192 8 184 8 216"
+                />
+                <path
+                  class="a"
+                  style="--at: 1.2s; --for: 0.5s"
+                  pathLength="1"
+                  d="M8 216C8 240 24 240 24 264C24 288 8 288 8 312"
+                />
+                <path
+                  class="m"
+                  style="--at: 0s; --for: 2.4s"
+                  pathLength="1"
+                  d="M8 24V456"
+                />
+              </g>
+              <g class="nodes">
+                <circle class="m" style="--at: 0s" cx="8" cy="24" r="5" />
+                <circle class="a" style="--at: 0.3s" cx="24" cy="72" r="5" />
+                <circle class="a" style="--at: 0.5s" cx="40" cy="120" r="5" />
+                <circle
+                  class="a"
+                  style="--at: 0.8s"
+                  cx="56"
+                  cy="168"
+                  r="5"
+                  transform="translate(0 -16)"
+                />
+                <circle class="m" style="--at: 1.1s" cx="8" cy="216" r="5" />
+                <circle class="a" style="--at: 1.4s" cx="24" cy="264" r="5" />
+                <circle class="m" style="--at: 1.7s" cx="8" cy="312" r="5" />
+                <circle class="o" style="--at: 1.9s" cx="8" cy="360" r="4.5" />
+                <circle class="o" style="--at: 2.1s" cx="8" cy="408" r="4.5" />
+                <circle class="o" style="--at: 2.3s" cx="8" cy="456" r="4.5" />
+              </g>
+            </svg>
+            <ol>
+              <li>Plan time off by the hour<span>Me</span></li>
+              <li>Request form for phones<span>Agent</span></li>
+              <li>Approvals for the office<span>Agent</span></li>
+              <li>Tests for both<span>Agent</span></li>
+              <li>Look it over, send the form back<span>Me</span></li>
+              <li>Fix the form<span>Agent</span></li>
+              <li>Approve it<span>Me</span></li>
               <li>
-                <h3>The screens</h3>
-                <p class="with">React Native, React, Angular, TypeScript</p>
-                <p>Websites, web apps, and apps for iPhone and Android.</p>
+                Run every test, compare every screen<span>Automatic</span>
               </li>
-              <li>
-                <h3>The server</h3>
-                <p class="with">C#, ASP.NET</p>
-                <p>The part behind the screens that follows your rules.</p>
-              </li>
-              <li>
-                <h3>The data</h3>
-                <p class="with">SQL, Azure</p>
-                <p>Where everything gets saved.</p>
-              </li>
-              <li>
-                <h3>Testing and releases</h3>
-                <p class="with">
-                  AI agents, automated tests, web and app store releases
-                </p>
-                <p>So nothing gets copied over by hand.</p>
-              </li>
-            </ul>
-            <button class="again" type="button" hidden>Put it together</button>
+              <li>Update the website<span>Automatic</span></li>
+              <li>Send it to the app stores<span>Automatic</span></li>
+            </ol>
           </div>
-        </div>
+        </figure>
       </section>
 
-      <section class="sheet paper me" id="how">
-        <div class="wrap">
-          <h2>It’s just me.</h2>
-          <p class="say">
-            I’ve been building software for a living for more than 10 years.
-            It’s still my day job, so I only take on a few projects at a time.
-            The guy you email is the guy doing the work.
-          </p>
-          <ol>
-            <li>
-              <h3>1. Tell me what you need</h3>
-              <p>A few sentences in an email is plenty.</p>
-            </li>
-            <li>
-              <h3>2. I’ll give it to you straight</h3>
-              <p>
-                If I’m the right guy, what it’ll take, and when I can get to it.
-              </p>
-            </li>
-            <li>
-              <h3>3. I get it done</h3>
-              <p>I like seeing things through. I’ll keep you posted as I go.</p>
-            </li>
-          </ol>
-        </div>
+      <section class="wrap split" aria-labelledby="h-help">
+        <h2 id="h-help">What I can help with</h2>
+        <dl class="rows">
+          <div>
+            <dt>Websites</dt>
+            <dd>
+              I’ve built them for
+              <a href="https://penamechanical.com/">Peña Mechanical</a>,
+              <a href="https://gasolineequipment.com/">Gasoline Equipment</a>
+              and CR Carpet.
+            </dd>
+          </div>
+          <div>
+            <dt>Apps</dt>
+            <dd>
+              iPhone, Android and the web. I can get it into the stores, too.
+            </dd>
+          </div>
+          <div>
+            <dt>Projects that got stuck</dt>
+            <dd>
+              If your developer moved on, I’ll look at what’s there and tell you
+              what it needs.
+            </dd>
+          </div>
+          <div>
+            <dt>Something broken</dt>
+            <dd>
+              I’ll find it, fix it and tell you what happened in plain English.
+            </dd>
+          </div>
+          <div>
+            <dt>Busywork</dt>
+            <dd>
+              If somebody types the same numbers in twice every week, a computer
+              can probably do it.
+            </dd>
+          </div>
+        </dl>
       </section>
 
-      <section class="contact" id="contact">
-        <div class="wrap">
-          <h2>Got something on your list?</h2>
-          <p>Tell me what’s going on and I’ll let you know if I can help.</p>
-          <a class="btn" href="mailto:me@tylereich.com?subject=Need%20a%20guy"
-            >me@tylereich.com</a
-          >
-        </div>
+      <section class="wrap split" aria-labelledby="h-with">
+        <h2 id="h-with">What I work with</h2>
+        <dl class="rows">
+          <div>
+            <dt>Screens</dt>
+            <dd>React Native, React, Angular, TypeScript</dd>
+          </div>
+          <div>
+            <dt>Servers</dt>
+            <dd>C#, ASP.NET</dd>
+          </div>
+          <div>
+            <dt>Data</dt>
+            <dd>SQL, Azure</dd>
+          </div>
+          <div>
+            <dt>Automation</dt>
+            <dd>AI agents, automated tests, web and app store releases</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="wrap contact" id="contact" aria-labelledby="h-contact">
+        <h2 id="h-contact">Need a guy? I’m your guy.</h2>
+        <p class="lede">
+          Tell me what’s going on. A few sentences is plenty. I’ll tell you if I
+          can help, what it’ll take and when I can get to it.
+        </p>
+        <a class="mail" href="mailto:me@tylereich.com?subject=Need%20a%20guy"
+          >me@tylereich.com</a
+        >
+        <p class="fine">
+          I’ve built software for a living for more than ten years. It’s still
+          my day job, so I take on a few projects at a time and see them
+          through.
+        </p>
       </section>
     </main>
-    <footer>
-      <div class="wrap">
-        <span>© <span id="year">2026</span> Tyler Eich LLC</span
-        ><a href="https://github.com/TylerEich">GitHub</a>
-      </div>
+
+    <footer class="wrap">
+      <p>© 2026 Tyler Eich LLC</p>
+      <p>
+        <span id="weight">No framework and no tracking on this page.</span>
+        <a href="https://github.com/TylerEich/tylereich.github.io"
+          >See the code</a
+        >
+      </p>
     </footer>
   </body>
 </html>
