@@ -12,12 +12,13 @@ addEventListener("DOMContentLoaded", async () => {
   if (q.has("still")) html = html.replace("<head>", "<head><script>matchMedia = () => ({ matches: true, addEventListener() {} });<\/script>");
   if (q.has("dark")) html = html.replace('<html lang="en"', '<html lang="en" style="color-scheme:dark"');
   for (const at of (q.get("at") || "top").split(",")) {
-    const f = document.createElement("iframe");
+    const f = document.createElement("iframe"); f.setAttribute("aria-hidden", "true");
     f.width = q.get("w") || 390;
     f.height = q.get("h") || 760;
     f.onload = () => {
       const d = f.contentDocument, el = d.querySelector(at) || d.getElementById(at);
       const y = el ? el.getBoundingClientRect().top + f.contentWindow.scrollY - 56 + +(q.get("off") || 0) : +at || 0;
+      if (q.has("tap")) setTimeout(() => { let i = 0; const t = setInterval(() => { const n = q.get("tap")[i++]; if (!n) return clearInterval(t); [...d.querySelectorAll(".pad button, button")].find((b) => b.textContent.trim() === n).click(); }, 120); }, +(q.get("wait") || 1500));
       if (q.has("s")) setTimeout(() => d.querySelectorAll(".wipe input").forEach((r) => { r.value = q.get("s"); r.dispatchEvent(new Event("input")); }), 400);
       f.contentWindow.scrollTo({ top: y, behavior: "instant" });
     };
