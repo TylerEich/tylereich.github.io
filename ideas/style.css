@@ -298,7 +298,8 @@ dt { font-size: 0.875rem; font-weight: 600; }
 .till .bar { justify-content: center; }
 
 /* 23 */
-.desk { --glow: 0; padding-bottom: 24px; background: color-mix(in srgb, light-dark(#fdfdfc, #15171b), #0c1020 calc(var(--dark) * 88%)); color: color-mix(in srgb, var(--ink), #dfe6f7 calc(var(--dark) * 100%)); }
+.desk { --glow: 0; padding-bottom: 24px; background: color-mix(in srgb, light-dark(#fdfdfc, #15171b), #0c1020 calc(var(--dark) * 88%)); color: var(--ink); }
+.desk.late { color: #dfe6f7; }
 .desk .stage { position: relative; }
 .desk .ink { stroke: currentColor; }
 .desk .beam { fill: #ffd98a; stroke: none; opacity: calc(var(--dark) * 0.5); }

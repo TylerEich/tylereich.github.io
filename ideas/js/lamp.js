@@ -20,8 +20,9 @@ demo("lamp", (root, w) => {
 
   const LINES = [[5, "It’s late here. Leave a note."], [8, "Coffee first."], [12, "It’s morning at my desk."], [17, "It’s the middle of the day here."], [21, "Lamp’s on."], [25, "It’s late here. Leave a note."]];
   const show = (hour) => {
-    const day = clamp((hour - 5.5) / 2.5) * clamp((20 - hour) / 3);
+    const day = clamp((hour - 6.4) / 0.9) * clamp((18.2 - hour) / 1.2);
     root.style.setProperty("--dark", (1 - day).toFixed(3));
+    root.classList.toggle("late", day < 0.55);
     beam.style.visibility = day > 0.98 ? "hidden" : "visible";
     steam.style.opacity = hour >= 5 && hour < 11 ? 1 : 0;
     range.value = hour;
