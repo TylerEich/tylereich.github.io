@@ -589,6 +589,7 @@ table {
 }
 .duo svg:not(.w),
 .how svg:not(.w),
+.look svg,
 .pin .device > svg,
 #switch svg,
 .boxes button svg {
@@ -975,7 +976,7 @@ nav {
   width: 300px;
   height: 412px;
   transform-style: preserve-3d;
-  transform: scale(var(--k, 1)) translateY(calc(var(--lift) * 104px)) rotateX(calc(var(--lift) * 57deg)) rotateZ(var(--turn, 0deg));
+  transform: scale(var(--k, 1)) translateY(calc(var(--lift) * 90px)) rotateX(calc(var(--lift) * 57deg)) rotateZ(var(--turn, 0deg));
 }
 .slab {
   position: absolute;
@@ -1513,12 +1514,18 @@ article {
   .scene {
     height: 620px;
   }
+  .big .pen {
+    --s: min(86px, calc((var(--wide) / 2 - 36px) / 6));
+  }
 }
 @media (min-width: 960px) {
   .duo {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
     gap: calc(5 * var(--d));
     align-items: center;
+  }
+  #contact .duo {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   }
   .pin {
     --tall: min(calc(100svh - 140px), 660px, calc(var(--wide) * 0.6));
