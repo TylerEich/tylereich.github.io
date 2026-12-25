@@ -120,6 +120,8 @@ if (auto) {
 
 /* ---------- The three demos ---------- */
 
+const wide = matchMedia("(min-width: 1000px)");
+
 // Play a list of [when in milliseconds, what to do]. Playing again starts over.
 function player(root, scene, share, reset, plan) {
   const button = root.querySelector(".again");
@@ -184,7 +186,6 @@ function steps(root) {
       z,
     );
   };
-  const wide = matchMedia("(min-width: 1000px)");
   const home = (who) => {
     const x = wide.matches
       ? { 1: -60, 2: -26, 3: 8, me: 126 }
@@ -307,7 +308,7 @@ function steps(root) {
       for (const n of [1, 2, 3])
         for (const c of ["ok", "scan", "stop"]) mark(n, c, false);
       trip++;
-      place(-110);
+      place(wide.matches ? -110 : -16);
       say(0);
     },
     () => [

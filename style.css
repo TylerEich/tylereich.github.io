@@ -793,9 +793,6 @@ figcaption {
 
 /* ---------- the three demos: helpers, releases, skills ---------- */
 
-.build h2 span {
-  display: block;
-}
 .demo {
   display: grid;
   gap: var(--near) var(--block);
@@ -1124,9 +1121,6 @@ figcaption {
 .pin.busy {
   animation: scribble 0.62s ease-in-out infinite alternate;
 }
-.pin.busy .ring {
-  animation: pulse 0.62s ease-out infinite;
-}
 @keyframes scribble {
   0% {
     translate: 0 0;
@@ -1139,14 +1133,6 @@ figcaption {
   }
   100% {
     translate: calc(-24 * var(--u)) calc(1 * var(--u));
-  }
-}
-@keyframes pulse {
-  to {
-    box-shadow: 0 0 0 calc(5 * var(--u)) #fff0;
-  }
-  from {
-    box-shadow: 0 0 0 0 #ffffffb0;
   }
 }
 
@@ -1265,16 +1251,18 @@ figcaption {
 .line3 {
   container-type: size;
   position: relative;
-  aspect-ratio: 100/104;
+  aspect-ratio: 100/108;
 }
 .line3 .floor {
   --u: 0.33cqw;
+  --play: -88;
+  --start: 42%;
   --rx: 50deg;
   --rz: -14deg;
   --label: 13px;
   --tag: var(--on-paper);
   --tag-ink: var(--paper);
-  transform: translate(-25cqw, -41cqw) rotateX(50deg) rotateZ(-14deg);
+  transform: translate(-23cqw, -38cqw) rotateX(50deg) rotateZ(-14deg);
 }
 .line3 .view {
   perspective: 520cqw;
@@ -1288,7 +1276,7 @@ figcaption {
   border-width: 0 var(--lw);
   background: linear-gradient(var(--ln) 50%, #0000 0) 50% 0 / var(--lw)
     calc(12 * var(--u)) repeat-y;
-  -webkit-mask: linear-gradient(#0000, #000 45%, #000 80%, #0000);
+  -webkit-mask: linear-gradient(#0000 var(--start), #000 45%, #000 80%, #0000);
   mask: linear-gradient(#0000, #000 45%);
   opacity: 0.55;
 }
@@ -1404,7 +1392,7 @@ figcaption {
   left: calc(90 * var(--u));
 }
 .spot.play {
-  left: calc(-74 * var(--u));
+  left: calc(var(--play) * var(--u));
 }
 /* the change itself: a phone, drawn, then built */
 .card,
@@ -1434,7 +1422,7 @@ figcaption {
   );
 }
 .play:is(.pad, .copy) {
-  --off: -74;
+  --off: var(--play);
 }
 .web:is(.pad, .copy) {
   --off: 90;
@@ -1551,23 +1539,14 @@ figcaption {
   }
   .line3 .floor {
     --u: 0.2cqw;
+    --play: -74;
+    --start: 0%;
     --rx: 56deg;
     --rz: -62deg;
     --label: 15px;
     transform: translate(-36cqw, -8.6cqw) rotateX(56deg) rotateZ(-62deg);
   }
 }
-.three {
-  display: grid;
-  gap: var(--part) clamp(32px, 5vw, 88px);
-  margin-top: var(--block);
-}
-@media (min-width: 860px) {
-  .three {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 /* an app taken apart: each layer lines up with the skills that make it */
 .layers {
   --row: 158px;
