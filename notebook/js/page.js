@@ -365,7 +365,7 @@ function board() {
     curve([[15 * q, 2.6 * q], [16 * q, 3.6 * q], [18.4 * q, 3.9 * q], [19 * q, 5.1 * q]]),
   ];
   const outs = ["web", "App Store", "Google Play"];
-  const outAt = [0, 5, 12.6].map((x) => x * q);
+  const outAt = [0, 4.8, 13.2].map((x) => x * q);
   const outBox = (n) => [box(outAt[n], 18.7 * q, 1.1 * q, 1.1 * q, 2), ...letters(outs[n], { size: q * 1.2, x: outAt[n] + 1.6 * q, y: 19.7 * q })];
   const pass = (n) => tick(at(2) + 1.1 * q, top + (3 + n * 1.4) * q, q * 0.75);
   const sent = (n) => tick(outAt[n] + 0.2 * q, 19.6 * q, q * 1.15);

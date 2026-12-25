@@ -12,7 +12,7 @@
   --dot: light-dark(#cfd3da, #353a43);
   --ink: light-dark(#1c2a4d, #e3e9f7);
   --pencil: light-dark(#8a8f99, #7e8591);
-  --cols: 70;
+  --wide: min(calc(70 * var(--d)), round(down, 100vw - 32px, 32px));
 }
 :root[data-theme="light"] {
   color-scheme: light;
@@ -39,7 +39,7 @@ body {
     var(--d) var(--d);
 }
 .page {
-  width: min(calc(var(--cols) * var(--d)), round(down, 100vw - 32px, 32px));
+  width: var(--wide);
   margin-inline: auto;
 }
 h1,
@@ -120,12 +120,12 @@ h2 {
   word-spacing: 0.11em;
 }
 h2 {
-  --s: 33px;
+  --s: min(32px, calc(var(--wide) / 11));
   --l: 48px;
   --nib: 2.3px;
 }
 h1 {
-  --s: 51px;
+  --s: min(60px, calc(var(--wide) / 6.9));
   --l: 64px;
   --nib: 3.4px;
   --lead: 2px;
@@ -192,6 +192,9 @@ main > .open + * {
 }
 .sketch {
   position: relative;
+}
+.clock .sketch {
+  width: min(336px, 100%);
 }
 .sketch button {
   position: absolute;
@@ -497,7 +500,7 @@ footer.hand {
 }
 .map {
   display: grid;
-  grid-template-columns: 160px 32px 160px;
+  grid-template-columns: 1fr 32px 1fr;
 }
 .map .to {
   height: auto;
