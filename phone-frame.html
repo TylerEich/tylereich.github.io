@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- Temporary: shows the page in a phone-width frame for design review. Removed before merge. -->
+<title>Phone frame</title>
+<style>
+  body {
+    margin: 0;
+    background: #888;
+  }
+  iframe {
+    border: 0;
+    display: block;
+    background: #fff;
+  }
+</style>
+<script>
+  // ?sha=<commit>&w=390&h=760&y=<scroll>&dark=1&still=1
+  const q = new URLSearchParams(location.search);
+  const f = document.createElement("iframe");
+  f.width = q.get("w") || 390;
+  f.height = q.get("h") || 760;
+  const path = location.pathname.split("/");
+  path[3] = q.get("sha") || path[3];
+  path[path.length - 1] = "index.html";
+  f.src = path.join("/");
+  f.onload = () => {
+    const d = f.contentDocument;
+    if (q.has("dark")) d.documentElement.style.colorScheme = "dark";
+    f.contentWindow.scrollTo({ top: +q.get("y") || 0, behavior: "instant" });
+  };
+  addEventListener("DOMContentLoaded", () => document.body.append(f));
+</script>
