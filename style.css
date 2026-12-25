@@ -875,6 +875,7 @@ summary:hover {
 }
 .run .bk.on:not(.send) {
   background: #fff;
+  box-shadow: 0 0 0 calc(2 * var(--u)) #fff;
 }
 .run .bk:not(.on) {
   background: color-mix(in srgb, var(--gd) 55%, #0000);
