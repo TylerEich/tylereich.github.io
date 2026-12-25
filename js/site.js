@@ -33,23 +33,26 @@ for (const dev of document.querySelectorAll(".dev")) {
 const clamp = (n) => Math.min(1, Math.max(0, n));
 const smooth = (n) => n * n * (3 - 2 * n);
 const wide = matchMedia("(min-width:960px)");
-const top = (el) => el.getBoundingClientRect().top;
+const topOf = (el) => el.getBoundingClientRect().top;
 
 // Where each picture should be, 0 = drawing, 1 = finished, from the scroll position.
 const goals = {
   1: (track, vh) =>
     wide.matches
       ? scrollY /
-        Math.max(1, top(document.getElementById("work")) + scrollY - vh * 0.12)
+        Math.max(
+          1,
+          topOf(document.getElementById("work")) + scrollY - vh * 0.12,
+        )
       : narrow(track, vh),
   2: (track, vh) =>
-    wide.matches ? (vh * 0.82 - top(track)) / (vh * 0.74) : narrow(track, vh),
+    wide.matches ? (vh * 0.82 - topOf(track)) / (vh * 0.74) : narrow(track, vh),
 };
 // On a phone the picture is pinned for a moment, and finishes just before it lets go.
 function narrow(track, vh) {
-  const start = Math.min(vh * 0.62, top(track) + scrollY),
+  const start = Math.min(vh * 0.62, topOf(track) + scrollY),
     end = 76 - parseFloat(getComputedStyle(track).paddingBottom) * 0.85;
-  return (start - top(track)) / (start - end);
+  return (start - topOf(track)) / (start - end);
 }
 
 function paint(stage, p) {
