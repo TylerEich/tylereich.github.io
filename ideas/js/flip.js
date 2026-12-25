@@ -192,7 +192,7 @@
   };
   if (Hand.still) root.dataset.rest = "";
   else
-    Hand.seen(root, 0.6, () => {
+    arrive(root, 0.6, () => {
       const on = () => setTimeout(() => {
         if (touched) return;
         if (now < sheets.length - 1) turn(on);

@@ -35,6 +35,10 @@ function fit(root, build) {
   );
 }
 
+// When it comes into view, once it's been built.
+const arrive = (node, share, then) =>
+  document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => Hand.seen(node, share, then))));
+
 // One tween at a time per name. A new one, or stop(name), ends the last.
 const running = {};
 const stop = (name) => cancelAnimationFrame(running[name]);

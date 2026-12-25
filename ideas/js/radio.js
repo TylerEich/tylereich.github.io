@@ -147,7 +147,7 @@
   };
   if (Hand.still) root.dataset.rest = "";
   else
-    Hand.seen(root, 0.55, () => {
+    arrive(root, 0.55, () => {
       if (touched) return;
       const from = at;
       // Past the others, a little too far, and back.

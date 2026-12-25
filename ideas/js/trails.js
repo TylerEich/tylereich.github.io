@@ -151,7 +151,7 @@ function map(x, y, w, h) {
 
   if (Hand.still) root.dataset.rest = "";
   else
-    Hand.seen(root, 0.45, () => {
+    arrive(root, 0.45, () => {
       if (root.dataset.held !== undefined || root.dataset.rest !== undefined) return;
       // Along the trail, then down to where it rests, and the rest fills in.
       const w = phone.offsetWidth;
