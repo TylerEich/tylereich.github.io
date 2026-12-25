@@ -24,7 +24,7 @@
   --side: clamp(20px, 4.5vw, 72px);
 
   /* Every text size is one of these. */
-  --t-hero: clamp(3.375rem, 9.2vw, 9rem);
+  --t-hero: clamp(3.375rem, 8.1vw, 7.6rem);
   --t-big: clamp(2.5rem, 6.4vw, 5.5rem);
   --t-head: clamp(2.5rem, 4.6vw, 4rem);
   --t-sub: 1.5rem;
@@ -318,6 +318,8 @@ h1 span::before {
   margin-top: var(--part);
 }
 .desk {
+  position: relative;
+  z-index: 1;
   margin-top: var(--part);
 }
 .desk p {
@@ -433,7 +435,7 @@ h1 span::before {
   --shape: 100/74;
 }
 #stage1 {
-  --shape: 100/76;
+  --shape: 100/78;
 }
 #stage2 {
   --shape: 100/99;
@@ -656,8 +658,8 @@ summary:hover {
 }
 
 .tab {
-  --w: 88;
-  --h: 67.3;
+  --w: 91;
+  --h: 69.6;
   --rad: 3.6;
   --bz: 2.1;
   --gap: 15;
@@ -690,11 +692,12 @@ summary:hover {
   --rx1: 5deg;
   --ry1: -9deg;
   --rz1: 0deg;
-  --shrink: 0.13;
+  --shrink: 0.15;
   --ey: 4;
+  --ex: -4;
 }
 #rig1 .tab {
-  --x: 1.5;
+  --x: 1;
   --y: 2.5;
   --z: 0;
 }
