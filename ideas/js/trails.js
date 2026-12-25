@@ -73,6 +73,7 @@ function map(x, y, w, h) {
     paper.style.setProperty("--r", `${mix(r - 6, far, open).toFixed(1)}px`);
   };
   const rest = () => [phone.offsetLeft + phone.offsetWidth * 0.5, phone.offsetTop + phone.offsetWidth * 0.665];
+  const begin = () => [phone.offsetLeft + phone.offsetWidth * 0.86, phone.offsetTop + phone.offsetWidth * 1.2];
   const spread = (to, ms) => {
     const from = open;
     tween("spread", ms, (t) => {
@@ -98,7 +99,7 @@ function map(x, y, w, h) {
     draw(lens, [ring(r, r, r - 3), ring(r, r, r - 7)]);
     draw(lens, [line(r * 1.74, r * 1.7, r * 2.5, r * 2.44), line(r * 1.68, r * 1.77, r * 2.42, r * 2.52), curve([[r * 2.5, r * 2.44], [r * 2.56, r * 2.54], [r * 2.42, r * 2.52]])]);
     draw(lens, [shade(r * 1.98, r * 1.98, r * 0.4, r * 0.4, 5 * k)]);
-    if (!root.dataset.held) [x, y] = rest();
+    if (root.dataset.held === undefined) [x, y] = open ? rest() : begin();
     show();
   });
 
@@ -156,7 +157,7 @@ function map(x, y, w, h) {
       // Along the trail, then down to where it rests, and the rest fills in.
       const w = phone.offsetWidth;
       const [ex, ey] = rest();
-      const path = [[phone.offsetLeft + w * 0.86, phone.offsetTop + w * 1.2], [phone.offsetLeft + w * 0.8, phone.offsetTop + w * 0.5], [phone.offsetLeft + w * 0.16, phone.offsetTop + w * 0.66], [ex, ey]];
+      const path = [begin(), [phone.offsetLeft + w * 0.8, phone.offsetTop + w * 0.5], [phone.offsetLeft + w * 0.16, phone.offsetTop + w * 0.66], [ex, ey]];
       tween("glass", 3600, (t) => {
         const at = t * 3;
         const i = Math.min(2, Math.floor(at));
