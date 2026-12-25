@@ -1,144 +1,111 @@
-// Sketch to finished: the stage strip, sections inking in as they scroll into
-// view, the "Show the blueprint" toggle, the hero punch list and the
-// before/after slider. Loaded with defer from index.html.
-(() => {
-  const root = document.documentElement;
-  const sketchy = root.classList.contains("sketchy");
-  const sections = [...document.querySelectorAll(".ink:not(.inked)")];
+// The devices in the work section start as drawings and turn into the real
+// apps as you scroll. style.css holds the finished look, so without this script
+// or with reduced motion they are simply finished.
 
-  /* ---------- Ink in ---------- */
-  // Cards and screenshots in a section ink in one after another.
-  const stagger = () =>
-    sections.forEach((s) =>
-      s
-        .querySelectorAll(".bp-card, .shot img")
-        .forEach((el, i) =>
-          el.style.setProperty("--d", `${Math.min(i, 10) * 80}ms`),
-        ),
-    );
-  const settle = (s) => {
-    s.classList.remove("settled");
-    setTimeout(() => s.classList.add("settled"), 2000);
-  };
-  const inkIn = (s) => {
-    if (s.classList.contains("inked")) return;
-    s.classList.add("inked");
-    settle(s);
-    s.dispatchEvent(new Event("inked"));
-  };
-  stagger();
+document.getElementById("year").textContent = new Date().getFullYear();
 
-  if (!sketchy || !("IntersectionObserver" in window)) {
-    sections.forEach(inkIn);
-  } else {
-    const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            inkIn(e.target);
-            io.unobserve(e.target);
-          }
-        }),
-      { threshold: 0.12, rootMargin: "0px 0px -12% 0px" },
-    );
-    sections.forEach((s) => io.observe(s));
+// Give each device its thickness and the dashed lines between layers.
+for (const dev of document.querySelectorAll(".dev")) {
+  const face = dev.querySelector(".face"),
+    mid = dev.querySelector(".mid");
+  for (let i = 0; i < 8; i++) {
+    const slab = document.createElement("div");
+    slab.className = "slab";
+    slab.style.setProperty("--i", i);
+    dev.insertBefore(slab, face);
   }
-
-  /* ---------- Hero punch list ---------- */
-  const todo = document.getElementById("todo");
-  const items = [...todo.querySelectorAll("li")];
-  const checkAll = () => {
-    items.forEach((li) => li.classList.add("done"));
-    todo.classList.add("all-done");
-  };
-  if (!sketchy) checkAll();
-  else
-    (async () => {
-      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      await wait(1400);
-      for (const li of items) {
-        li.classList.add("done");
-        await wait(650);
-      }
-      todo.classList.add("all-done");
-    })();
-
-  /* ---------- Before and after ---------- */
-  const compare = document.getElementById("compare");
-  const range = compare.querySelector("input");
-  let sweeping = 0;
-  const setPos = (v) => {
-    range.value = v;
-    compare.style.setProperty("--pos", `${v}%`);
-  };
-  range.addEventListener("input", () => {
-    sweeping++;
-    setPos(range.value);
-  });
-  if (!sketchy) setPos(50);
-  else {
-    setPos(100);
-    compare.closest(".ink").addEventListener("inked", () => {
-      const my = ++sweeping;
-      const t0 = performance.now() + 900;
-      const step = (now) => {
-        if (my !== sweeping) return;
-        const t = Math.max(0, Math.min(1, (now - t0) / 1400));
-        const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-        setPos(Math.round(100 - 50 * e));
-        if (t < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    });
+  const inset = "calc(var(--r)*.3)",
+    far = "calc(100% - var(--r)*.3)";
+  for (const [l, t] of [
+    [inset, inset],
+    [far, inset],
+    [inset, far],
+    [far, far],
+  ]) {
+    const post = document.createElement("div");
+    post.className = "post";
+    post.style.setProperty("--pl", l);
+    post.style.setProperty("--pt", t);
+    dev.insertBefore(post, mid);
   }
+}
 
-  /* ---------- Show the blueprint ---------- */
-  const toggle = document.getElementById("bp-toggle");
-  toggle.addEventListener("click", () => {
-    const on = root.classList.toggle("show-bp");
-    toggle.setAttribute("aria-pressed", String(on));
-    toggle.querySelector(".long").textContent = on
-      ? "Show the finish"
-      : "Show the blueprint";
-    toggle.querySelector(".short").textContent = on ? "Finish" : "Plan";
-    document.querySelectorAll(".ink").forEach(settle);
+const clamp = (n) => Math.min(1, Math.max(0, n));
+const smooth = (n) => n * n * (3 - 2 * n);
+const wide = matchMedia("(min-width:960px)");
+const top = (el) => el.getBoundingClientRect().top;
+
+// Where each picture should be, 0 = drawing, 1 = finished, from the scroll position.
+const goals = {
+  1: (track, vh) =>
+    wide.matches
+      ? scrollY /
+        Math.max(1, top(document.getElementById("work")) + scrollY - vh * 0.12)
+      : narrow(track, vh),
+  2: (track, vh) =>
+    wide.matches ? (vh * 0.82 - top(track)) / (vh * 0.74) : narrow(track, vh),
+};
+// On a phone the picture is pinned for a moment, and finishes just before it lets go.
+function narrow(track, vh) {
+  const start = Math.min(vh * 0.62, top(track) + scrollY),
+    end = 76 - parseFloat(getComputedStyle(track).paddingBottom) * 0.85;
+  return (start - top(track)) / (start - end);
+}
+
+function paint(stage, p) {
+  const turn = smooth(clamp((p - 0.04) / 0.56)),
+    close = smooth(clamp((p - 0.08) / 0.42));
+  const solid = smooth(clamp((p - 0.42) / 0.2)),
+    wipe = clamp((p - 0.62) / 0.34);
+  const set = (k, v) => stage.style.setProperty(k, v);
+  set("--q", (1 - turn).toFixed(4));
+  set("--e", (1 - close).toFixed(4));
+  set("--solid", solid.toFixed(3));
+  set("--wipe", (wipe * 100).toFixed(2) + "%");
+  set("--wn", wipe.toFixed(4));
+  set("--ev", wipe > 0 && wipe < 1 ? "visible" : "hidden");
+  set("--wv", wipe < 1 ? "visible" : "hidden");
+}
+
+if (document.documentElement.classList.contains("draw")) {
+  const scenes = [1, 2].map((n) => {
+    const track = document.getElementById("track" + n);
+    return {
+      track,
+      stage: track.querySelector(".stage"),
+      goal: goals[n],
+      now: 0,
+      seen: n === 1,
+    };
   });
-
-  /* ---------- Stage strip ---------- */
-  const stageNames = ["sketch", "framing", "wiring", "polish", "shipped"];
-  const steps = [...document.querySelectorAll(".stages li")];
-  const staged = [...document.querySelectorAll("[data-stage]")];
-  const bar = document.querySelector(".stages .bar");
-  let ticking = false;
-  const update = () => {
-    ticking = false;
-    const line = innerHeight * 0.4;
-    let cur = 0;
-    staged.forEach((s) => {
-      if (s.getBoundingClientRect().top < line)
-        cur = Math.max(cur, stageNames.indexOf(s.dataset.stage));
-    });
-    const max = document.documentElement.scrollHeight - innerHeight;
-    if (max > 0 && scrollY >= max - 2) cur = stageNames.length - 1;
-    steps.forEach((li, i) => {
-      li.classList.toggle("past", i < cur);
-      li.classList.toggle("now", i === cur);
-      const a = li.querySelector("a");
-      if (i === cur) a.setAttribute("aria-current", "step");
-      else a.removeAttribute("aria-current");
-    });
-    bar.style.setProperty(
-      "--progress",
-      max > 0 ? Math.min(1, scrollY / max).toFixed(3) : 1,
-    );
-  };
-  const onScroll = () => {
-    if (!ticking) {
-      ticking = true;
-      requestAnimationFrame(update);
+  let frame = 0;
+  const tick = () => {
+    frame = 0;
+    for (const s of scenes) {
+      if (!s.seen) continue;
+      const goal = clamp(s.goal(s.track, innerHeight));
+      const gap = goal - s.now;
+      s.now = Math.abs(gap) < 0.001 ? goal : s.now + gap * 0.16;
+      paint(s.stage, s.now);
+      if (s.now !== goal) ask();
     }
   };
-  addEventListener("scroll", onScroll, { passive: true });
-  addEventListener("resize", onScroll);
-  update();
-})();
+  const ask = () => {
+    frame ||= requestAnimationFrame(tick);
+  };
+  const watch = new IntersectionObserver(
+    (list) => {
+      for (const e of list)
+        scenes.find((s) => s.track === e.target).seen = e.isIntersecting;
+      ask();
+    },
+    { rootMargin: "60% 0px" },
+  );
+  for (const s of scenes) {
+    paint(s.stage, 0);
+    watch.observe(s.track);
+  }
+  addEventListener("scroll", ask, { passive: true });
+  addEventListener("resize", ask);
+  ask();
+}
