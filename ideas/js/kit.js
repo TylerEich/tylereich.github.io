@@ -1,11 +1,8 @@
-/* Shared bits: the pen's tools and a few small helpers. */
-const { el, letters, line, poly, curve, box, ring, shade, tick, arrow, draw } = Hand;
-const $ = (selector, root = document) => root.querySelector(selector);
-const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+/* Shared bits: the pen, small helpers, and what the visitor has done so far. */
+const { el, letters, line, poly, curve, box, ring, shade, tick, arrow, draw, seen } = Hand;
+const $ = (q, root = document) => root.querySelector(q);
+const $$ = (q, root = document) => [...root.querySelectorAll(q)];
 const clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n));
-const mix = (a, b, t) => a + (b - a) * t;
-const smooth = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
-const sizeOf = (node) => parseFloat(getComputedStyle(node).fontSize);
 const make = (tag, className = "", text = "") =>
   Object.assign(document.createElement(tag), { className, textContent: text });
 const canvas = (parent, w, h) => {
@@ -19,59 +16,37 @@ function say(node, text) {
   node.dataset.said = text;
   node.textContent = text;
   Hand.rewrite(node);
-  node.classList.add("ready");
 }
 
-// Builds a piece to fit its box, and again when the box gets wider or narrower.
-function fit(root, build) {
+// Builds a demo to fit its panel, and again when the panel's width changes.
+function demo(id, build) {
+  const root = document.getElementById(id);
   let width = 0;
-  document.fonts.ready.then(() =>
-    new ResizeObserver(() => {
-      const now = root.clientWidth;
-      if (!now || now === width) return;
-      width = now;
-      build(now);
-    }).observe(root),
-  );
+  new ResizeObserver(() => {
+    const now = root.clientWidth;
+    if (!now || now === width) return;
+    width = now;
+    build(root, now);
+  }).observe(root);
 }
 
-// When it comes into view, once it's been built.
-const arrive = (node, share, then) =>
-  document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => Hand.seen(node, share, then))));
-
-// One tween at a time per name. A new one, or stop(name), ends the last.
+// One tween at a time per name.
 const running = {};
-const stop = (name) => cancelAnimationFrame(running[name]);
 function tween(name, ms, step, done) {
-  stop(name);
+  cancelAnimationFrame(running[name]);
   const start = performance.now();
   (function go(now) {
     const t = Hand.still ? 1 : clamp((now - start) / ms);
-    step(t);
+    step(t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
     if (t < 1) running[name] = requestAnimationFrame(go);
     else done?.();
   })(start);
 }
+const stopTween = (name) => cancelAnimationFrame(running[name]);
 
-/* ---------- hints ----------
-   Whatever is nearest the middle of the screen stirs once in a while. One thing
-   at a time, three times at most, and never again once it's been touched. */
-const hints = [];
-function hint(node, stir) {
-  const one = { node, stir, left: 3, seen: false };
-  hints.push(one);
-  new IntersectionObserver(([e]) => (one.seen = e.isIntersecting), { threshold: 0.6 }).observe(node);
-  return { used: () => (one.left = 0) };
-}
-if (!Hand.still)
-  setInterval(() => {
-    if (document.hidden) return;
-    const off = ({ node }) => {
-      const r = node.getBoundingClientRect();
-      return Math.abs(r.top + r.height / 2 - innerHeight / 2);
-    };
-    const [next] = hints.filter((h) => h.seen && h.left > 0 && h.node.dataset.rest !== undefined).sort((a, b) => off(a) - off(b));
-    if (!next) return;
-    next.left--;
-    next.stir();
-  }, 4200);
+// What the visitor did, for the ending.
+const story = { did: {}, listeners: [], tell(key, value = true) {
+  if (this.did[key] === value) return;
+  this.did[key] = value;
+  this.listeners.forEach((f) => f());
+} };
