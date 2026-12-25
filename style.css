@@ -773,40 +773,7 @@ figcaption p {
     transform 0.75s cubic-bezier(0.45, 0, 0.2, 1),
     opacity 0.4s;
 }
-.tag.skills {
-  padding-bottom: clamp(72px, 10vw, 150px);
-}
-.skills dl {
-  margin: clamp(28px, 4vw, 52px) 0 0;
-}
-.skills dl div {
-  display: grid;
-  gap: 4px 48px;
-  padding: 20px 0;
-  border-top: 1px solid #ffffff59;
-}
-.skills dl div:last-child {
-  border-bottom: 1px solid #ffffff59;
-}
-.skills dt {
-  color: #dfe8fd;
-}
-.skills dd {
-  margin: 0;
-  font-size: clamp(1.5rem, 2.9vw, 2.5rem);
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
-  text-wrap: balance;
-}
-@media (min-width: 760px) {
-  .skills dl div {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
-    align-items: baseline;
-  }
-}
-
-.me {
+.tag.me {
   background: var(--yellow);
   color: var(--ink);
   border-color: var(--ink);
@@ -962,6 +929,39 @@ figcaption p {
 @media (min-width: 760px) {
   .help li {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: baseline;
+  }
+}
+
+.skills {
+  padding-bottom: clamp(72px, 10vw, 150px);
+}
+.skills dl {
+  margin: clamp(28px, 4vw, 52px) 0 0;
+}
+.skills dl div {
+  display: grid;
+  gap: 4px 48px;
+  padding: 20px 0;
+  border-top: 1px solid #ffffff59;
+}
+.skills dl div:last-child {
+  border-bottom: 1px solid #ffffff59;
+}
+.skills dt {
+  color: #dfe8fd;
+}
+.skills dd {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.9vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+@media (min-width: 760px) {
+  .skills dl div {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
     align-items: baseline;
   }
 }
