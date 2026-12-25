@@ -75,6 +75,7 @@ function drawOffice() {
 
 function drawKiosk(view) {
   const { state, since } = marcus;
+  const typing = kiosk.contains(document.activeElement);
   kiosk.dataset.view = view;
   kiosk.dataset.state = state;
   $(".state b").textContent = words[state].is;
@@ -83,6 +84,8 @@ function drawKiosk(view) {
   $(".note b").textContent = words[state].is;
   $(".note span:last-child").textContent =
     `at ${clock(since)}. ${words[state].note}`;
+  // Someone on a keyboard keeps their place when the screen changes.
+  if (typing) kiosk.focus({ preventScroll: true });
 }
 
 let typed = "";
