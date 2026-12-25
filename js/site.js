@@ -118,7 +118,7 @@ if (auto) {
   turn();
 }
 
-/* ---------- The two demos ---------- */
+/* ---------- How I build ---------- */
 
 // Play a list of [milliseconds to wait, what to do]. Playing again starts over.
 function player(root, reset, steps) {
@@ -142,12 +142,13 @@ function player(root, reset, steps) {
   button.addEventListener("click", play);
   if (!auto) return;
   reset();
-  whenSeen(root.querySelector(".bench, ol"), 0.6, play);
+  whenSeen(root.querySelector(".bench"), 0.7, play);
 }
 
 const crew = document.getElementById("crew");
 const block = (n) => crew.querySelector(`[data-n=${n}]`);
 const lines = [...crew.querySelectorAll(".log li")];
+const line = crew.querySelector(".line");
 const tags = [...crew.querySelectorAll(".tag")];
 const homes = tags.map((t) => [
   t.style.getPropertyValue("--tx"),
@@ -158,62 +159,57 @@ const send = (who, x, y) => {
   tag.style.setProperty("--tx", x);
   tag.style.setProperty("--ty", y);
 };
-// Send a helper to a block, a little right of its middle.
+// Send a helper to the right end of a block, so the block stays in view.
 const toward = (who, n) => {
   const at = (k) => +block(n).style.getPropertyValue(k);
-  send(who, at("--x") + at("--w") * 0.8, at("--y") + at("--h") * 0.6);
+  send(who, at("--x") + at("--w") * 0.86, at("--y") + at("--h") * 0.5);
 };
 const home = (who) => {
   const i = tags.findIndex((t) => t.dataset.h === who);
   send(who, ...homes[i]);
 };
-const say = (n) => lines.forEach((l, i) => l.classList.toggle("at", i === n));
-const build = (...names) => names.forEach((n) => block(n).classList.add("on"));
+const say = (n) => (line.innerHTML = lines[n].innerHTML);
+const build = (n) => block(n).classList.add("on");
 
 player(crew, () => {
   crew.classList.add("run");
   for (const b of crew.querySelectorAll(".bk"))
     b.classList.remove("on", "small", "flag");
   tags.forEach((t) => home(t.dataset.h));
-  say(-1);
+  say(0);
 }, [
-  [700, () => say(0)],
-  [900, () => toward("1", "bar")],
-  [350, () => toward("2", "in")],
-  [350, () => toward("3", "out")],
-  [400, () => (build("bar"), toward("1", "name"))],
-  [700, () => (build("name"), say(1))],
-  [500, () => (build("in"), home("2"), say(2))],
-  [700, () => (build("out"), home("3"), say(3))],
-  [200, () => toward("1", "lunch")],
+  [1200, () => toward("1", "title")],
+  [300, () => toward("2", "dates")],
+  [300, () => toward("3", "pay")],
+  [500, () => (build("title"), say(1))],
+  [900, () => (build("dates"), say(2), toward("1", "note"))],
+  [900, () => (build("pay"), home("3"), say(3), toward("2", "send"))],
+  [900, () => (build("note"), home("1"), say(4))],
   [
     900,
     () => {
-      block("lunch").classList.add("small");
-      build("lunch");
-      say(4);
+      block("send").classList.add("small");
+      build("send");
+      say(5);
     },
   ],
-  [700, () => (home("1"), toward("me", "lunch"))],
-  [900, () => (block("lunch").classList.add("flag"), say(5))],
-  [1700, () => (home("me"), toward("1", "lunch"))],
-  [900, () => (block("lunch").classList.remove("small", "flag"), say(6))],
-  [900, () => home("1")],
-  [700, () => (say(7), crew.classList.remove("run"))],
+  [900, () => (home("2"), send("me", 74, 98))],
+  [900, () => (block("send").classList.add("flag"), say(6))],
+  [2100, () => (home("me"), toward("2", "send"))],
+  [900, () => (block("send").classList.remove("small", "flag"), say(7))],
+  [900, () => home("2")],
+  [700, () => (say(8), crew.classList.remove("run"))],
 ]);
 
 const gate = document.getElementById("gate");
-const gateSteps = [];
-for (const part of gate.querySelectorAll("li")) {
-  gateSteps.push([300, () => part.classList.add("on")]);
-  for (const check of part.querySelectorAll(".ck"))
-    gateSteps.push([550, () => check.classList.add("on")]);
+const parts = [...gate.querySelectorAll("li")];
+if (auto) {
+  gate.classList.add("run");
+  whenSeen(gate.querySelector("ol"), 1, () =>
+    parts.forEach((p, i) =>
+      setTimeout(() => p.classList.add("on"), 300 + i * 900),
+    ),
+  );
+  for (const li of document.querySelectorAll(".help li"))
+    whenSeen(li, 0.8, () => li.classList.add("seen"));
 }
-player(
-  gate,
-  () => {
-    gate.classList.add("run");
-    for (const el of gate.querySelectorAll(".on")) el.classList.remove("on");
-  },
-  gateSteps,
-);
