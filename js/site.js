@@ -51,7 +51,8 @@ const goals = {
 // On a phone the picture is pinned for a moment, and finishes just before it lets go.
 function narrow(track, vh) {
   const start = Math.min(vh * 0.62, topOf(track) + scrollY),
-    end = 76 - parseFloat(getComputedStyle(track).paddingBottom) * 0.85;
+    room = track.offsetHeight - track.firstElementChild.offsetHeight,
+    end = 76 - room * 0.85;
   return (start - topOf(track)) / (start - end);
 }
 

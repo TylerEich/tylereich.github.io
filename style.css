@@ -524,8 +524,17 @@ figcaption {
 .first .work {
   padding: clamp(24px, 5vw, 40px) 0 clamp(72px, 12vw, 110px);
 }
-.draw .track {
-  padding-bottom: 18svh;
+/* room for the picture to stay pinned a moment while it finishes */
+.draw .track::after {
+  content: "";
+  display: block;
+  height: 18svh;
+}
+@media (max-width: 959px) {
+  /* "Work" lands on the finished picture, not below it */
+  .first .work {
+    scroll-margin-top: calc(min(84vw, 600px, 78svh) + 60px);
+  }
 }
 .draw .track figure {
   position: sticky;
@@ -593,8 +602,8 @@ figcaption {
   .second .story {
     padding: 0;
   }
-  .draw .second .track {
-    padding: 0;
+  .draw .track::after {
+    display: none;
   }
   .draw .second .track figure {
     position: static;
