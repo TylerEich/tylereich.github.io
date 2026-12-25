@@ -61,7 +61,7 @@ svg { display: block; fill: none; stroke-linecap: round; stroke-linejoin: round;
 /* ---------- top ---------- */
 header { padding-block: 72px 64px; }
 header .page { position: relative; }
-h1.hand { font-size: clamp(2.25rem, 9.4vw, 5.5rem); line-height: 1.15; --nib: clamp(2.6px, 0.42vw, 4.4px); padding-right: 64px; }
+h1.hand { font-size: clamp(2.25rem, 9.4vw, 5.5rem); line-height: 1.15; --nib: clamp(2.6px, 0.42vw, 4.4px); padding-right: 64px; min-height: 76px; }
 .lead { max-width: 36em; margin-top: 16px; color: var(--soft); font-size: 1.1875rem; }
 #switch { position: absolute; right: 0; top: 0; padding: 8px; }
 
