@@ -1,495 +1,435 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ideas to poke at, for tylereich.com</title>
-<meta name="claude:search" content="Idea board for a freelance developer's website. A story map in seven stages and thirteen playable interactive ideas: a sentence that tightens into a working button, a receipt with the page's real numbers, a desk lamp that knows the hour, a tangled thread that pulls into a drawing, a tree of problems and fixes, a drawing pad that turns scribbles into a working screen, agents that redo work you send back, a workflow you wire up, a scroll reveal, a screen that lifts into 3D, a word search and an email that writes itself. Seventeen more ideas in small sketches.">
-<meta name="color-scheme" content="light dark">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <header class="paper">
-    <div class="page">
-      <button type="button" id="switch" aria-label="Light switch" aria-pressed="false"></button>
-      <h1 class="write hand">Ideas to poke at</h1>
-      <p class="lead">Ten new ones are up top, 21 to 30. Every one of them says its piece if you only scroll, and does a little more if you touch it.</p>
-      <p class="lead">The first batch is underneath. The eight you picked are built into the blended page now.</p>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tyler Eich paper to polished mockup</title>
+    <meta name="claude:search" content="Preview of a freelance developer's one-page website that starts as handwriting on dot grid paper and gets more polished as you scroll. A radio tunes itself in, agents build a website, a time clock goes from scribble to working app, its layers lift into 3D, and a magnifying glass, a flip pad and a paper plane reward poking around. Portfolio, fusion version." />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <script src="js/letters.js" defer></script><script src="js/hand.js" defer></script><script src="js/kit.js" defer></script><script src="js/trace.js" defer></script><script src="js/clock.js" defer></script><script src="js/radio.js" defer></script><script src="js/crew.js" defer></script><script src="js/pin.js" defer></script><script src="js/lift.js" defer></script><script src="js/trails.js" defer></script><script src="js/flip.js" defer></script><script src="js/letter.js" defer></script><script src="js/page.js" defer></script>
+  </head>
+  <body id="top">
+    <div class="paper first">
+      <header class="page">
+        <a href="#top" class="hand">Tyler Eich</a>
+        <nav class="hand" aria-label="Main">
+          <a href="#work">work</a>
+          <a href="#how">how</a>
+          <a href="#contact">contact</a>
+        </nav>
+        <button type="button" id="switch" aria-label="Lights"></button>
+      </header>
+      <section class="page open">
+        <h1 id="open" class="pen">
+          <span class="quick">Quick in pencil,</span>
+          <span class="careful">careful in ink.</span>
+        </h1>
+        <p class="hand">
+          I’m Tyler. I build apps and websites for small businesses, on my own.
+          AI agents help with the rough drafts. Nothing’s done until I’ve gone
+          over it myself.
+        </p>
+      </section>
     </div>
-  </header>
-  <main class="page">
-      <section class="idea" id="idea-21">
-        <div class="about">
-          <button type="button" class="num" data-n="21">21</button>
+
+    <main>
+      <section class="paper" id="listen">
+        <div class="page duo">
           <div>
-            <p class="stage">New, for the building stage</p>
-            <h2>Say it once</h2>
+            <h2 class="pen">You don’t need it figured out.</h2>
+            <p class="hand">
+              Most jobs start out as noise. Tell me what’s bugging you, and I’ll
+              ask questions until it comes in clear.
+            </p>
           </div>
-          <dl>
-            <div><dt>It says</dt><dd>You say it your way, and I turn it into something that works.</dd></div>
-            <div><dt>Poke at it</dt><dd>Press the button at the end and follow it back up to what you said.</dd></div>
-            <div><dt>If they only scroll</dt><dd>One sentence gets tighter five times, and it ends as a real button.</dd></div>
-          </dl>
-        </div>
-        <div class="panel paper">
-          <div class="demo once" id="once">
-            <ol></ol>
-            <p class="status write hand"></p>
+          <div class="radio" id="radio">
+            <div class="air" aria-live="polite"></div>
+            <div class="set"></div>
+            <p class="hand psst">turn it</p>
           </div>
         </div>
       </section>
-      <section class="idea" id="idea-22">
-        <div class="about">
-          <button type="button" class="num" data-n="22">22</button>
+
+      <section class="paper" id="how">
+        <div class="page">
+          <h2 class="pen">How it gets done</h2>
+          <div class="how">
+            <div class="crew" id="crew">
+              <div class="floor"><div class="stage"></div><div class="taps"></div></div>
+              <p class="hand status" aria-live="polite"></p>
+              <div class="jobs" role="group" aria-label="Give them something to build">
+                <button type="button" data-job="website">A website</button>
+                <button type="button" data-job="app">An app</button>
+                <button type="button" data-job="workflow">A workflow</button>
+                <button type="button" class="merge" hidden>Merge it</button>
+              </div>
+            </div>
+            <ol class="hand steps">
+              <li>I plan it.</li>
+              <li>Agents pencil in the pieces, all at once.</li>
+              <li>They check their own work, and then I check it.</li>
+              <li>What isn’t right goes back.</li>
+              <li>Tests and releases run by themselves.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <article id="work">
+        <div class="pin-track" id="pin">
+          <div class="pin">
+            <div class="layer l0 paper" aria-hidden="true">
+              <div class="cap"><p class="hand">First it’s a scribble.</p></div>
+              <div class="device"></div>
+            </div>
+            <div class="layer l1 paper" aria-hidden="true">
+              <div class="cap"><p class="hand">Then it’s a plan we can both read.</p></div>
+              <div class="device"></div>
+            </div>
+            <div class="layer l2" aria-hidden="true">
+              <div class="cap"><p>Agents build it plain. It’s ugly, but it works.</p></div>
+              <div class="device"></div>
+            </div>
+            <div class="layer l3">
+              <div class="cap">
+                <h2>Business Time Tracker</h2>
+                <p>A time clock for small shops.<span class="more"> People clock in on a tablet by the door, and the office has their hours right away.</span> Go ahead and clock in.</p>
+                <div class="slot wide-slot"></div>
+              </div>
+              <figure class="device">
+                <div class="tablet">
+              <div class="screen" id="kiosk" tabindex="-1" data-view="pad">
+                <div class="bar">
+                  <span class="mark"
+                    ><svg viewBox="0 0 34 34" aria-hidden="true">
+                      <rect width="34" height="34" rx="7" fill="#1d4ed8" />
+                      <circle
+                        cx="17"
+                        cy="17"
+                        r="9.5"
+                        fill="none"
+                        stroke="#fff"
+                        stroke-width="2.6"
+                      />
+                      <path
+                        d="M17 11.5V17l4 2.4"
+                        fill="none"
+                        stroke="#fff"
+                        stroke-width="2.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      /></svg
+                    >Time clock</span
+                  >
+                  <time data-now></time>
+                </div>
+
+                <div class="view pad">
+                  <p class="ask" id="ask">Enter your code</p>
+                  <div class="dots" aria-hidden="true">
+                    <i></i><i></i><i></i><i></i>
+                  </div>
+                  <div class="keys" role="group" aria-labelledby="ask">
+                    <button type="button">1</button
+                    ><button type="button">2</button
+                    ><button type="button">3</button>
+                    <button type="button">4</button
+                    ><button type="button">5</button
+                    ><button type="button">6</button>
+                    <button type="button">7</button
+                    ><button type="button">8</button
+                    ><button type="button">9</button>
+                    <button type="button" class="small" data-key="clear">
+                      Clear</button
+                    ><button type="button">0</button
+                    ><button
+                      type="button"
+                      class="small"
+                      data-key="back"
+                      aria-label="Delete"
+                    >
+                      <svg viewBox="0 0 26 18" aria-hidden="true">
+                        <path
+                          d="M8 1h15a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8L1 9zM12 5.5l7 7m0-7l-7 7"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2.2"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="view person">
+                  <p class="who">Marcus Bell</p>
+                  <p class="state"><b></b><span></span></p>
+                  <button type="button" class="go in" data-to="in">
+                    <b>Clock in</b><span>Start working</span>
+                  </button>
+                  <button type="button" class="go out" data-to="out">
+                    <b>Clock out</b><span>Done for the day</span>
+                  </button>
+                  <button type="button" class="go lunch" data-to="lunch">
+                    <b>Start lunch</b><span>Coming back later today</span>
+                  </button>
+                  <button type="button" class="quiet" data-to="cancel">
+                    Not you? Cancel
+                  </button>
+                </div>
+
+                <div class="view done">
+                  <p class="note">
+                    <span>Marcus, you are</span><b></b><span></span>
+                  </p>
+                </div>
+              </div>
+            </div>
+                <figcaption id="hint" aria-live="polite">The code is 1234.</figcaption>
+              </figure>
+            </div>
+            <i class="line" aria-hidden="true"></i><i class="line" aria-hidden="true"></i><i class="line" aria-hidden="true"></i>
+          </div>
+        </div>
+        <div class="plain after">
+          <div class="page">
+            <div class="slot low-slot">
+              <figure class="office">
+                <div class="window">
+              <div class="bar">
+                <span class="mark"
+                  ><svg viewBox="0 0 34 34" aria-hidden="true">
+                    <rect width="34" height="34" rx="7" fill="#1d4ed8" />
+                    <circle
+                      cx="17"
+                      cy="17"
+                      r="9.5"
+                      fill="none"
+                      stroke="#fff"
+                      stroke-width="2.6"
+                    />
+                    <path
+                      d="M17 11.5V17l4 2.4"
+                      fill="none"
+                      stroke="#fff"
+                      stroke-width="2.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    /></svg
+                  >Timesheets</span
+                >
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Employee</th>
+                    <th scope="col">Today</th>
+                    <th scope="col">This week</th>
+                  </tr>
+                </thead>
+                <tbody id="sheet">
+                  <tr>
+                    <th scope="row">Jenna Ortiz<small></small></th>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Kevin Shaw<small></small></th>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Luis Romero<small></small></th>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Marcus Bell<small></small></th>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+                <figcaption>What the office sees</figcaption>
+              </figure>
+            </div>
+            <dl class="facts">
           <div>
-            <p class="stage">New, for the very end</p>
-            <h2>The receipt</h2>
+            <dt>For the crew</dt>
+            <dd>
+              Punch in with a four-digit code. Ask for time off from your own
+              phone.
+            </dd>
           </div>
-          <dl>
-            <div><dt>It says</dt><dd>Here’s what this page took to make. It’s light, and nothing on it is tracking you.</dd></div>
-            <div><dt>Poke at it</dt><dd>Scroll around some more and print another. The numbers are real.</dd></div>
-            <div><dt>If they only scroll</dt><dd>It prints itself on the way out.</dd></div>
-          </dl>
-        </div>
-        <div class="panel counter">
-          <div class="demo till" id="receipt">
-            <div class="slot"><div class="strip"></div></div>
-            <div class="bar"><button type="button" class="act">Print another</button></div>
-          </div>
-        </div>
-      </section>
-      <section class="idea" id="idea-23">
-        <div class="about">
-          <button type="button" class="num" data-n="23">23</button>
           <div>
-            <p class="stage">New, for the top or the hello</p>
-            <h2>The desk lamp</h2>
+            <dt>For the office</dt>
+            <dd>
+              Approve days off, fix a missed punch, close out the week and
+              download it as a spreadsheet.
+            </dd>
           </div>
-          <dl>
-            <div><dt>It says</dt><dd>There’s one real person at a desk on the other end.</dd></div>
-            <div><dt>Poke at it</dt><dd>Slide the hour and watch the desk change.</dd></div>
-            <div><dt>If they only scroll</dt><dd>The page knows what time it is where you are, and it’s lit that way.</dd></div>
-          </dl>
-        </div>
-        <div class="panel night">
-          <div class="demo desk" id="lamp">
-            <div class="stage"></div>
-            <p class="status hand"></p>
-            <label class="hours"><span>Change the hour</span><input type="range" min="0" max="24" step="0.25"></label>
-          </div>
-        </div>
-      </section>
-      <section class="more">
-        <h2>Seven I didn’t build</h2>
-        <ul>
-          <li>
-            <button type="button" class="num tiny" data-n="24">24</button>
-            <span class="icon" data-icon="margin" data-tool="pencil"></span>
-            <div><h3>Notes in the margin</h3><p>Pencil notes from the agents run down the side, with my answers in ink. “Should we add a chatbot?” “No.”</p></div>
-          </li>
-          <li>
-            <button type="button" class="num tiny" data-n="25">25</button>
-            <span class="icon" data-icon="tape" data-tool="pencil"></span>
-            <div><h3>The repair</h3><p>A crack runs across the page. Tape goes over it as you scroll past, and under the tape it’s fixed. Peel it and look.</p></div>
-          </li>
-          <li>
-            <button type="button" class="num tiny" data-n="26">26</button>
-            <span class="icon" data-icon="walk" data-tool="pencil"></span>
-            <div><h3>The walk</h3><p>A little figure walks the trail while you scroll. At the bottom it tells you how many feet you went.</p></div>
-          </li>
-          <li>
-            <button type="button" class="num tiny" data-n="27">27</button>
-            <span class="icon" data-icon="undo" data-tool="pencil"></span>
-            <div><h3>Undo</h3><p>Press Ctrl Z, or shake your phone, and the page goes back a version at a time until it’s pencil.</p></div>
-          </li>
-          <li>
-            <button type="button" class="num tiny" data-n="28">28</button>
-            <span class="icon" data-icon="shadow" data-tool="pencil"></span>
-            <div><h3>The shadow’s done</h3><p>Everything is still a sketch, but the shadows on the page already belong to the finished app. Then the sketches catch up.</p></div>
-          </li>
-          <li>
-            <button type="button" class="num tiny" data-n="29">29</button>
-            <span class="icon" data-icon="pile" data-tool="pencil"></span>
-            <div><h3>The shrinking pile</h3><p>A pile of paper time cards sits at the edge of the page. It gets thinner with every screen, and by the end it’s one line.</p></div>
-          </li>
-          <li>
-            <button type="button" class="num tiny" data-n="30">30</button>
-            <span class="icon" data-icon="fold" data-tool="pencil"></span>
-            <div><h3>The fold-out map</h3><p>The menu is a folded trail map. Open it and the whole page is drawn on it, with a dot where you are.</p></div>
-          </li>
-        </ul>
-      </section>
-      <div class="older"><h2>The first batch</h2><p class="lead">One line runs the whole way down. It starts out in a knot and ends up as something people can use.</p></div>
-      <section class="map">
-        <h2>The story, top to bottom</h2>
-        <p class="lead">Each stage can do one thing the last one couldn’t.</p>
-        <ol>
-          <li>
-            <span class="icon" data-icon="knot"></span>
-            <div>
-              <h3>Tangle</h3>
-              <p>You don’t need it figured out first.</p>
-              <p class="new">New here: pencil</p>
-              <p class="links"><a href="#idea-1">1</a></p>
-            </div>
-          </li>
-          <li>
-            <span class="icon" data-icon="tree"></span>
-            <div>
-              <h3>Questions</h3>
-              <p>I’ll help you work out what you need.</p>
-              <p class="new">New here: it answers back</p>
-              <p class="links"><a href="#idea-2">2</a></p>
-            </div>
-          </li>
-          <li>
-            <span class="icon" data-icon="drawing"></span>
-            <div>
-              <h3>Sketch</h3>
-              <p>Draw it badly. I’ll get it.</p>
-              <p class="new">New here: your hand</p>
-              <p class="links"><a href="#idea-3">3</a></p>
-            </div>
-          </li>
-          <li>
-            <span class="icon" data-icon="crew"></span>
-            <div>
-              <h3>Building</h3>
-              <p>It goes fast, and nothing gets past me.</p>
-              <p class="new">New here: it moves by itself</p>
-              <p class="links"><a href="#idea-4">4</a> <a href="#idea-5">5</a></p>
-            </div>
-          </li>
-          <li>
-            <span class="icon" data-icon="half"></span>
-            <div>
-              <h3>Finished</h3>
-              <p>I build websites, apps and workflows.</p>
-              <p class="new">New here: color and type</p>
-              <p class="links"><a href="#idea-6">6</a></p>
-            </div>
-          </li>
-          <li>
-            <span class="icon" data-icon="stack"></span>
-            <div>
-              <h3>Depth</h3>
-              <p>The parts you can’t see are done right too.</p>
-              <p class="new">New here: a third dimension</p>
-              <p class="links"><a href="#idea-7">7</a></p>
-            </div>
-          </li>
-          <li>
-            <span class="icon" data-icon="sign"></span>
-            <div>
-              <h3>Hello</h3>
-              <p>If you want me, let me know.</p>
-              <p class="new">New here: all of it, quietly</p>
-              <p class="links"><a href="#idea-9">9</a></p>
-            </div>
-          </li>
-        </ol>
-      </section>
-      <section class="idea" id="idea-1">
-        <div class="about">
-          <button type="button" class="num" data-n="1">1</button>
           <div>
-            <p class="stage">Stage 1, the tangle</p>
-            <h2>Pull the thread</h2>
+            <dt>My part</dt>
+            <dd>
+              All of it.
+              <a
+                href="mailto:me@tylereich.com?subject=Business%20Time%20Tracker"
+                >Ask me about it</a
+              >
+            </dd>
           </div>
-          <dl>
-            <div><dt>It says</dt><dd>You can call me with a mess.</dd></div>
-            <div><dt>Poke at it</dt><dd>Drag the loose end to the right. It’s one line the whole time.</dd></div>
-            <div><dt>If they only scroll</dt><dd>Scrolling pulls it out for them.</dd></div>
-          </dl>
-        </div>
-        <div class="panel paper">
-          <div class="demo" id="thread">
-            <p class="mutter write hand">the phone won’t stop ringing</p>
-            <p class="mutter write hand">we have a whiteboard but</p>
-            <p class="mutter write hand">maybe an app??</p>
-            <p class="mutter write hand">my nephew says AI</p>
-            <div class="stage"></div>
-            <p class="clear write hand">They just want to know if it’s ready.</p>
-            <div class="bar"><button type="button" class="act">Pull it for me</button></div>
+        </dl>
           </div>
         </div>
-      </section>
-      <section class="idea" id="idea-2">
-        <div class="about">
-          <button type="button" class="num" data-n="2">2</button>
+      </article>
+
+      <section class="deep" id="under">
+        <div class="page duo">
           <div>
-            <p class="stage">Stage 2, the questions</p>
-            <h2>Why are they calling?</h2>
+            <h2>Most of it you’ll never see.</h2>
+            <p class="sub">A screen is the easy part. What’s under it has to be right every day, so that’s where I’m careful.</p>
+            <dl class="layers">
+              <div data-layer="screen"><dt>The screen</dt><dd>What the crew taps.</dd></div>
+              <div data-layer="rules"><dt>The rules</dt><dd>Lunch comes off the clock.</dd></div>
+              <div data-layer="records"><dt>The records</dt><dd>Every punch, so the week adds up.</dd></div>
+              <div data-layer="drawing"><dt>The drawing</dt><dd>Where it all started.</dd></div>
+            </dl>
           </div>
-          <dl>
-            <div><dt>It says</dt><dd>I’ll help you find the real problem, and I’ll tell you when you don’t need an app.</dd></div>
-            <div><dt>Poke at it</dt><dd>Tap a reason, then tap a fix. What’s underneath changes.</dd></div>
-            <div><dt>If they only scroll</dt><dd>It opens one branch and draws one answer.</dd></div>
-          </dl>
-        </div>
-        <div class="panel paper">
-          <div class="demo" id="tree">
-            <div class="branches">
-              <div class="wires" aria-hidden="true"></div>
-              <p class="top write hand">Fewer "is it ready?" calls</p>
-              <div class="reasons"></div>
-              <div class="fixes"></div>
+          <div class="lift" id="lift">
+            <div class="scene">
+              <div class="stack">
+                <div class="slab s-paper"><div class="face"></div></div>
+                <div class="slab s-records"><div class="face"></div></div>
+                <div class="slab s-rules"><div class="face"></div></div>
+                <div class="slab s-screen"><div class="face"></div></div>
+              </div>
             </div>
-            <div class="under">
-              <div class="result" aria-hidden="true"></div>
-              <p class="verdict hand" aria-live="polite"></p>
-            </div>
+            <label class="turn"><span class="hand psst">turn it</span><input type="range" min="-75" max="75" value="-32" /></label>
           </div>
         </div>
       </section>
-      <section class="idea" id="idea-3">
-        <div class="about">
-          <button type="button" class="num" data-n="3">3</button>
+
+      <article class="green" id="trails">
+        <div class="page trails">
+          <div class="head">
+            <h2>Fort Wayne Trails</h2>
+            <p>
+              A free map of the trails and bike routes around Fort Wayne. Tap a
+              trail to see its name, how long it is and how far away it starts.
+            </p>
+            <p>
+              I work on it with another developer. We build it for iPhone and
+              Android from the same code, and we look after it.
+            </p>
+            <p class="links">
+              <a href="https://apps.apple.com/us/app/fort-wayne-trails/id6462937464">App Store</a>
+              <a href="https://play.google.com/store/apps/details?id=org.fwtrails.FortWayneTrails">Google Play</a>
+            </p>
+          </div>
+          <div class="look" id="look">
+            <div class="phone">
+              <img src="img/trails-map.webp" width="720" height="1426" alt="Fort Wayne Trails on a phone: a map with trails drawn in color, and a card for the Bass Trail from Hadley Road to Scott Road." />
+              <div class="tracing" aria-hidden="true"></div>
+            </div>
+            <div class="glass" tabindex="0" role="application" aria-label="Magnifying glass. Move it with the arrow keys."></div>
+            <p class="hand psst">pick up the glass</p>
+          </div>
+        </div>
+      </article>
+
+      <section class="plain" id="small">
+        <div class="page duo flipped">
           <div>
-            <p class="stage">Stage 3, the sketch</p>
-            <h2>Draw it badly</h2>
+            <h2>Small jobs count too.</h2>
+            <p class="sub">You don’t need a big project to call me. Here’s a made-up shop that asked for one thing at a time.</p>
+            <ol class="asks"></ol>
           </div>
-          <dl>
-            <div><dt>It says</dt><dd>Your scribble is enough to start from.</dd></div>
-            <div><dt>Poke at it</dt><dd>Draw boxes and squiggles, then make it real. The buttons and sliders you drew work.</dd></div>
-            <div><dt>If they only scroll</dt><dd>My own scribble draws itself and gets built.</dd></div>
-          </dl>
-        </div>
-        <div class="panel paper">
-          <div class="demo" id="pad">
-            <div class="easel">
-              <div class="stage"></div>
-              <p class="hint write hand">Draw a screen. Boxes, squiggles, whatever you’ve got.</p>
-              <div class="live"></div>
-              <i class="line" aria-hidden="true"></i>
-            </div>
-            <div class="bar">
-              <button type="button" class="pick">Pick up the pencil</button>
-              <button type="button" class="act" disabled>Make it real</button>
-              <button type="button" class="example">Draw one for me</button>
-              <button type="button" class="again" hidden>Start over</button>
-            </div>
+          <div class="flip" id="flip">
+            <div class="sheets"></div>
+            <p class="hand psst">flip the corner</p>
           </div>
         </div>
       </section>
-      <section class="idea" id="idea-4">
-        <div class="about">
-          <button type="button" class="num" data-n="4">4</button>
+
+      <section class="spread">
+        <div class="paper">
           <div>
-            <p class="stage"><b class="in">In the blend</b> Stage 4, the building</p>
-            <h2>Send it to work</h2>
-          </div>
-          <dl>
-            <div><dt>It says</dt><dd>I plan it, agents build the pieces at the same time, and I say when it’s done.</dd></div>
-            <div><dt>Poke at it</dt><dd>Pick something, then tap a piece to send it back. They redo it and wait for you.</dd></div>
-            <div><dt>If they only scroll</dt><dd>They build a website and I send one piece back.</dd></div>
-          </dl>
-        </div>
-        <div class="panel paper">
-          <div class="demo" id="agents">
-            <div class="jobs" role="group" aria-label="What should they build?">
-              <button type="button" data-job="website" aria-pressed="false">A website</button>
-              <button type="button" data-job="app" aria-pressed="false">An app</button>
-              <button type="button" data-job="workflow" aria-pressed="false">A workflow</button>
-            </div>
-            <div class="floor"><div class="stage"></div><div class="taps"></div></div>
-            <div class="bar">
-              <button type="button" class="act" disabled>Looks good</button>
-              <p class="status hand" aria-live="polite"></p>
-            </div>
+            <h2 class="pen">What I can help with</h2>
+            <ul class="hand boxes">
+              <li data-ask="A website">
+                A website. I’ve built them for
+                <a href="https://penamechanical.com/">Peña Mechanical</a>,
+                <a href="https://gasolineequipment.com/">Gasoline Equipment</a>
+                and CR Carpet.
+              </li>
+              <li data-ask="An app">An app for iPhone, Android or the web.</li>
+              <li data-ask="A project that got stuck">A project that got stuck. I’ll tell you what it needs.</li>
+              <li data-ask="Something broken">Something broken.</li>
+              <li data-ask="Typing the same numbers in twice">Typing the same numbers in twice every week.</li>
+            </ul>
+            <p class="hand tip">Tick what fits and it goes in the note.</p>
           </div>
         </div>
-      </section>
-      <section class="idea" id="idea-5">
-        <div class="about">
-          <button type="button" class="num" data-n="5">5</button>
+        <div class="plain">
           <div>
-            <p class="stage">Stage 4, the building</p>
-            <h2>Join the dots</h2>
-          </div>
-          <dl>
-            <div><dt>It says</dt><dd>I build workflows too. Nobody should type the same thing twice.</dd></div>
-            <div><dt>Poke at it</dt><dd>Drag from one thing to the next, then send an order through.</dd></div>
-            <div><dt>If they only scroll</dt><dd>The lines draw themselves and one order runs through.</dd></div>
-          </dl>
-        </div>
-        <div class="panel paper">
-          <div class="demo" id="join">
-            <div class="stage"><div class="wires" aria-hidden="true"></div><div class="things"></div></div>
-            <div class="bar">
-              <button type="button" class="act" disabled>Send an order through</button>
-              <button type="button" class="again" hidden>Start over</button>
-              <p class="status hand" aria-live="polite"></p>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section class="idea" id="idea-6">
-        <div class="about wide">
-          <button type="button" class="num" data-n="6">6</button>
-          <div><p class="stage"><b class="in">In the blend</b> Stage 5, and every hand-off</p><h2>The page moves, the thing doesn’t</h2></div>
-          <dl>
-            <div><dt>It says</dt><dd>It’s the same idea all the way through, and it gets better at every step.</dd></div>
-            <div><dt>Poke at it</dt><dd>Scroll slowly and stop halfway across a line. The last one is a real list, so tap it.</dd></div>
-            <div><dt>If they only scroll</dt><dd>That’s all it needs. I’d use this between every stage.</dd></div>
-          </dl>
-        </div>
-      </section>
-      <div id="spot"><div class="pin">
-            <div class="layer l0" aria-hidden="true"><p class="cap write hand">what you told me</p><div class="screen"></div></div>
-            <div class="layer l1" aria-hidden="true"><p class="cap write hand">what I think you meant</p><div class="screen"></div></div>
-            <div class="layer l2" aria-hidden="true"><p class="cap ">what the agents built</p><div class="screen"></div></div>
-            <div class="layer l3"><p class="cap ">what your shop uses</p><div class="screen"></div></div><i class="cut" aria-hidden="true"></i><i class="cut" aria-hidden="true"></i><i class="cut" aria-hidden="true"></i>
-      </div></div>
-      <section class="idea" id="idea-7">
-        <div class="about">
-          <button type="button" class="num" data-n="7">7</button>
+            <h2>What I work with</h2>
+            <dl class="rows">
           <div>
-            <p class="stage"><b class="in">In the blend</b> Stage 6, the depth</p>
-            <h2>Lift it off the page</h2>
+            <dt>Screens</dt>
+            <dd>React Native, React, Angular, TypeScript</dd>
           </div>
-          <dl>
-            <div><dt>It says</dt><dd>There’s a lot under a simple screen, and I look after that too.</dd></div>
-            <div><dt>Poke at it</dt><dd>Swipe across it to turn it. Tap Ready on the top layer and watch it go down.</dd></div>
-            <div><dt>If they only scroll</dt><dd>It rises off the paper as they get to it.</dd></div>
-          </dl>
-        </div>
-        <div class="panel deep">
-          <div class="demo" id="lift">
-            <div class="scene"><div class="stack">
-              <div class="slab l-paper"><div class="face" aria-hidden="true"></div></div>
-              <div class="slab l-data"><div class="face"></div></div>
-              <div class="slab l-rules"><div class="face"></div></div>
-              <div class="slab l-screen"><div class="face"></div></div>
-            </div></div>
-            <div class="bar">
-              <label>Turn it <input type="range" class="turn" min="-75" max="75" step="1"></label>
-              <p class="status hand" aria-live="polite"></p>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section class="idea" id="idea-8">
-        <div class="about">
-          <button type="button" class="num" data-n="8">8</button>
           <div>
-            <p class="stage">Anywhere</p>
-            <h2>The word search</h2>
+            <dt>Servers</dt>
+            <dd>C#, ASP.NET</dd>
           </div>
-          <dl>
-            <div><dt>It says</dt><dd>Here’s what I do, plus a wink for people who know agents.</dd></div>
-            <div><dt>Poke at it</dt><dd>Five words are on the list. Five aren’t, and those are for people who know the lingo.</dd></div>
-            <div><dt>If they only scroll</dt><dd>It’s a puzzle with one word circled.</dd></div>
-          </dl>
-        </div>
-        <div class="panel paper">
-          <div class="demo" id="words">
-            <div class="letters"><div class="loops" aria-hidden="true"></div><div class="grid"></div></div>
-            <div class="side">
-              <ul class="list"></ul>
-              <p class="write hand small">Five more aren’t on the list.</p>
-              <p class="status hand" aria-live="polite"></p>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section class="idea" id="idea-9">
-        <div class="about">
-          <button type="button" class="num" data-n="9">9</button>
           <div>
-            <p class="stage">Stage 7, the hello</p>
-            <h2>It was listening</h2>
+            <dt>Data</dt>
+            <dd>SQL, Azure</dd>
           </div>
-          <dl>
-            <div><dt>It says</dt><dd>Everything they touched turns into the first email to you.</dd></div>
-            <div><dt>Poke at it</dt><dd>Play with the others, then come back here. The note changes.</dd></div>
-            <div><dt>If they only scroll</dt><dd>It’s a short note, ready to send.</dd></div>
-          </dl>
+          <div>
+            <dt>Automation</dt>
+            <dd>AI agents, automated tests, web and app store releases</dd>
+          </div>
+        </dl>
+          </div>
         </div>
-        <div class="panel plain">
-          <div class="demo" id="ending">
-            <div class="ask"><p class="big">Need a guy?</p><p class="mine"><span class="sr">I’m your guy.</span></p></div>
-            <div class="mail">
-              <p class="to">To: Tyler</p>
-              <div class="body" aria-live="polite"></div>
-              <a class="send" href="mailto:me@tylereich.com">Open it in your email</a>
+      </section>
+
+      <section class="plain" id="contact">
+        <div class="page duo">
+          <div>
+            <h2 class="big">
+              <span>Need a guy?</span>
+              <span id="yours" class="pen">I’m your guy.</span>
+            </h2>
+            <p>
+              Tell me what’s going on. A few sentences is plenty. I’ll tell you if
+              I can help, what it’ll take and when I can get to it.
+            </p>
+            <p class="mail"><a href="mailto:me@tylereich.com?subject=Need%20a%20guy">me@tylereich.com</a></p>
+          </div>
+          <div class="post" id="post">
+            <div class="letter paper">
+              <div class="lines" aria-live="polite"></div>
+              <a class="send" href="mailto:me@tylereich.com?subject=Need%20a%20guy">Put it in an email</a>
             </div>
           </div>
         </div>
+        <nav class="page row" id="row" aria-label="Things on this page that work">
+          <p class="hand">All of these work. Go poke at one.</p>
+          <div class="icons"></div>
+        </nav>
       </section>
-      <section class="idea" id="idea-10">
-        <div class="about wide">
-          <button type="button" class="num" data-n="10">10</button>
-          <div><p class="stage"><b class="in">In the blend</b> Anywhere</p><h2>The doodles work</h2></div>
-          <dl>
-            <div><dt>It says</dt><dd>I sweat the small stuff.</dd></div>
-            <div><dt>Poke at it</dt><dd>There’s a light switch drawn at the top of this page. Go flip it.</dd></div>
-            <div><dt>If they only scroll</dt><dd>It’s a nice doodle in the margin.</dd></div>
-          </dl>
-        </div>
-      </section>
-      <section class="more">
-        <h2>Ten I didn’t build</h2>
-        <ul>
-          <li>
-            <button type="button" class="num tiny" data-n="11">11</button>
-            <span class="icon" data-icon="notes" data-tool="pencil"></span>
-            <div><h3>Sticky notes</h3><p>A pile of messy notes. Drag one out and the rest sort themselves into now, later and never. Another picture for clearing things up.</p></div>
-          </li>
-          <li>
-            <button type="button" class="num tiny" data-n="12">12</button>
-            <span class="icon" data-icon="dial" data-tool="pencil"></span>
-            <div><h3>Radio dial <b class="in">In the blend</b></h3><p>All static until you turn the knob. Then one idea comes in clear. Same job as the thread.</p></div>
-          </li>
-          <li>
-            <button type="button" class="num tiny" data-n="13">13</button>
-            <span class="icon" data-icon="window" data-tool="pencil"></span>
-            <div><h3>Foggy window</h3><p>Wipe it with a finger and the plan is on the other side.</p></div>
-          </li>
-          <li>
-            <button type="button" class="num tiny" data-n="14">14</button>
-            <span class="icon" data-icon="cross" data-tool="pencil"></span>
-            <div><h3>Crossword</h3><p>The clues are problems, in plain words. The answers are what you do.</p></div>
-          </li>
-          <li>
-            <button type="button" class="num tiny" data-n="15">15</button>
-            <span class="icon" data-icon="eraser" data-tool="pencil"></span>
-            <div><h3>Eraser</h3><p>Rub out part of a finished screen and the pencil is still under there.</p></div>
-          </li>
-          <li>
-            <button type="button" class="num tiny" data-n="16">16</button>
-            <span class="icon" data-icon="glass" data-tool="pencil"></span>
-            <div><h3>Magnifying glass <b class="in">In the blend</b></h3><p>Drag it over a sketch. Inside the lens, it’s already built.</p></div>
-          </li>
-          <li>
-            <button type="button" class="num tiny" data-n="17">17</button>
-            <span class="icon" data-icon="napkin" data-tool="pencil"></span>
-            <div><h3>The napkin</h3><p>It unfolds as you scroll, and it’s a bigger and better drawing at every fold.</p></div>
-          </li>
-          <li>
-            <button type="button" class="num tiny" data-n="18">18</button>
-            <span class="icon" data-icon="corner" data-tool="pencil"></span>
-            <div><h3>Flip the corner <b class="in">In the blend</b></h3><p>Drag the page corner to flip through every version of one screen, first to last.</p></div>
-          </li>
-          <li>
-            <button type="button" class="num tiny" data-n="19">19</button>
-            <span class="icon" data-icon="checks" data-tool="pencil"></span>
-            <div><h3>It checks itself</h3><p>Small ticks down the margin while you read. They’re real checks, run on the page you’re on.</p></div>
-          </li>
-          <li>
-            <button type="button" class="num tiny" data-n="20">20</button>
-            <span class="icon" data-icon="plane" data-tool="pencil"></span>
-            <div><h3>Paper plane <b class="in">In the blend</b></h3><p>Press send and your note folds up and flies off the page.</p></div>
-          </li>
-        </ul>
-      </section>
-      <section class="pick-list">
-        <h2>The ones you circled</h2>
-        <p id="words-to-send"></p>
-        <p><button type="button" class="act" id="send" hidden>Send these to Claude</button> <span id="sent" role="status"></span></p>
-      </section>
-  </main>
-  <script src="js/letters.js" defer></script><script src="js/hand.js" defer></script><script src="js/kit.js" defer></script><script src="js/once.js" defer></script><script src="js/receipt.js" defer></script><script src="js/lamp.js" defer></script><script src="js/thread.js" defer></script><script src="js/tree.js" defer></script><script src="js/pad.js" defer></script><script src="js/agents.js" defer></script><script src="js/join.js" defer></script><script src="js/spot.js" defer></script><script src="js/lift.js" defer></script><script src="js/words.js" defer></script><script src="js/page.js" defer></script>
-</body>
+    </main>
+
+    <footer class="plain">
+      <p class="page">© 2026 Tyler Eich LLC. The handwriting is drawn by code, one pen stroke at a time.</p>
+    </footer>
+  </body>
 </html>

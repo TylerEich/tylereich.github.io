@@ -1,18 +1,23 @@
-/* 4. One plan, three helpers at once, and nobody merges it but you. */
+/* ---------- How it gets done ----------
+   One plan, three agents at once. The first time through it runs by itself:
+   one piece gets sent back, then it's merged. After that it's the visitor's. */
+{
 const JOBS = {
-  website: { plan: "a website for the shop", parts: [["front", ["big", "line", "short", "button"]], ["prices", ["row", "row", "row", "line"]], ["find us", ["pic", "line", "short", "button"]]] },
-  app: { plan: "an app for the crew", parts: [["today", ["row", "row", "row", "button"]], ["one job", ["pic", "big", "line", "button"]], ["photos", ["pic", "pic", "button"]]] },
-  workflow: { plan: "orders that file themselves", parts: [["email", ["line", "line", "short", "row"]], ["sheet", ["cells", "cells", "cells"]], ["text", ["bubble", "reply", "bubble"]]] },
+  website: { plan: "a website for the shop", parts: [["front", ["big", "line", "short", "button"]], ["prices", ["row", "row", "row", "line"]], ["find us", ["pic", "line", "short", "button"]]], outs: ["tests pass", "it’s live"] },
+  app: { plan: "an app for the crew", parts: [["today", ["row", "row", "row", "button"]], ["one job", ["pic", "big", "line", "button"]], ["photos", ["pic", "pic", "button"]]], outs: ["tests", "App Store", "Google Play"] },
+  workflow: { plan: "orders that file themselves", parts: [["email", ["line", "line", "short", "row"]], ["sheet", ["cells", "cells", "cells"]], ["text", ["bubble", "reply", "bubble"]]], outs: ["tests pass", "running"] },
 };
-const TALL = { big: 1.1, line: 0.55, short: 0.55, button: 1, row: 1.05, pic: 2.5, cells: 1.15, bubble: 1.4, reply: 1 };
+const TALL = { big: 1.1, line: 0.55, short: 0.55, button: 1.1, row: 1.35, pic: 3, cells: 1.5, bubble: 1.4, reply: 1 };
 
 // Lays the blocks of one part down a card. A redo tries them in another order.
 function blocks(list, version) {
   const order = list.map((_, i) => list[(i + version) % list.length]);
-  let y = 0.75;
+  const full = order.reduce((sum, kind) => sum + TALL[kind], 0);
+  const gap = Math.min(1.1, (9.4 - 1.8 - full) / (order.length - 1));
+  let y = 0.9;
   return order.map((kind) => {
     const block = { kind, y, h: TALL[kind] };
-    y += TALL[kind] + 0.42;
+    y += TALL[kind] + gap;
     return block;
   });
 }
@@ -47,11 +52,13 @@ function finished({ kind, y, h }, X, Y, q, g) {
   })[kind]();
 }
 
-demo("agents", (root, w) => {
+const root = $("#crew");
+const run = { job: "", auto: true };
+fit(root, (w) => {
   const q = Math.min(w / 22.6, 27);
-  const h = 18.9 * q;
+  const h = 21.6 * q;
   const stage = $(".stage", root);
-  const ok = $(".act", root);
+  const ok = $(".merge", root);
   const status = $(".status", root);
   const taps = $(".taps", root);
   stage.style.height = `${h}px`;
@@ -112,11 +119,11 @@ demo("agents", (root, w) => {
     card.g.replaceChildren();
     const x = X(slots[i]);
     const strokes = [box(x, top, 6 * q, 9.4 * q, q * 0.6), ...blocks(card.list, card.version).flatMap((b) => sketched(b, x, top, q))];
-    const { end, plan } = draw(card.g, strokes, { tool: "pencil", at: delay, speed: q * 26, pause: 45 });
+    const { end, plan } = draw(card.g, strokes, { tool: "pencil", at: delay, speed: q * 44, pause: 24 });
     give(crew[i], plan);
     draw(card.g, letters(card.name, { x: x + 3 * q, y: top + 10.9 * q, size: q * 1.15, align: 0.5 }), { tool: "pencil", at: delay + 200, speed: q * 40, pause: 8 });
     // It checks its own work before you ever see it.
-    const mark = draw(card.g, [tick(x + 4.7 * q, top + 0.2 * q, q * 1.3)], { tool: "good", at: end + 260, speed: q * 16 });
+    const mark = draw(card.g, [tick(x + 4.7 * q, top + 0.2 * q, q * 1.3)], { tool: "ink", at: end + 260, speed: q * 16 });
     wait(mark.end, () => {
       card.busy = false;
       settle();
@@ -124,32 +131,48 @@ demo("agents", (root, w) => {
     follow();
   }
   function settle() {
-    const ready = cards.every((card) => !card.busy);
-    ok.disabled = !ready;
-    if (ready) say(status, root.sent ? "Better? Send another back, or call it good." : "Your turn. Tap anything that looks off.");
+    if (cards.some((card) => card.busy)) return;
+    ok.disabled = false;
+    if (!run.auto) return say(status, run.sent ? "Better? Then merge it." : "Your turn. Tap a piece to send it back.");
+    if (!run.sent) {
+      say(status, "They’ve checked it. Now I check it.");
+      wait(650, () => back(1));
+    } else {
+      say(status, "Better.");
+      wait(450, merge);
+    }
   }
   function back(i) {
     const card = cards[i];
-    if (card.busy || root.merged) return;
+    if (card.busy || run.merged) return;
     card.busy = true;
     ok.disabled = true;
-    root.sent = (root.sent ?? 0) + 1;
-    story.tell("sent", root.sent);
-    say(status, "Sent back. The others wait.");
+    run.sent++;
+      say(status, run.auto ? "Not that one. It goes back." : "Sent back. The others wait.");
     const x = X(slots[i]);
-    const { end } = draw(card.g, [ring(x + 3 * q, top + 4.7 * q, 3.7 * q, 5.4 * q), ...letters("not quite", { x: x + 3 * q, y: top - 1.1 * q, size: q * 1.35, align: 0.5 })], { tool: "red", speed: q * 60, pause: 10 });
-    wait(end + 420, () => {
+    const { end } = draw(card.g, [ring(x + 3 * q, top + 4.7 * q, 3.7 * q, 5.4 * q), ...letters("not quite", { x: x + 3 * q, y: top - 1.1 * q, size: q * 1.35, align: 0.5 })], { tool: "ink", speed: q * 60, pause: 10 });
+    wait(end + 300, () => {
       card.version++;
       work(i, 0);
     });
   }
   function merge() {
-    root.merged = true;
-    ok.textContent = "Do another";
-    ok.disabled = false;
-    say(status, "Done. One finished thing, and you said when.");
-    story.tell("built", root.job);
-    const flow = root.job === "workflow";
+    run.merged = true;
+    run.auto = false;
+    root.classList.remove("live");
+    ok.hidden = true;
+    say(status, "Merged. Give them another one if you like.");
+      const flow = run.job === "workflow";
+    // Tests and releases, with nobody holding a pencil.
+    const outs = JOBS[run.job].outs;
+    const wide = outs.reduce((sum, out) => sum + 2.9 * q + Hand.measure(out, q * 1.15), -1.2 * q);
+    let x = (w - wide) / 2;
+    outs.forEach((out, i) => {
+      const at = 450 + i * 260;
+      draw(svg, [box(x, 19.3 * q, 1.1 * q, 1.1 * q, 2), ...letters(out, { x: x + 1.6 * q, y: 20.3 * q, size: q * 1.15 })], { at, speed: q * 60, pause: 6 });
+      draw(svg, [tick(x + 0.2 * q, 20.2 * q, q * 1.15)], { at: at + 420, speed: q * 16 }).g.style.strokeWidth = `${q / 8}px`;
+      x += 2.9 * q + Hand.measure(out, q * 1.15);
+    });
     svg.classList.add("merged");
     cards.forEach((card, i) => {
       const x = X(slots[i]);
@@ -170,7 +193,7 @@ demo("agents", (root, w) => {
       draw(svg, [...arrow([[X(6.8), y], [X(7.2), y - 3], [X(7.8), y]], q * 0.5), ...arrow([[X(14.2), y], [X(14.6), y - 3], [X(15.2), y]], q * 0.5)], { at: 600, speed: q * 10 });
     } else {
       const frame = el("g", { class: "clean-card" }, svg);
-      const bar = root.job === "website" ? 1.5 : 1.1;
+      const bar = run.job === "website" ? 1.5 : 1.1;
       el("rect", { x: X(2), y: top - bar * q, width: 18 * q, height: (9.4 + bar + (bar < 1.3 ? 1.1 : 0)) * q, rx: q * 0.8, class: "f-frame" }, frame);
       if (bar > 1.3) [0, 1, 2].forEach((n) => el("circle", { cx: X(2.9 + n * 0.8), cy: top - 0.75 * q, r: q * 0.22, class: "f-dot" }, frame));
       svg.insertBefore(frame, svg.firstChild);
@@ -181,13 +204,14 @@ demo("agents", (root, w) => {
 
   function begin(job) {
     round++;
-    root.job = job;
-    root.merged = false;
-    root.sent = 0;
-    $$(".jobs button", root).forEach((b) => b.setAttribute("aria-pressed", b.dataset.job === job));
-    ok.textContent = "Looks good";
+    run.job = job;
+    run.merged = false;
+    run.sent = 0;
+    $$("[data-job]", root).forEach((b) => b.setAttribute("aria-pressed", b.dataset.job === job));
+    ok.hidden = run.auto;
     ok.disabled = true;
-    say(status, "One plan, split three ways.");
+    root.classList.toggle("live", !run.auto);
+    say(status, "One plan, three agents, all at once.");
     svg = canvas(stage, w, h);
     const { plan, parts } = JOBS[job];
     const PEN = { speed: q * 46, pause: 12 };
@@ -200,7 +224,7 @@ demo("agents", (root, w) => {
       const from = X(5 + i * 6);
       const fork = draw(forks, [curve([[from, 2.8 * q], [from, 3.8 * q], [(from + x) / 2, 4.6 * q], [x, 5.4 * q], [x, 6.9 * q]])], { at: head.end + i * 110, speed: q * 22 });
       give(crew[i], fork.plan);
-      wait(head.end, () => work(i, 500 + i * 110));
+      wait(head.end, () => work(i, 300 + i * 90));
     });
     // Tapping works on the cards themselves, with real buttons over them.
     taps.replaceChildren(...slots.map((slot, i) => {
@@ -208,12 +232,20 @@ demo("agents", (root, w) => {
       button.type = "button";
       button.setAttribute("aria-label", `Send back: ${parts[i][0]}`);
       Object.assign(button.style, { left: `${X(slot)}px`, top: `${top}px`, width: `${6 * q}px`, height: `${9.4 * q}px` });
-      button.onclick = () => back(i);
+      button.onclick = () => run.auto || back(i);
       return button;
     }));
   }
-  $$(".jobs button", root).forEach((b) => (b.onclick = () => begin(b.dataset.job)));
-  ok.onclick = () => (root.merged ? begin({ website: "app", app: "workflow", workflow: "website" }[root.job]) : merge());
-  if (root.job) begin(root.job);
-  else seen(stage, 0.4, () => root.job || begin("website"));
+  $$("[data-job]", root).forEach((b) => (b.onclick = () => {
+    run.auto = false;
+    begin(b.dataset.job);
+  }));
+  ok.onclick = merge;
+  if (run.job) {
+    // A turned phone: whatever was finished gets built again.
+    run.auto ||= run.merged;
+    begin(run.job);
+  }
+  else Hand.seen(stage, 0.4, () => run.job || begin("website"));
 });
+}
