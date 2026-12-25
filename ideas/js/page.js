@@ -138,7 +138,7 @@ function row() {
     ROW.forEach(([, , shape], i) => {
       const g = el("g", { transform: `translate(${i * each} 4) scale(${size / 50})` }, svg);
       at = draw(g, shape(), { at, speed: go, pause: 20 }).end;
-      if (i < ROW.length - 1) at = draw(svg, [curve([[i * each + size + 1, 30], [i * each + (size + each) / 2, 32], [(i + 1) * each - 3, 30]])], { tool: "pencil", at, speed: go, pause: 0 }).end;
+      if (i < ROW.length - 1 && each - size > 14) at = draw(svg, [curve([[i * each + size + 1, 30], [i * each + (size + each) / 2, 32], [(i + 1) * each - 3, 30]])], { tool: "pencil", at, speed: go, pause: 0 }).end;
     });
   };
   links.length && (Hand.still ? ink() : Hand.seen(icons, 0.9, ink));

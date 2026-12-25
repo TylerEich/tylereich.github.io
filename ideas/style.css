@@ -247,10 +247,6 @@ dd a {
   color: var(--text);
 }
 
-.head {
-  display: grid;
-  gap: 32px;
-}
 .head p {
   max-width: 33em;
   margin-top: 16px;
@@ -591,7 +587,11 @@ table {
 [hidden] {
   display: none !important;
 }
-svg:not(.w) {
+.duo svg:not(.w),
+.how svg:not(.w),
+.pin .device > svg,
+#switch svg,
+.boxes button svg {
   display: block;
   overflow: visible;
 }
@@ -835,6 +835,12 @@ nav {
   --l: 1.35em;
   top: 0;
 }
+.layer.paper {
+  background: radial-gradient(circle, var(--dot) 1.1px, #0000 1.5px) 50% 0 / var(--d) var(--d) var(--paper);
+}
+.layer .cap p {
+  text-wrap: balance;
+}
 .l0 .hand .ink {
   stroke: var(--pencil);
   stroke-width: 2px;
@@ -848,7 +854,6 @@ nav {
 }
 .l2 .cap p {
   font: 500 clamp(1rem, 2vw, 1.375rem) / 1.45 ui-monospace, Menlo, monospace;
-  text-wrap: balance;
 }
 .l3 {
   background: var(--plain);
@@ -953,7 +958,7 @@ nav {
 .scene {
   display: grid;
   place-items: center;
-  height: 560px;
+  height: 480px;
   margin-inline: -20px;
   perspective: 1500px;
   touch-action: pan-y;
@@ -1078,13 +1083,58 @@ nav {
   }
 }
 .turn {
-  display: grid;
-  justify-items: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
 }
 .turn input {
-  width: 180px;
+  width: 170px;
   height: 44px;
   margin: 0;
+  appearance: none;
+  background: linear-gradient(currentColor, currentColor) 50% / 100% 2px no-repeat;
+  color: var(--ink);
+  cursor: grab;
+}
+.turn input::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.turn input::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* A word or two beside the things that move. */
+.psst.hand {
+  --s: 19px;
+  --l: 24px;
+  top: 0;
+  color: var(--pencil);
+}
+.psst .ink {
+  stroke: var(--pencil);
+}
+.radio .psst {
+  padding-right: 14px;
+  text-align: right;
+}
+.look .psst {
+  position: absolute;
+  right: 22px;
+  top: -34px;
+  --pencil: rgb(255 255 255 / 0.85);
+}
+.flip .psst {
+  margin-top: 14px;
+  text-align: right;
 }
 
 /* ---------- the map and the glass ---------- */

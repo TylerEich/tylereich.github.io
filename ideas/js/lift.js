@@ -135,7 +135,7 @@
   addEventListener("scroll", place, { passive: true });
 
   fit(root, (w) => {
-    stack.style.setProperty("--k", Math.min(1, w / 520));
+    stack.style.setProperty("--k", Math.min(1, w / 545));
     // Lie flat for a moment, so the drawing can be traced from the screen.
     faces.paper.replaceChildren();
     const flat = make("div", "tracer");

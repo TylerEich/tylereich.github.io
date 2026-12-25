@@ -72,7 +72,7 @@ function map(x, y, w, h) {
     paper.style.setProperty("--y", `${py.toFixed(1)}px`);
     paper.style.setProperty("--r", `${mix(r - 6, far, open).toFixed(1)}px`);
   };
-  const rest = () => [phone.offsetLeft + phone.offsetWidth * 0.9, phone.offsetTop + phone.offsetHeight * 0.74];
+  const rest = () => [phone.offsetLeft + phone.offsetWidth * 0.5, phone.offsetTop + phone.offsetWidth * 0.665];
   const spread = (to, ms) => {
     const from = open;
     tween("spread", ms, (t) => {
@@ -82,7 +82,7 @@ function map(x, y, w, h) {
   };
 
   fit(root, () => {
-    r = Math.min(72, phone.offsetWidth * 0.21);
+    r = Math.min(62, phone.offsetWidth * 0.185);
     far = Math.hypot(phone.offsetWidth, phone.offsetHeight) * 1.1;
     glass.style.setProperty("--size", `${r * 2}px`);
     copy.style.width = `${phone.offsetWidth}px`;
@@ -156,7 +156,7 @@ function map(x, y, w, h) {
       // Along the trail, then down to where it rests, and the rest fills in.
       const w = phone.offsetWidth;
       const [ex, ey] = rest();
-      const path = [[ex, ey], [phone.offsetLeft + w * 0.18, phone.offsetTop + w * 0.66], [phone.offsetLeft + w * 0.62, phone.offsetTop + w * 0.67], [ex, ey]];
+      const path = [[phone.offsetLeft + w * 0.86, phone.offsetTop + w * 1.2], [phone.offsetLeft + w * 0.8, phone.offsetTop + w * 0.5], [phone.offsetLeft + w * 0.16, phone.offsetTop + w * 0.66], [ex, ey]];
       tween("glass", 3600, (t) => {
         const at = t * 3;
         const i = Math.min(2, Math.floor(at));
