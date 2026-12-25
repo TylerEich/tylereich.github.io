@@ -198,7 +198,7 @@ function sheet(section, changing = []) {
     paper.style.transform = `translateX(${x}px)`;
     inner.style.transform = `translateX(${-x}px)`;
     edge.style.transform = `translateX(${x}px)`;
-    edge.style.opacity = share > 0 && share < 100 ? 1 : 0;
+    edge.style.visibility = share > 0 && share < 100 ? "visible" : "hidden";
     range.value = share;
     if (track) thumb.setAttribute("transform", `translate(${track[0] + (track[2] * share) / 100} ${track[1]})`);
   }
@@ -225,6 +225,17 @@ function sheet(section, changing = []) {
       stale = true;
     }
     slide(+range.value);
+  });
+  // The line itself can be dragged, too.
+  edge.addEventListener("pointerdown", (event) => {
+    mine();
+    edge.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+  edge.addEventListener("pointermove", ({ pointerId, clientX }) => {
+    if (!edge.hasPointerCapture(pointerId)) return;
+    const { left, width } = section.getBoundingClientRect();
+    slide(Math.min(100, Math.max(0, ((clientX - left) / width) * 100)));
   });
   // Somebody moving through with a keyboard should see where they are.
   clean.addEventListener("focusin", ({ target }) => {

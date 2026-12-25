@@ -301,8 +301,14 @@ dd a {
   inset: 0 auto 0 -1px;
   width: 2px;
   background: var(--ink);
-  pointer-events: none;
-  opacity: 0;
+  visibility: hidden;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.edge::after {
+  content: "";
+  position: absolute;
+  inset: 0 -18px;
 }
 .green .edge {
   background: light-dark(var(--ink), #fff);
