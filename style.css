@@ -1276,8 +1276,7 @@ figcaption {
   border-width: 0 var(--lw);
   background: linear-gradient(var(--ln) 50%, #0000 0) 50% 0 / var(--lw)
     calc(12 * var(--u)) repeat-y;
-  -webkit-mask: linear-gradient(#0000 var(--start), #000 45%, #000 80%, #0000);
-  mask: linear-gradient(#0000, #000 45%);
+  mask: linear-gradient(#0000 var(--start), #000 45%, #000 80%, #0000);
   opacity: 0.55;
 }
 .arch {
@@ -1547,6 +1546,19 @@ figcaption {
     transform: translate(-36cqw, -8.6cqw) rotateX(56deg) rotateZ(-62deg);
   }
 }
+/* closer together here, so the labels step aside for each other */
+@media (min-width: 760px) and (max-width: 1099px) {
+  .line3 .floor {
+    --label: 13px;
+  }
+  .sign[data-a="2"] {
+    --tall: 46;
+  }
+  .spot.app b,
+  .spot.play b {
+    translate: -30% 0;
+  }
+}
 /* an app taken apart: each layer lines up with the skills that make it */
 .layers {
   --row: 158px;
@@ -1655,10 +1667,6 @@ figcaption {
 }
 .up.r {
   right: 3.5%;
-}
-.up.m {
-  left: 57%;
-  top: calc(var(--row) / 2 + 25cqw);
 }
 .layers li {
   position: relative;
