@@ -86,12 +86,8 @@ function yours() {
   node.replaceChildren(real, holder);
   node.classList.add("ready");
   const strokes = letters(text, { size, x: -size * 0.06, y: size * 0.88, loose: 0.8 });
-  const under = curve([[2, size * 1.14], [w * 0.35, size * 1.1], [w * 0.7, size * 1.13], [w * 0.97, size * 1.06]]);
-  if (Hand.still) return void draw(svg, [...strokes, under]);
-  Hand.seen(node, 0.9, () => {
-    const pen = draw(svg, strokes, { at: 250, speed: size * 15, pause: 50 });
-    draw(svg, [under], { at: pen.end + 150, speed: size * 14 });
-  });
+  if (Hand.still) return void draw(svg, strokes);
+  Hand.seen(node, 0.9, () => draw(svg, strokes, { at: 250, speed: size * 15, pause: 50 }));
 }
 
 /* ---------- how it gets done ----------

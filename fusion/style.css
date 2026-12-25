@@ -465,7 +465,7 @@ figcaption {
   display: block;
 }
 .big .pen {
-  --s: min(150px, calc(var(--wide) / 6.4));
+  --s: min(132px, calc(var(--wide) / 6.4));
   --l: 1.3em;
   --nib: calc(var(--s) * 0.056);
   top: 0;
