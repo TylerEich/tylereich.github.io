@@ -45,9 +45,9 @@
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
         document.documentElement.classList.add("draw");
     </script>
-    <link rel="stylesheet" href="style.css?v=37ff7eb9" />
+    <link rel="stylesheet" href="style.css?v=bf139f2e" />
     <script
-      src="js/site.js?v=2a2b67f4"
+      src="js/site.js?v=9acb6a8a"
       defer
       onerror="document.documentElement.classList.remove('draw')"
     ></script>
@@ -529,120 +529,355 @@
             <span>I make the calls.</span>
           </h2>
           <p class="lede">
-            I hand the repetitive parts to AI helpers that work side by side. I
-            check every piece myself before it ships.
+            I plan the work, hand the repetitive parts to AI helpers that work
+            side by side, and check every piece myself before it ships.
           </p>
-          <div class="beat" id="crew">
+          <div class="demo" id="crew">
             <div class="bench" aria-hidden="true">
-              <div class="pane">
-                <div
-                  class="bk title"
-                  data-n="title"
-                  style="--x: 7; --y: 7; --w: 50; --h: 8"
-                >
-                  <b>Request time off</b>
-                </div>
-                <div
-                  class="bk dates"
-                  data-n="dates"
-                  style="--x: 7; --y: 20; --w: 86; --h: 18"
-                >
-                  <i>First day</i><i>Last day</i><u>mm/dd/yyyy</u
-                  ><u>mm/dd/yyyy</u>
-                </div>
-                <div
-                  class="bk pay"
-                  data-n="pay"
-                  style="--x: 7; --y: 43; --w: 86; --h: 12"
-                >
-                  <u>Paid</u><u>Unpaid</u>
-                </div>
-                <div
-                  class="bk note"
-                  data-n="note"
-                  style="--x: 7; --y: 60; --w: 86; --h: 15"
-                >
-                  <i>Message</i><u>Doctor’s appointment</u>
-                </div>
-                <div
-                  class="bk send"
-                  data-n="send"
-                  style="--x: 7; --y: 81; --w: 86; --h: 13"
-                >
-                  <b>Send request</b>
-                </div>
-                <div class="tag" data-h="1" style="--tx: 104; --ty: 14">
-                  Helper 1
-                </div>
-                <div class="tag" data-h="2" style="--tx: 104; --ty: 34">
-                  Helper 2
-                </div>
-                <div class="tag" data-h="3" style="--tx: 104; --ty: 54">
-                  Helper 3
-                </div>
-                <div class="tag boss" data-h="me" style="--tx: 104; --ty: 88">
-                  Me
+              <div class="view">
+                <div class="floor">
+                  <div class="pane"><i></i><i></i><i></i><i></i></div>
+                  <div
+                    class="bk"
+                    data-n="title"
+                    style="--x: 7; --y: 7; --w: 52; --h: 9"
+                  >
+                    <div class="skin title"><b>Request time off</b></div>
+                  </div>
+                  <div
+                    class="bk"
+                    data-n="dates"
+                    style="--x: 7; --y: 21; --w: 86; --h: 18"
+                  >
+                    <div class="skin dates">
+                      <i>First day</i><i>Last day</i><u>mm/dd/yyyy</u
+                      ><u>mm/dd/yyyy</u>
+                    </div>
+                  </div>
+                  <div
+                    class="bk"
+                    data-n="part"
+                    style="--x: 7; --y: 43; --w: 60; --h: 8"
+                  >
+                    <div class="skin part">
+                      <u></u><i>Only part of the day</i>
+                    </div>
+                  </div>
+                  <div
+                    class="bk"
+                    data-n="pay"
+                    style="--x: 7; --y: 55; --w: 86; --h: 12"
+                  >
+                    <div class="skin pay"><u>Paid</u><u>Unpaid</u></div>
+                  </div>
+                  <div
+                    class="bk"
+                    data-n="note"
+                    style="--x: 7; --y: 72; --w: 86; --h: 17"
+                  >
+                    <div class="skin note">
+                      <i>Message</i><u>Doctor’s appointment</u>
+                    </div>
+                  </div>
+                  <div
+                    class="bk"
+                    data-n="send"
+                    style="--x: 7; --y: 96; --w: 86; --h: 14"
+                  >
+                    <div class="skin send"><b>Send request</b></div>
+                  </div>
+                  <div class="pin" data-h="1">
+                    <i class="ring"></i><i class="stem"></i><b>Helper 1</b>
+                  </div>
+                  <div class="pin" data-h="2">
+                    <i class="ring"></i><i class="stem"></i><b>Helper 2</b>
+                  </div>
+                  <div class="pin" data-h="3">
+                    <i class="ring"></i><i class="stem"></i><b>Helper 3</b>
+                  </div>
+                  <div class="pin boss" data-h="me">
+                    <i class="ring"></i><i class="stem"></i><b>Me</b>
+                  </div>
                 </div>
               </div>
             </div>
             <div class="side">
-              <p class="line" aria-hidden="true">
-                <b>Me</b> <span>That’s right. Approved.</span>
-              </p>
-              <details>
-                <summary>Read every step</summary>
-                <ol class="log">
-                  <li><b>Me</b> <span>Build the time-off form.</span></li>
-                  <li><b>Helper 1</b> <span>The title is in.</span></li>
-                  <li><b>Helper 2</b> <span>The dates are in.</span></li>
-                  <li><b>Helper 3</b> <span>Paid or unpaid is in.</span></li>
-                  <li><b>Helper 1</b> <span>The message box is in.</span></li>
-                  <li><b>Helper 2</b> <span>The Send button is in.</span></li>
-                  <li>
-                    <b>Me</b> <span>Send is too small to tap. Do it over.</span>
-                  </li>
-                  <li><b>Helper 2</b> <span>Send is full size now.</span></li>
-                  <li><b>Me</b> <span>That’s right. Approved.</span></li>
-                </ol>
-              </details>
-              <button class="again" type="button" hidden>Play it again</button>
+              <ol class="log">
+                <li><b>Me</b> <span>Build the time-off form.</span></li>
+                <li><b>Helper 1</b> <span>The title is in.</span></li>
+                <li><b>Helper 2</b> <span>The dates are in.</span></li>
+                <li><b>Helper 3</b> <span>Part of a day is in.</span></li>
+                <li><b>Helper 1</b> <span>Paid or unpaid is in.</span></li>
+                <li><b>Helper 2</b> <span>The Send button is in.</span></li>
+                <li><b>Helper 3</b> <span>The message box is in.</span></li>
+                <li>
+                  <b>Me</b> <span>Send is too small to tap. Do it over.</span>
+                </li>
+                <li><b>Helper 2</b> <span>Send is full size now.</span></li>
+                <li class="now">
+                  <b>Me</b> <span>That’s right. Approved.</span>
+                </li>
+              </ol>
+              <div class="ctl">
+                <button class="again" type="button" hidden>
+                  Play it again
+                </button>
+                <button class="more" type="button" aria-expanded="false" hidden>
+                  Read every step
+                </button>
+              </div>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div class="gate" id="gate">
-            <h3>Nothing goes live until it passes.</h3>
-            <ol>
-              <li><i></i>Checks pass</li>
-              <li><i></i>I say go</li>
-              <li><i></i>It’s live</li>
-            </ol>
-            <p>
-              First the automatic checks: it does the job, it fits a phone, and
-              nothing old broke. Then I look it over. Then it goes to the web,
-              the App Store or Google Play.
-            </p>
+      <section class="sheet paper ship" id="ship" aria-labelledby="h-ship">
+        <div class="wrap">
+          <h2 id="h-ship">The boring parts run themselves.</h2>
+          <p class="lede">
+            When I make a change, it runs through automatic checks before it
+            goes live on the web or in the app stores. Nothing gets copied
+            around by hand, and problems get caught while they’re small.
+          </p>
+          <div class="demo" id="line">
+            <div class="line3" aria-hidden="true">
+              <div class="view">
+                <div class="floor">
+                  <div class="road"></div>
+                  <div class="pad web"></div>
+                  <div class="pad app"></div>
+                  <div class="pad play"></div>
+                  <div class="arch ok" data-a="1" style="--y: 100">
+                    <i class="glass"></i><i class="f"></i><i class="f"></i
+                    ><i class="f"></i><i class="f"></i><i class="f"></i>
+                  </div>
+                  <div class="sign ok" data-a="1" style="--y: 100">
+                    <b>Does it work?</b>
+                  </div>
+                  <div class="arch ok" data-a="2" style="--y: 200">
+                    <i class="glass"></i><i class="f"></i><i class="f"></i
+                    ><i class="f"></i><i class="f"></i><i class="f"></i>
+                  </div>
+                  <div class="sign ok" data-a="2" style="--y: 200">
+                    <b>Does it look right?</b>
+                  </div>
+                  <div class="arch boss ok" data-a="3" style="--y: 300">
+                    <i class="glass"></i><i class="f"></i><i class="f"></i
+                    ><i class="f"></i><i class="f"></i><i class="f"></i>
+                  </div>
+                  <div class="sign boss ok" data-a="3" style="--y: 300">
+                    <b>I say go</b>
+                  </div>
+                  <div class="copy web">
+                    <i class="b"></i><i class="b"></i><i class="b"></i
+                    ><i class="b"></i>
+                    <div class="pic">
+                      <img
+                        src="img/trails-map.webp"
+                        alt=""
+                        width="432"
+                        height="892"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                  </div>
+                  <div class="copy play">
+                    <i class="b"></i><i class="b"></i><i class="b"></i
+                    ><i class="b"></i>
+                    <div class="pic">
+                      <img
+                        src="img/trails-map.webp"
+                        alt=""
+                        width="432"
+                        height="892"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                  </div>
+                  <div class="card">
+                    <div class="wirep">
+                      <s></s><s></s><s class="bent"></s><s></s><s></s>
+                    </div>
+                    <i class="b"></i><i class="b"></i><i class="b"></i
+                    ><i class="b"></i>
+                    <div class="pic">
+                      <img
+                        src="img/trails-map.webp"
+                        alt=""
+                        width="432"
+                        height="892"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                  </div>
+                  <div class="sign spot web"><b>Web</b></div>
+                  <div class="sign spot app"><b>App Store</b></div>
+                  <div class="sign spot play"><b>Google Play</b></div>
+                </div>
+              </div>
+            </div>
+            <div class="side">
+              <ol class="log">
+                <li><b>Me</b> <span>I change one small thing.</span></li>
+                <li>
+                  <b>Check</b>
+                  <span
+                    >A test fails, so it stops here. Nobody else sees it.</span
+                  >
+                </li>
+                <li><b>Me</b> <span>Fixed. Try again.</span></li>
+                <li>
+                  <b>Check</b> <span>It works now, and nothing old broke.</span>
+                </li>
+                <li>
+                  <b>Check</b> <span>Every screen gets its picture taken.</span>
+                </li>
+                <li><b>Me</b> <span>It looks right. Go.</span></li>
+                <li class="now">
+                  <b>Live</b>
+                  <span>On the web, the App Store and Google Play.</span>
+                </li>
+              </ol>
+              <div class="ctl">
+                <button class="again" type="button" hidden>
+                  Play it again
+                </button>
+                <button class="more" type="button" aria-expanded="false" hidden>
+                  Read every step
+                </button>
+              </div>
+            </div>
           </div>
+          <div class="three story">
+            <div>
+              <h3>Checks</h3>
+              <p>
+                Tests run on every change, and the screens get their picture
+                taken, so nothing breaks quietly.
+              </p>
+            </div>
+            <div>
+              <h3>Releases</h3>
+              <p>
+                Web, App Store and Google Play. The computer does the same steps
+                every time, so none get skipped.
+              </p>
+            </div>
+            <div>
+              <h3>Repeat work</h3>
+              <p>
+                The checks catch what’s broken. The AI helpers do the repetitive
+                parts. I catch what’s off.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
 
-          <div class="skills" id="skills">
-            <h2>What I work with</h2>
-            <dl>
-              <div>
-                <dt>Websites and web apps</dt>
-                <dd>React, Angular, TypeScript</dd>
+      <section class="sheet skills" id="skills" aria-labelledby="h-skills">
+        <div class="wrap">
+          <h2 id="h-skills">My skills, layer by layer.</h2>
+          <p class="lede">
+            Every app is a stack. I work on all of it, from the screen you tap
+            to the release that puts it there.
+          </p>
+          <div class="layers" id="layers">
+            <div class="tower" aria-hidden="true">
+              <svg class="defs">
+                <symbol id="p2" viewBox="0 0 160 120">
+                  <path d="M50 60h22M88 60h20M108 60V26h12M108 60v34h12" />
+                  <circle cx="80" cy="60" r="8" />
+                  <rect x="14" y="42" width="36" height="36" rx="4" />
+                  <path d="M22 54h20M22 62h14" />
+                  <rect x="120" y="14" width="28" height="24" rx="4" />
+                  <rect x="120" y="82" width="28" height="24" rx="4" />
+                  <path d="M127 26h14M127 94h14" />
+                </symbol>
+                <symbol id="p3" viewBox="0 0 160 120">
+                  <path
+                    d="M14 18h84v84H14zM14 36h84M14 53h84M14 70h84M14 86h84M42 18v84M70 18v84"
+                  />
+                  <ellipse cx="128" cy="32" rx="20" ry="9" />
+                  <path
+                    d="M108 32v54c0 5 9 9 20 9s20-4 20-9V32M108 50c0 5 9 9 20 9s20-4 20-9M108 68c0 5 9 9 20 9s20-4 20-9"
+                  />
+                </symbol>
+                <symbol id="p4" viewBox="0 0 160 120">
+                  <path
+                    d="M12 60h20M56 60h12M92 60h14M106 60V24h14M106 60v36h14M106 60h14"
+                  />
+                  <circle cx="44" cy="60" r="12" />
+                  <circle cx="80" cy="60" r="12" />
+                  <path d="m38 60 4 5 8-9M74 60l4 5 8-9" />
+                  <rect x="120" y="14" width="28" height="20" rx="4" />
+                  <rect x="120" y="50" width="28" height="20" rx="4" />
+                  <rect x="120" y="86" width="28" height="20" rx="4" />
+                </symbol>
+                <symbol id="p1" viewBox="0 0 160 120">
+                  <path d="M8 16h144" />
+                  <rect x="52" y="30" width="56" height="20" rx="3" />
+                  <rect x="52" y="55" width="56" height="16" rx="3" />
+                  <rect x="52" y="76" width="56" height="16" rx="3" />
+                  <path d="M12 10h20M118 10h34" />
+                </symbol></svg
+              ><i class="up l"></i><i class="up m"></i><i class="up r"></i>
+              <div class="plate real" style="--i: 3">
+                <i></i><i></i><i></i><svg class="wire1"><use href="#p4" /></svg
+                ><svg class="top1"><use href="#p4" /></svg>
               </div>
-              <div>
-                <dt>iPhone and Android apps</dt>
-                <dd>React Native</dd>
+              <div class="plate real" style="--i: 2">
+                <i></i><i></i><i></i><svg class="wire1"><use href="#p3" /></svg
+                ><svg class="top1"><use href="#p3" /></svg>
               </div>
-              <div>
-                <dt>Servers and data</dt>
-                <dd>C#, ASP.NET, SQL, Azure</dd>
+              <div class="plate real" style="--i: 1">
+                <i></i><i></i><i></i><svg class="wire1"><use href="#p2" /></svg
+                ><svg class="top1"><use href="#p2" /></svg>
               </div>
-              <div>
-                <dt>Getting it built and live</dt>
-                <dd>AI agents, automated tests, web and app store releases</dd>
+              <div class="plate real" style="--i: 0">
+                <i></i><i></i><i></i><svg class="wire1"><use href="#p1" /></svg>
+                <div class="top1">
+                  <img
+                    src="img/clock.webp"
+                    alt=""
+                    width="1100"
+                    height="826"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
               </div>
-            </dl>
+            </div>
+            <ul>
+              <li>
+                <h3>What you see</h3>
+                <p class="with">React Native, React, Angular, TypeScript</p>
+                <p>Websites, web apps, and apps for iPhone and Android.</p>
+              </li>
+              <li>
+                <h3>What does the work</h3>
+                <p class="with">C#, ASP.NET</p>
+                <p>The server behind the screen, where the rules live.</p>
+              </li>
+              <li>
+                <h3>Where it’s all kept</h3>
+                <p class="with">SQL, Azure</p>
+                <p>The data, and the cloud it runs in.</p>
+              </li>
+              <li>
+                <h3>How it gets to you</h3>
+                <p class="with">
+                  AI agents, automated tests, web and app store releases
+                </p>
+                <p>
+                  The part nobody sees: building it, checking it and sending it
+                  out.
+                </p>
+              </li>
+            </ul>
+            <button class="again" type="button" hidden>Put it together</button>
           </div>
         </div>
       </section>

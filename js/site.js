@@ -118,98 +118,230 @@ if (auto) {
   turn();
 }
 
-/* ---------- How I build ---------- */
+/* ---------- The three demos ---------- */
 
-// Play a list of [milliseconds to wait, what to do]. Playing again starts over.
-function player(root, reset, steps) {
+// Play a list of [when in milliseconds, what to do]. Playing again starts over.
+function player(root, scene, share, reset, plan) {
   const button = root.querySelector(".again");
-  let timer = 0;
+  let timers = [];
   const play = () => {
-    clearTimeout(timer);
+    timers.forEach(clearTimeout);
     reset();
-    let i = 0;
-    const next = () => {
-      const step = steps[i++];
-      if (!step) return;
-      timer = setTimeout(() => {
-        step[1]();
-        next();
-      }, step[0]);
-    };
-    next();
+    timers = plan().map(([at, fn]) => setTimeout(fn, at));
   };
   button.hidden = false;
   button.addEventListener("click", play);
   if (!auto) return;
   reset();
-  whenSeen(root.querySelector(".bench"), 0.7, play);
+  whenSeen(scene, share, play);
 }
 
-const crew = document.getElementById("crew");
-const block = (n) => crew.querySelector(`[data-n=${n}]`);
-const lines = [...crew.querySelectorAll(".log li")];
-const line = crew.querySelector(".line");
-const tags = [...crew.querySelectorAll(".tag")];
-const homes = tags.map((t) => [
-  t.style.getPropertyValue("--tx"),
-  t.style.getPropertyValue("--ty"),
-]);
-const send = (who, x, y) => {
-  const tag = crew.querySelector(`[data-h="${who}"]`);
-  tag.style.setProperty("--tx", x);
-  tag.style.setProperty("--ty", y);
-};
-// Send a helper to the right end of a block, so the block stays in view.
-const toward = (who, n) => {
-  const at = (k) => +block(n).style.getPropertyValue(k);
-  send(who, at("--x") + at("--w") * 0.86, at("--y") + at("--h") * 0.5);
-};
-const home = (who) => {
-  const i = tags.findIndex((t) => t.dataset.h === who);
-  send(who, ...homes[i]);
-};
-const say = (n) => (line.innerHTML = lines[n].innerHTML);
-const build = (n) => block(n).classList.add("on");
+// The steps under a demo show one at a time. The button opens the whole list.
+function steps(root) {
+  const lines = [...root.querySelectorAll(".log li")];
+  const more = root.querySelector(".more");
+  more.hidden = false;
+  more.addEventListener("click", () => {
+    const all = root.querySelector(".log").classList.toggle("all");
+    more.setAttribute("aria-expanded", all);
+    more.textContent = all ? "Show one at a time" : "Read every step";
+  });
+  return (n) => lines.forEach((l, i) => l.classList.toggle("now", i === n));
+}
 
-player(crew, () => {
-  crew.classList.add("run");
-  for (const b of crew.querySelectorAll(".bk"))
-    b.classList.remove("on", "small", "flag");
-  tags.forEach((t) => home(t.dataset.h));
-  say(0);
-}, [
-  [1200, () => toward("1", "title")],
-  [300, () => toward("2", "dates")],
-  [300, () => toward("3", "pay")],
-  [500, () => (build("title"), say(1))],
-  [900, () => (build("dates"), say(2), toward("1", "note"))],
-  [900, () => (build("pay"), home("3"), say(3), toward("2", "send"))],
-  [900, () => (build("note"), home("1"), say(4))],
-  [
-    900,
+/* Helpers build the parts of a form side by side, then I check it. */
+{
+  const crew = document.getElementById("crew"),
+    bench = crew.querySelector(".bench"),
+    parts = [...bench.querySelectorAll(".bk")],
+    pins = [...bench.querySelectorAll(".pin")];
+  const say = steps(crew);
+  const part = (n) => parts.find((p) => p.dataset.n === n);
+  const pin = (who) => pins.find((p) => p.dataset.h === who);
+  // Outlines: where a part is built, and where it goes.
+  for (const p of parts)
+    for (const kind of ["seat", "slot"]) {
+      const mark = document.createElement("div");
+      mark.className = kind;
+      mark.dataset.n = p.dataset.n;
+      mark.style.cssText = p.style.cssText;
+      p.parentNode.insertBefore(mark, parts[0]);
+    }
+  const num = (el, k) => +getComputedStyle(el).getPropertyValue(k);
+  const go = (who, x, y, z = 0) => {
+    const { style } = pin(who);
+    style.setProperty("--px", x);
+    style.setProperty("--py", y);
+    style.setProperty("--pz", z);
+  };
+  // Stand on a part, where it is built (f) or where it goes.
+  const stand = (who, n, f, z) => {
+    const p = part(n);
+    go(
+      who,
+      num(p, f ? "--fx" : "--x") + num(p, "--w") * 0.72,
+      num(p, f ? "--fy" : "--y") + num(p, "--h") * 0.5,
+      z,
+    );
+  };
+  const home = (who) =>
+    go(who, { 1: -26, 2: -8, 3: 10, me: 126 }[who], who === "me" ? 104 : 128);
+  // One helper, one part: walk over, build it, carry it in, set it down.
+  const job = (who, n, at, line) => [
+    [at, () => stand(who, n, true)],
+    [
+      at + 700,
+      () => (pin(who).classList.add("busy"), part(n).classList.add("made")),
+    ],
+    [
+      at + 1950,
+      () => {
+        pin(who).classList.remove("busy");
+        part(n).classList.add("up");
+        stand(who, n, true, 18);
+      },
+    ],
+    [at + 2350, () => (part(n).classList.add("on"), stand(who, n, false, 18))],
+    [
+      at + 3000,
+      () => (
+        part(n).classList.remove("up"),
+        stand(who, n, false, 0),
+        say(line)
+      ),
+    ],
+  ];
+
+  player(
+    crew,
+    bench,
+    0.7,
     () => {
-      block("send").classList.add("small");
-      build("send");
-      say(5);
+      bench.classList.add("run");
+      parts.forEach((p) =>
+        p.classList.remove("on", "made", "up", "small", "flag"),
+      );
+      part("send").classList.add("small");
+      pins.forEach((p) => (p.classList.remove("busy"), home(p.dataset.h)));
+      say(0);
     },
-  ],
-  [900, () => (home("2"), send("me", 74, 98))],
-  [900, () => (block("send").classList.add("flag"), say(6))],
-  [2100, () => (home("me"), toward("2", "send"))],
-  [900, () => (block("send").classList.remove("small", "flag"), say(7))],
-  [900, () => home("2")],
-  [700, () => (say(8), crew.classList.remove("run"))],
-]);
-
-const gate = document.getElementById("gate");
-const parts = [...gate.querySelectorAll("li")];
-if (auto) {
-  gate.classList.add("run");
-  whenSeen(gate.querySelector("ol"), 1, () =>
-    parts.forEach((p, i) =>
-      setTimeout(() => p.classList.add("on"), 300 + i * 900),
-    ),
+    () => [
+      ...job("1", "title", 900, 1),
+      ...job("2", "dates", 1250, 2),
+      ...job("3", "part", 1600, 3),
+      ...job("1", "pay", 4400, 4),
+      ...job("2", "send", 4850, 5),
+      ...job("3", "note", 5300, 6),
+      [7900, () => home("1")],
+      [8350, () => home("2")],
+      [8800, () => home("3")],
+      [9000, () => stand("me", "send", false)],
+      [9700, () => (part("send").classList.add("flag"), say(7))],
+      [11400, () => (home("me"), stand("2", "send", false))],
+      [12100, () => pin("2").classList.add("busy")],
+      [
+        12500,
+        () => {
+          part("send").classList.remove("flag", "small");
+          say(8);
+        },
+      ],
+      [13400, () => (pin("2").classList.remove("busy"), home("2"))],
+      [13900, () => stand("me", "send", false)],
+      [14800, () => say(9)],
+      [15400, () => bench.classList.remove("run")],
+    ],
   );
-  for (const li of document.querySelectorAll(".help li"))
-    whenSeen(li, 0.8, () => li.classList.add("seen"));
 }
+
+/* A change goes down the line: it fails once, then passes and goes live. */
+{
+  const line = document.getElementById("line"),
+    scene = line.querySelector(".line3"),
+    card = scene.querySelector(".card");
+  const say = steps(line);
+  const mark = (n, name, on) =>
+    scene
+      .querySelectorAll(`[data-a="${n}"]`)
+      .forEach((el) => el.classList.toggle(name, on));
+  const PASS = 1500; // time to go through an arch
+  const move = (at, ms, ease) => {
+    card.style.setProperty("--ms", ms + "ms");
+    card.style.setProperty("--ease", ease || "cubic-bezier(.4,0,.2,1)");
+    card.style.setProperty("--at", at);
+  };
+  // The card is 78 long and moves 100, so its front meets the arch after 11%
+  // of the way and its end after 89%. What the arch adds follows that edge.
+  const pass = (n, y, at, adds, line) => [
+    [
+      at,
+      () => {
+        mark(n, "scan", true);
+        card.style.setProperty("--wait", PASS * 0.11 + "ms");
+        card.style.setProperty("--wipe", PASS * 0.78 + "ms");
+        if (adds) card.classList.add(adds);
+        move(y + 50, PASS, "linear");
+      },
+    ],
+    [at + PASS, () => (mark(n, "scan", false), mark(n, "ok", true), say(line))],
+  ];
+
+  player(
+    line,
+    scene,
+    0.6,
+    () => {
+      scene.classList.add("run");
+      scene.classList.remove("live");
+      card.classList.remove("solid", "shown");
+      card.classList.add("broken");
+      for (const n of [1, 2, 3])
+        for (const c of ["ok", "scan", "stop"]) mark(n, c, false);
+      move(-90, 0);
+      say(0);
+    },
+    () => [
+      [500, () => move(60, 1300)],
+      [1800, () => (mark(1, "stop", true), say(1))],
+      [3400, () => (mark(1, "stop", false), move(0, 900))],
+      [4400, () => (card.classList.remove("broken"), say(2))],
+      [5400, () => move(50, 600)],
+      ...pass(1, 100, 6100, "solid", 3),
+      [8000, () => move(150, 100)],
+      ...pass(2, 200, 8500, "shown", 4),
+      ...pass(3, 300, 11000, "", 5),
+      [12700, () => move(400, 700)],
+      [13400, () => (scene.classList.add("live"), say(6))],
+      [15000, () => scene.classList.remove("run")],
+    ],
+  );
+}
+
+/* The app comes apart into layers, bottom first. */
+{
+  const layers = document.getElementById("layers"),
+    plates = [...layers.querySelectorAll(".plate")],
+    button = layers.querySelector(".again");
+  let open = !auto;
+  const lift = (to) => {
+    open = to;
+    layers.style.setProperty("--lift", to ? 1 : 0);
+    button.textContent = to ? "Put it together" : "Take it apart";
+  };
+  button.hidden = false;
+  button.addEventListener("click", () => lift(!open));
+  lift(open);
+  if (auto) {
+    layers.classList.add("run");
+    plates.forEach((p) => p.classList.remove("real"));
+    whenSeen(layers.querySelector("ul"), 0.45, () => {
+      setTimeout(() => lift(true), 500);
+      plates.forEach((p, i) =>
+        setTimeout(() => p.classList.add("real"), 1500 + i * 500),
+      );
+    });
+  }
+}
+
+for (const li of document.querySelectorAll(".help li"))
+  if (auto) whenSeen(li, 0.8, () => li.classList.add("seen"));
