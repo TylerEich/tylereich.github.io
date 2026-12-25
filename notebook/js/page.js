@@ -50,7 +50,7 @@ function opening() {
   const size = sizeOf(h1);
   const lh = parseFloat(getComputedStyle(h1).lineHeight);
   const base = lh / 2 + 0.36 * size;
-  const [quick, careful] = $$("span", h1).map((span) => {
+  const [quick, careful] = [...h1.children].map((span) => {
     const text = span.textContent.trim();
     const w = Hand.measure(text, size);
     const holder = document.createElement("span");

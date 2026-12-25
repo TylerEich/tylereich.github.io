@@ -222,6 +222,7 @@ main > .open + * {
 }
 .how {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: calc(3 * var(--d));
 }
 .race {
@@ -233,6 +234,7 @@ main > .open + * {
 }
 .lists {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: calc(6 * var(--d));
 }
 .lists ul {
@@ -500,7 +502,7 @@ footer.hand {
 }
 .map {
   display: grid;
-  grid-template-columns: 1fr 32px 1fr;
+  grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr);
 }
 .map .to {
   height: auto;
@@ -578,16 +580,16 @@ footer.hand {
     width: calc(672 * var(--k));
   }
   .how {
-    grid-template-columns: 528px 1fr;
+    grid-template-columns: 528px minmax(0, 1fr);
     gap: calc(6 * var(--d));
   }
   .trails {
     display: grid;
-    grid-template-columns: 1fr 688px;
+    grid-template-columns: minmax(0, 1fr) 688px;
     gap: calc(3 * var(--d));
   }
   .lists {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (prefers-reduced-motion: reduce) {
