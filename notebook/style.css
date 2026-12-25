@@ -201,7 +201,11 @@ main > .open + * {
   border-radius: 8px;
 }
 .to {
+  position: relative;
   height: calc(5 * var(--d));
+}
+.to svg {
+  position: absolute;
 }
 .steps ol {
   counter-reset: step;
@@ -549,7 +553,7 @@ footer.hand {
 @media (min-width: 780px) and (max-width: 1159px) {
   .clock {
     display: grid;
-    grid-template-columns: 336px 1fr 352px;
+    grid-template-columns: 336px minmax(0, 1fr) 352px;
     max-width: 800px;
   }
   .clock .to {
