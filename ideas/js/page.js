@@ -23,7 +23,7 @@ demo("ending", (root, w) => {
     const now = lines();
     const had = new Set([...body.children].map((p) => p.textContent));
     body.replaceChildren(...now.map((text) => {
-      const p = make("p", had.size && !had.has(text) ? "new" : "", text);
+      const p = make("p", had.size && !had.has(text) ? "fresh" : "", text);
       return p;
     }));
     send.href = `mailto:me@tylereich.com?subject=${encodeURIComponent("Need a guy")}&body=${encodeURIComponent(now.join("\n\n"))}`;

@@ -61,7 +61,7 @@ svg { display: block; fill: none; stroke-linecap: round; stroke-linejoin: round;
 /* ---------- top ---------- */
 header { padding-block: 72px 64px; }
 header .page { position: relative; }
-h1.hand { font-size: clamp(2.75rem, 9.4vw, 5.5rem); line-height: 1.15; --nib: clamp(2.6px, 0.42vw, 4.4px); padding-right: 64px; }
+h1.hand { font-size: clamp(2.25rem, 9.4vw, 5.5rem); line-height: 1.15; --nib: clamp(2.6px, 0.42vw, 4.4px); padding-right: 64px; }
 .lead { max-width: 36em; margin-top: 16px; color: var(--soft); font-size: 1.1875rem; }
 #switch { position: absolute; right: 0; top: 0; padding: 8px; }
 
@@ -264,7 +264,7 @@ dt { font-size: 0.875rem; font-weight: 600; }
 .mail { padding: 20px 22px 22px; border-radius: 18px; background: var(--card); box-shadow: 0 0 0 1px var(--rule), 0 30px 50px -28px rgb(20 26 40 / 0.4); }
 .to { padding-bottom: 14px; border-bottom: 1px solid var(--rule); color: var(--soft); }
 .mail .body { min-height: 190px; padding-block: 16px; display: grid; align-content: start; gap: 10px; }
-.new { animation: arrive 1.6s; }
+.fresh { animation: arrive 1.6s; }
 @keyframes arrive { from { background: color-mix(in srgb, var(--blue) 22%, transparent); } }
 .mail .send { display: inline-block; text-decoration: none; }
 
@@ -305,5 +305,5 @@ dt { font-size: 0.875rem; font-weight: 600; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .hit, .new, .ping { animation: none; }
+  .hit, .fresh, .ping { animation: none; }
 }
