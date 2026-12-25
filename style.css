@@ -183,7 +183,6 @@ h1 span::after {
   animation: rule 0.7s 0.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 .draw h1 span {
-  width: fit-content;
   color: #0000;
   background: linear-gradient(90deg, #fff 50%, #ffffff3d 50%) 100% 0/200% 100%;
   -webkit-background-clip: text;
@@ -210,17 +209,18 @@ h1 span::after {
 }
 .under {
   display: grid;
+  padding-top: clamp(32px, 4.4vw, 64px);
   gap: 48px clamp(32px, 6vw, 96px);
 }
 @media (min-width: 860px) {
   .under {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: end;
   }
 }
 .now h2 {
   font-size: 1.125rem;
   font-weight: 600;
+  line-height: 1.4;
   padding-bottom: 14px;
 }
 .now li {
@@ -242,9 +242,6 @@ h1 span::after {
 }
 .now span {
   color: #d5e1fb;
-}
-.intro {
-  padding-top: clamp(28px, 3.4vw, 48px);
 }
 .intro p {
   max-width: 29em;
