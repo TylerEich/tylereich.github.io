@@ -187,6 +187,9 @@ button {
   gap: 40px;
   padding: clamp(16px, 5vw, 64px);
 }
+.clockdemo > figure {
+  min-width: 0;
+}
 .tablet {
   padding: clamp(8px, 1.1vw, 13px);
   background: #0b0d11;
@@ -397,7 +400,7 @@ button {
   box-shadow: 0 24px 48px -16px rgb(0 0 0 / 0.4);
 }
 .window .bar {
-  padding: 16px 20px;
+  padding: 16px 18px;
   border-bottom: 1px solid #e3e5ea;
   font-weight: 600;
 }
@@ -411,17 +414,17 @@ table {
   line-height: 1.35;
 }
 .window :is(th, td) {
-  padding: 13px 8px;
+  padding: 13px 6px;
   text-align: right;
   vertical-align: top;
   font-weight: 400;
 }
 .window :is(th, td):first-child {
-  padding-left: 20px;
+  padding-left: 18px;
   text-align: left;
 }
 .window :is(th, td):last-child {
-  padding-right: 20px;
+  padding-right: 18px;
 }
 .window thead th {
   padding-block: 14px 8px;

@@ -49,8 +49,9 @@ const words = {
   out: { is: "Clocked out", note: "See you next time." },
 };
 const describe = ({ state, since }) => {
-  const verb = { in: "In since", lunch: "Lunch since", out: "Out at" }[state];
-  return since ? `${verb} ${clock(since)}` : "Not in yet";
+  if (!since) return "Not in yet";
+  if (state === "lunch") return "On lunch";
+  return `${state === "in" ? "In since" : "Out at"} ${clock(since)}`;
 };
 
 function drawOffice() {
