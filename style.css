@@ -1256,6 +1256,7 @@ figcaption {
 .line3 .floor {
   --u: 0.33cqw;
   --play: -88;
+  --web: 80;
   --start: 42%;
   --rx: 50deg;
   --rz: -14deg;
@@ -1388,7 +1389,7 @@ figcaption {
   transition: opacity 0.5s 0.4s;
 }
 .spot.web {
-  left: calc(90 * var(--u));
+  left: calc(var(--web) * var(--u));
 }
 .spot.play {
   left: calc(var(--play) * var(--u));
@@ -1424,7 +1425,7 @@ figcaption {
   --off: var(--play);
 }
 .web:is(.pad, .copy) {
-  --off: 90;
+  --off: var(--web);
   left: calc(-39 * var(--u));
   width: calc(78 * var(--u));
 }
@@ -1539,6 +1540,7 @@ figcaption {
   .line3 .floor {
     --u: 0.2cqw;
     --play: -74;
+    --web: 90;
     --start: 0%;
     --rx: 56deg;
     --rz: -62deg;
@@ -1554,6 +1556,8 @@ figcaption {
   .sign[data-a="2"] {
     --tall: 46;
   }
+}
+@media (min-width: 760px) {
   .spot.app b,
   .spot.play b {
     translate: -30% 0;
