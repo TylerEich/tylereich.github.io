@@ -187,7 +187,7 @@ const sketch = (() => {
       big.g.style.strokeWidth = "3px";
       draw(body, letters(clock(marcus.since), { size: 40, x: 168, y: 280, align: 0.5 }), { ...pen, at: big.end });
       draw(body, [tick(146, 352, 40)], { at: big.end + 420, speed: 700 }).g.style.strokeWidth = "4px";
-      press(16, 60, 304, 380, "Done", goHome);
+      press(28, 72, 280, 356, "Done", goHome);
     }
     if (kept) $("button", place)?.focus({ preventScroll: true });
   }
