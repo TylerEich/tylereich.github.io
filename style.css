@@ -345,6 +345,7 @@ h1 span::before {
 /* a project: name, picture, story. Each picture has its own words beside it. */
 .beat {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--block) clamp(32px, 6vw, 96px);
   margin-top: var(--part);
 }
@@ -378,7 +379,7 @@ h1 span::before {
   min-height: 44px;
 }
 .second {
-  grid-template-columns: 150px 1fr;
+  grid-template-columns: 150px minmax(0, 1fr);
   column-gap: var(--part);
 }
 .second .story:last-child {
