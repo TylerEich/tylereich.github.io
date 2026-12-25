@@ -60,10 +60,10 @@ function opening() {
   });
   h1.classList.add("ready");
   const fast = { tool: "pencil", speed: size * 62, pause: 6 };
-  const one = draw(quick.svg, letters(quick.text, { size, y: base, loose: 1.5 }), { ...fast, at: 250 });
-  draw(quick.svg, letters(quick.text, { size, y: base, loose: 1.9 }), { ...fast, at: 420 }).g.style.opacity = 0.6;
-  draw(careful.svg, letters(careful.text, { size, y: base, loose: 1.7 }), { ...fast, at: 500 }).g.style.opacity = 0.5;
-  const pen = draw(careful.svg, letters(careful.text, { size, y: base, loose: 0.7 }), {
+  const one = draw(quick.svg, letters(quick.text, { size, x: -size * 0.07, y: base, loose: 1.5 }), { ...fast, at: 250 });
+  draw(quick.svg, letters(quick.text, { size, x: -size * 0.07, y: base, loose: 1.9 }), { ...fast, at: 420 }).g.style.opacity = 0.6;
+  draw(careful.svg, letters(careful.text, { size, x: -size * 0.07, y: base, loose: 1.7 }), { ...fast, at: 500 }).g.style.opacity = 0.5;
+  const pen = draw(careful.svg, letters(careful.text, { size, x: -size * 0.07, y: base, loose: 0.7 }), {
     at: one.end + 350,
     speed: size * 17,
     pause: 55,
@@ -131,9 +131,9 @@ const sketch = (() => {
     place.append(button);
   };
 
-  const now = () => {
+  const now = (at = 0) => {
     time.replaceChildren();
-    draw(time, letters(clock(Date.now()), { size: 21, x: 308, y: 46, align: 1 }), { tool: "pencil", speed: 1400, pause: 10 });
+    draw(time, letters(clock(Date.now()), { size: 21, x: 308, y: 46, align: 1 }), { tool: "pencil", at, speed: 1400, pause: 10 });
   };
 
   function outline(speed) {
@@ -264,11 +264,12 @@ $(".clock").addEventListener("keydown", ({ key }) => {
   else if (key === "Backspace") type("back");
 });
 let minute;
+let begun = Hand.still;
 const tellTime = () => {
   if (minute === clock(Date.now())) return;
   minute = clock(Date.now());
   $("[data-now]").textContent = new Date().toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-  sketch.now();
+  if (begun) sketch.now();
 };
 
 /* ---------- arrows from a sketch to the finished thing ---------- */
@@ -357,7 +358,7 @@ function board() {
   const large = () => [b(0, 1, 7.7, 4, 1.3), shade(at(0) + 1.2 * q, top + 7.9 * q, 3.6 * q, 0.9 * q, q * 0.42)];
   const name = (i) => letters(names[i], { size: q * 1.25, x: at(i) + 3 * q, y: top + 11.4 * q, align: 0.5 });
   const plan = () => [
-    ...letters("time off, by the hour", { size: q * 1.45, x: 11 * q, y: 1.7 * q, align: 0.5 }),
+    ...letters("time off, by the hour", { size: q * 1.22, x: 11 * q, y: 1.65 * q, align: 0.5 }),
     box(3.6 * q, 0.2 * q, 14.8 * q, 2.3 * q, q * 0.7),
     curve([[7 * q, 2.6 * q], [6 * q, 3.6 * q], [3.6 * q, 3.9 * q], [3 * q, 5.1 * q]]),
     curve([[11 * q, 2.6 * q], [11.1 * q, 3.8 * q], [11 * q, 5.1 * q]]),
@@ -421,14 +422,16 @@ function race() {
   const node = $("#race");
   const svg = canvas(node, 352, 176);
   const go = Hand.still ? {} : { speed: 520, pause: 30 };
+  const after = (ms) => (go.speed ? ms : 0);
+  const done = (x, y, at) => draw(svg, letters("done", { size: 23, x, y }), { ...go, at: after(at) });
+  const mine = (x, y) => [box(x, y, 60, 20, 6), shade(x + 2, y + 2, 56, 16, 7)];
   const run = () => {
-    draw(svg, letters("one at a time", { size: 20, y: 18 }), { tool: "pencil", ...go });
-    draw(svg, [0, 1, 2].map((i) => box(i * 84, 32, 76, 20, 6)), { tool: "pencil", ...go, at: go.speed ? 300 : 0 });
-    draw(svg, [box(252, 32, 76, 20, 6), shade(254, 34, 72, 16, 7)], { ...go, at: go.speed ? 1800 : 0 });
+    draw(svg, letters("one at a time", { size: 20, y: 18 }), go);
+    draw(svg, [0, 1, 2].map((i) => box(i * 68, 32, 60, 20, 6)), { tool: "pencil", ...go, at: after(300) });
+    done(276, 50, draw(svg, mine(204, 32), { ...go, at: after(1450) }).end);
     draw(svg, letters("all at once", { size: 20, y: 98 }), go);
-    [0, 1, 2].forEach((i) => draw(svg, [box(0, 110 + i * 22, 76, 17, 6)], { tool: "pencil", ...go, at: go.speed ? 300 : 0 }));
-    const mine = draw(svg, [box(84, 132, 76, 20, 6), shade(86, 134, 72, 16, 7)], { ...go, at: go.speed ? 750 : 0 });
-    draw(svg, letters("done", { size: 24, x: 176, y: 150 }), { ...go, at: mine.end });
+    [0, 1, 2].forEach((i) => draw(svg, [box(0, 110 + i * 24, 60, 18, 6)], { tool: "pencil", ...go, at: after(300) }));
+    done(140, 151, draw(svg, mine(68, 133), { ...go, at: after(680) }).end);
   };
   if (Hand.still) run();
   else Hand.seen(node, 0.8, run);
@@ -506,10 +509,11 @@ document.fonts.ready.then(() => {
     sketch.outline();
     sketch.show();
   } else {
-    let begun = false;
     Hand.seen($("#sketch"), 0.3, () => {
       begun = true;
-      sketch.show(sketch.outline(true) + 150);
+      const ready = sketch.outline(true);
+      sketch.now(ready);
+      sketch.show(ready + 150);
     });
   }
   arrows();

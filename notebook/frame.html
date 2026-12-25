@@ -9,7 +9,7 @@ addEventListener("DOMContentLoaded", async () => {
   let html = await (await fetch("index.html")).text();
   const base = location.href.replace(/[^/]*$/, "");
   html = html.replace("<head>", `<head><base href="${base}">`);
-  if (q.has("still")) html = html.replace('classList.add("js")', 'classList.add("still")');
+  if (q.has("still")) html = html.replace("<head>", "<head><script>matchMedia = () => ({ matches: true, addEventListener() {} });<\/script>");
   if (q.has("dark")) html = html.replace('<html lang="en"', '<html lang="en" style="color-scheme:dark"');
   for (const at of (q.get("at") || "top").split(",")) {
     const f = document.createElement("iframe");

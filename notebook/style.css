@@ -32,6 +32,7 @@ html {
 }
 body {
   margin: 0;
+  overflow-x: clip;
   color: var(--ink);
   font-family: "Libre Franklin", sans-serif;
   background: radial-gradient(circle, var(--dot) 1.1px, #0000 1.5px) 50% 0 /
@@ -40,7 +41,6 @@ body {
 .page {
   width: min(calc(var(--cols) * var(--d)), round(down, 100vw - 32px, 32px));
   margin-inline: auto;
-  overflow-x: clip;
 }
 h1,
 h2,
@@ -116,6 +116,7 @@ h2 {
   top: calc(round(var(--base) - 8px, 16px) + 8px - var(--base));
   font-size: var(--s);
   line-height: var(--l);
+  word-spacing: 0.11em;
 }
 h2 {
   --s: 33px;
