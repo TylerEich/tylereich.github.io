@@ -48,8 +48,8 @@ function finished({ kind, y, h }, X, Y, q, g) {
 }
 
 demo("agents", (root, w) => {
-  const q = Math.min(w / 22, 27);
-  const h = 21.6 * q;
+  const q = Math.min(w / 22.6, 27);
+  const h = 18.9 * q;
   const stage = $(".stage", root);
   const ok = $(".act", root);
   const status = $(".status", root);

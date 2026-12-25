@@ -52,7 +52,7 @@ function tidy(parts, width) {
   return parts;
 }
 
-const COPY = ["Good morning", "We open at eight. Walk in, or book a time and skip the line.", "Closed Sundays.", "Ask for a price", "Two doors past the bank."];
+const COPY = ["Good morning", "Open at eight. Walk right in.", "Closed Sundays.", "Ask for a price", "Two doors past the bank."];
 const LABELS = ["Book a time", "Call us", "See prices", "Directions"];
 function real(part, counts) {
   const n = (counts[part.kind] = (counts[part.kind] ?? -1) + 1);

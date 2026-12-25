@@ -71,6 +71,7 @@ function greyList() {
 
 demo("spot", (root) => {
   const layers = $$(".layer", root);
+  const cuts = $$(".cut", root);
   layers.forEach((layer, i) => {
     const holder = $(".screen", layer);
     holder.replaceChildren();
@@ -86,6 +87,8 @@ demo("spot", (root) => {
       const edge = 1 - clamp((p - (i - 1)) / 0.82);
       layer.style.clipPath = `inset(${(edge * 100).toFixed(2)}% 0 0 0)`;
       layer.style.visibility = edge >= 1 ? "hidden" : "visible";
+      cuts[i - 1].style.translate = `0 ${(edge * view).toFixed(1)}px`;
+      cuts[i - 1].style.opacity = edge > 0 && edge < 1 ? 1 : 0;
     });
   };
   if (!root.listening) addEventListener("scroll", update, { passive: true });

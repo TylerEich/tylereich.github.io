@@ -32,7 +32,8 @@ demo("ending", (root, w) => {
   root.listening = true;
   write();
 
-  const size = Math.min(92, w / 6.2);
+  const room = w < 860 ? w - 48 : w / 2 - 90;
+  const size = Math.min(92, room / Hand.measure("I’m your guy.", 1));
   const svg = canvas(mine, Hand.measure("I’m your guy.", size) + 8, size * 1.35);
   const sign = (speed) => draw(svg, letters("I’m your guy.", { y: size * 0.9, size, loose: 0.8 }), { speed, pause: 40 });
   if (root.signed || Hand.still) sign(0);

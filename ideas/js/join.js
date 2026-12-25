@@ -1,13 +1,13 @@
 /* 5. Draw a line from one thing to the next, and the work starts moving. */
 const THINGS = {
-  order: { name: "an order", x: 0.02, y: 0.06, icon: () => [box(4, 8, 60, 40, 4), curve([[6, 11], [34, 32], [62, 11]])] },
-  sheet: { name: "the sheet", x: 0.6, y: 0.0, icon: () => [box(4, 4, 60, 50, 3), line(4, 18, 64, 18), line(4, 30, 64, 30), line(4, 42, 64, 42), line(26, 4, 26, 54)] },
-  calendar: { name: "the calendar", x: 0.12, y: 0.56, icon: () => [box(4, 8, 60, 46, 4), line(4, 20, 64, 20), line(18, 3, 18, 12), line(50, 3, 50, 12), ...[0, 1, 2, 3, 4, 5].map((n) => box(12 + (n % 3) * 17, 26 + Math.floor(n / 3) * 13, 8, 7, 1))] },
-  text: { name: "a text to them", x: 0.7, y: 0.5, icon: () => [box(4, 6, 60, 34, 12), stroke3([[18, 40], [16, 52], [30, 40]]), line(16, 18, 50, 18), line(16, 28, 38, 28)] },
+  order: { name: "an order", x: 0, y: 0, icon: () => [box(4, 8, 60, 40, 4), curve([[6, 11], [34, 32], [62, 11]])] },
+  sheet: { name: "the sheet", x: 1, y: 0.12, icon: () => [box(4, 4, 60, 50, 3), line(4, 18, 64, 18), line(4, 30, 64, 30), line(4, 42, 64, 42), line(26, 4, 26, 54)] },
+  calendar: { name: "the calendar", x: 0.06, y: 0.86, icon: () => [box(4, 8, 60, 46, 4), line(4, 20, 64, 20), line(18, 3, 18, 12), line(50, 3, 50, 12), ...[0, 1, 2, 3, 4, 5].map((n) => box(12 + (n % 3) * 17, 26 + Math.floor(n / 3) * 13, 8, 7, 1))] },
+  text: { name: "a text to them", x: 0.96, y: 1, icon: () => [box(4, 6, 60, 34, 12), stroke3([[18, 40], [16, 52], [30, 40]]), line(16, 18, 50, 18), line(16, 28, 38, 28)] },
 };
 const stroke3 = (p) => curve(p);
 const DONE = {
-  sheet: () => letters("boots, Thu", { x: 8, y: 28.5, size: 11, loose: 0.5 }),
+  sheet: () => letters("boots", { x: 29, y: 28.5, size: 12, loose: 0.5 }),
   calendar: () => [ring(33, 42.5, 8)],
   text: () => [tick(44, 32, 13)],
 };
@@ -34,8 +34,13 @@ demo("join", (root, w) => {
   function route(a, b) {
     const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
     const cut = (from, to, n) => [from[0] + ((to[0] - from[0]) / d) * n, from[1] + ((to[1] - from[1]) / d) * n];
-    const p = cut(a, b, Math.min(48, d / 3));
-    const q = cut(b, a, Math.min(52, d / 3));
+    // Clear of the drawing at both ends, and of the name under it.
+    const clear = (from, to) => {
+      const [ux, uy] = [Math.abs(to[0] - from[0]) / d, (to[1] - from[1]) / d];
+      return Math.min(ux ? 58 / ux : 999, uy > 0.01 ? 74 / uy : uy < -0.01 ? -42 / uy : 999, d * 0.45);
+    };
+    const p = cut(a, b, clear(a, b));
+    const q = cut(b, a, clear(b, a));
     const sag = Math.min(26, d * 0.1);
     return [p, [p[0] * 0.7 + q[0] * 0.3, p[1] * 0.7 + q[1] * 0.3 + sag], [p[0] * 0.3 + q[0] * 0.7, p[1] * 0.3 + q[1] * 0.7 + sag], q];
   }
@@ -75,7 +80,7 @@ demo("join", (root, w) => {
     const node = make("button", "thing");
     node.type = "button";
     node.dataset.key = key;
-    node.style.cssText = `left:${x * (w - size.w)}px;top:${14 + y * (h - size.h - 28)}px;width:${size.w}px`;
+    node.style.cssText = `left:${16 + x * (w - size.w - 32)}px;top:${14 + y * (h - size.h - 28)}px;width:${size.w}px`;
     const holder = make("span", "icon");
     const art = canvas(holder, 68, 58);
     draw(art, icon());
