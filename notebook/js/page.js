@@ -59,19 +59,20 @@ function opening() {
     return { svg, text, w };
   });
   h1.classList.add("ready");
-  const fast = { tool: "pencil", speed: size * 62, pause: 6 };
+  const go = Hand.still ? 0 : size;
+  const fast = { tool: "pencil", speed: go * 62, pause: 6 };
   const one = draw(quick.svg, letters(quick.text, { size, x: -size * 0.07, y: base, loose: 1.5 }), { ...fast, at: 250 });
   draw(quick.svg, letters(quick.text, { size, x: -size * 0.07, y: base, loose: 1.9 }), { ...fast, at: 420 }).g.style.opacity = 0.6;
   draw(careful.svg, letters(careful.text, { size, x: -size * 0.07, y: base, loose: 1.7 }), { ...fast, at: 500 }).g.style.opacity = 0.5;
   const pen = draw(careful.svg, letters(careful.text, { size, x: -size * 0.07, y: base, loose: 0.7 }), {
     at: one.end + 350,
-    speed: size * 17,
+    speed: go * 17,
     pause: 55,
   });
   const under = base + size * 0.24;
   draw(careful.svg, [curve([[2, under], [careful.w * 0.3, under - 3], [careful.w * 0.65, under + 1], [careful.w * 0.98, under - 5]])], {
     at: pen.end + 200,
-    speed: size * 14,
+    speed: go * 14,
   });
 }
 
@@ -557,4 +558,23 @@ document.fonts.ready.then(() => {
   trail();
   Hand.still ? board() : Hand.seen($("#board"), 0.45, board);
   $("#again").addEventListener("click", board);
+
+  // A turned phone or a resized window gets everything redrawn to fit, at once.
+  let wide = $(".page").clientWidth;
+  let settle;
+  addEventListener("resize", () => {
+    clearTimeout(settle);
+    settle = setTimeout(() => {
+      if (wide === $(".page").clientWidth) return;
+      wide = $(".page").clientWidth;
+      const was = Hand.still;
+      Hand.still = true;
+      opening();
+      $$("h2").forEach(heading);
+      arrows();
+      trail();
+      board();
+      Hand.still = was;
+    }, 200);
+  });
 });

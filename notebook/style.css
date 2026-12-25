@@ -11,7 +11,7 @@
   --paper: light-dark(#fdfdfc, #15171b);
   --dot: light-dark(#cfd3da, #353a43);
   --ink: light-dark(#1c2a4d, #e3e9f7);
-  --pencil: light-dark(#8a8f99, #7e8591);
+  --pencil: light-dark(#7a7f8a, #8b929e);
   --wide: min(calc(70 * var(--d)), round(down, 100vw - 32px, 32px));
 }
 :root[data-theme="light"] {
@@ -591,6 +591,9 @@ footer.hand {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .again {
+    display: none;
+  }
   html {
     scroll-behavior: auto;
   }
