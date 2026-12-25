@@ -2,7 +2,7 @@
 
 One page, no framework and no build step.
 
-- `index.html`: the page. `style.css`: all styles. `js/site.js`: the scroll scenes.
+- `index.html`: the page. `style.css`: all styles. `js/site.js`: the animations.
 - `img/`: app screens. Use sample data or public store screenshots only, never a real person's details.
 - `scripts/og.html`: source of the share image, `og.png`. Run `node scripts/render-og.mjs` (needs Playwright), then update `?v=` on `og:image` in `index.html`.
 - After changing `style.css` or `js/site.js`, run `npm run stamp` so browsers skip cached copies.
@@ -19,12 +19,20 @@ testimonials or numbers that aren't real.
 - Space Grotesk throughout. Big headings, no handwriting, no small-caps labels.
 - Yellow marks the way to get in touch, and little else.
 
+## Projects
+
+Each project is one full-width block in one color: its name on top, then its
+picture, then its story. Never let a picture sit above its own heading.
+
 ## The 3D devices
 
 CSS 3D transforms, no library. Each `.dev` is a stack of layers sized in `--s`,
-a share of its `.stage`. `js/site.js` turns scroll position into a few variables:
-`--e` (layers apart), `--q` (tilt), `--solid` (hardware) and `--wipe` (real screen).
+a share of its `.stage`. `js/site.js` plays them from drawing (0) to finished (1)
+through a few variables: `--e` (layers apart), `--q` (tilt), `--solid` (hardware)
+and `--wipe` (real screen).
 
-- The defaults in `style.css` are the finished state, so the page is complete with reduced motion or without JavaScript.
-- Devices start as drawings and finish on scroll. Text never moves or waits for them.
+- Animations start by themselves when they come into view, at their own pace. Don't tie them to scroll position: a quick flick on a phone skips it.
+- The defaults in `style.css` are the finished state, so the page is complete with reduced motion or without JavaScript. The buttons still play it for anyone.
+- Text never moves or waits for an animation.
 - Each `.wire` SVG uses its screenshot's pixel coordinates, so the drawing lines up with the real screen.
+- The two demos under "How I build" (`#crew`, `#gate`) are lists of timed steps at the end of `js/site.js`.
