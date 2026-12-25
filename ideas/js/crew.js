@@ -119,7 +119,7 @@ fit(root, (w) => {
     card.g.replaceChildren();
     const x = X(slots[i]);
     const strokes = [box(x, top, 6 * q, 9.4 * q, q * 0.6), ...blocks(card.list, card.version).flatMap((b) => sketched(b, x, top, q))];
-    const { end, plan } = draw(card.g, strokes, { tool: "pencil", at: delay, speed: q * 26, pause: 45 });
+    const { end, plan } = draw(card.g, strokes, { tool: "pencil", at: delay, speed: q * 44, pause: 24 });
     give(crew[i], plan);
     draw(card.g, letters(card.name, { x: x + 3 * q, y: top + 10.9 * q, size: q * 1.15, align: 0.5 }), { tool: "pencil", at: delay + 200, speed: q * 40, pause: 8 });
     // It checks its own work before you ever see it.
@@ -136,10 +136,10 @@ fit(root, (w) => {
     if (!run.auto) return say(status, run.sent ? "Better? Then merge it." : "Your turn. Tap a piece to send it back.");
     if (!run.sent) {
       say(status, "They’ve checked it. Now I check it.");
-      wait(900, () => back(1));
+      wait(650, () => back(1));
     } else {
       say(status, "Better.");
-      wait(800, merge);
+      wait(450, merge);
     }
   }
   function back(i) {
@@ -151,7 +151,7 @@ fit(root, (w) => {
       say(status, run.auto ? "Not that one. It goes back." : "Sent back. The others wait.");
     const x = X(slots[i]);
     const { end } = draw(card.g, [ring(x + 3 * q, top + 4.7 * q, 3.7 * q, 5.4 * q), ...letters("not quite", { x: x + 3 * q, y: top - 1.1 * q, size: q * 1.35, align: 0.5 })], { tool: "ink", speed: q * 60, pause: 10 });
-    wait(end + 420, () => {
+    wait(end + 300, () => {
       card.version++;
       work(i, 0);
     });
@@ -168,7 +168,7 @@ fit(root, (w) => {
     const wide = outs.reduce((sum, out) => sum + 2.9 * q + Hand.measure(out, q * 1.15), -1.2 * q);
     let x = (w - wide) / 2;
     outs.forEach((out, i) => {
-      const at = 700 + i * 380;
+      const at = 450 + i * 260;
       draw(svg, [box(x, 19.3 * q, 1.1 * q, 1.1 * q, 2), ...letters(out, { x: x + 1.6 * q, y: 20.3 * q, size: q * 1.15 })], { at, speed: q * 60, pause: 6 });
       draw(svg, [tick(x + 0.2 * q, 20.2 * q, q * 1.15)], { at: at + 420, speed: q * 16 }).g.style.strokeWidth = `${q / 8}px`;
       x += 2.9 * q + Hand.measure(out, q * 1.15);
@@ -224,7 +224,7 @@ fit(root, (w) => {
       const from = X(5 + i * 6);
       const fork = draw(forks, [curve([[from, 2.8 * q], [from, 3.8 * q], [(from + x) / 2, 4.6 * q], [x, 5.4 * q], [x, 6.9 * q]])], { at: head.end + i * 110, speed: q * 22 });
       give(crew[i], fork.plan);
-      wait(head.end, () => work(i, 500 + i * 110));
+      wait(head.end, () => work(i, 300 + i * 90));
     });
     // Tapping works on the cards themselves, with real buttons over them.
     taps.replaceChildren(...slots.map((slot, i) => {

@@ -94,11 +94,9 @@ function map(x, y, w, h) {
       const { g } = draw(svg, [strokes].flat(), { tool });
       if (nib) g.style.strokeWidth = `${nib}px`;
     }
-    const k = r / 60;
     const lens = canvas(rim, r * 2, r * 2);
     draw(lens, [ring(r, r, r - 3), ring(r, r, r - 7)]);
     draw(lens, [line(r * 1.74, r * 1.7, r * 2.5, r * 2.44), line(r * 1.68, r * 1.77, r * 2.42, r * 2.52), curve([[r * 2.5, r * 2.44], [r * 2.56, r * 2.54], [r * 2.42, r * 2.52]])]);
-    draw(lens, [shade(r * 1.98, r * 1.98, r * 0.4, r * 0.4, 5 * k)]);
     if (root.dataset.held === undefined) [x, y] = open ? rest() : begin();
     show();
   });

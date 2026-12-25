@@ -1131,6 +1131,7 @@ nav {
   position: absolute;
   right: 22px;
   top: -34px;
+  white-space: nowrap;
   --pencil: rgb(255 255 255 / 0.85);
 }
 .flip .psst {
@@ -1516,6 +1517,12 @@ article {
   }
   .big .pen {
     --s: min(86px, calc((var(--wide) / 2 - 36px) / 6));
+  }
+}
+@media (min-width: 700px) and (max-width: 1159px) {
+  .crew {
+    justify-self: center;
+    width: 640px;
   }
 }
 @media (min-width: 960px) {
