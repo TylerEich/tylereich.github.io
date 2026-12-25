@@ -591,7 +591,7 @@ table {
 [hidden] {
   display: none !important;
 }
-svg {
+svg:not(.w) {
   display: block;
   overflow: visible;
 }
