@@ -21,7 +21,6 @@
 }
 html {
   scroll-padding-top: 88px;
-  /* On both html and body, so the wide pencil lines can never widen the page. */
   overflow-x: clip;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -163,14 +162,13 @@ h1 {
 h1 span {
   display: block;
   position: relative;
-  width: max-content;
 }
 /* the two pencil lines the lettering was set on */
 h1 span::after {
   content: "";
   position: absolute;
-  left: -50vw;
-  width: 160vw;
+  left: calc(50% - 50vw);
+  width: 100vw;
   bottom: 0.095em;
   height: 1px;
   background: #fff;
