@@ -1,0 +1,572 @@
+@font-face {
+  font-family: "Libre Franklin";
+  src: url("fonts/libre-franklin-latin-wght.woff2") format("woff2");
+  font-weight: 100 900;
+}
+
+/* Everything sits on the dots: --d is the space between two of them. */
+:root {
+  color-scheme: light dark;
+  --d: 16px;
+  --paper: light-dark(#fdfdfc, #15171b);
+  --dot: light-dark(#c6cad2, #3a3f48);
+  --ink: light-dark(#1c2a4d, #e3e9f7);
+  --pencil: light-dark(#8a8f99, #7e8591);
+  --cols: 70;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  background: var(--paper);
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: "Libre Franklin", sans-serif;
+  background: radial-gradient(circle, var(--dot) 1.1px, #0000 1.5px) 50% 0 /
+    var(--d) var(--d);
+}
+.page {
+  width: min(calc(var(--cols) * var(--d)), round(down, 100vw - 32px, 32px));
+  margin-inline: auto;
+  overflow-x: clip;
+}
+h1,
+h2,
+p,
+ol,
+ul {
+  margin: 0;
+  padding: 0;
+  font-weight: 400;
+  list-style: none;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- strokes ---------- */
+svg {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ink {
+  stroke: var(--ink);
+  stroke-width: var(--nib, 1.6px);
+}
+.pencil {
+  stroke: var(--pencil);
+  stroke-width: var(--lead, 1.3px);
+}
+.faint {
+  opacity: 0.45;
+}
+.sketch svg,
+.board svg,
+.race svg,
+.to svg {
+  display: block;
+  overflow: visible;
+}
+
+/* Handwriting. --s is its size and --l its line, and the baseline is moved
+   the last few pixels onto a row of dots. */
+.hand,
+h1,
+h2 {
+  --s: 21px;
+  --l: 32px;
+  --base: calc(var(--l) / 2 + 0.36 * var(--s));
+  position: relative;
+  top: calc(round(var(--base) - 8px, 16px) + 8px - var(--base));
+  font-size: var(--s);
+  line-height: var(--l);
+}
+h2 {
+  --s: 33px;
+  --l: 48px;
+  --nib: 2.3px;
+}
+h1 {
+  --s: 51px;
+  --l: 64px;
+  --nib: 3.4px;
+  --lead: 2px;
+}
+h1 span {
+  display: block;
+}
+h1 svg,
+h2 svg {
+  display: block;
+  overflow: visible;
+}
+.js :is(.hand, h1, h2):not(.ready) {
+  visibility: hidden;
+}
+.hand a,
+.again {
+  background: linear-gradient(var(--ink), var(--ink)) 0 calc(100% - 3px) / 100%
+    1.4px no-repeat;
+}
+header .hand,
+header .hand a {
+  background: none;
+}
+@media (hover: hover) {
+  .hand a:hover {
+    --nib: 2.1px;
+  }
+}
+
+/* ---------- the page ---------- */
+header {
+  display: flex;
+  justify-content: space-between;
+  padding-top: calc(2 * var(--d));
+}
+nav {
+  display: flex;
+  gap: var(--d);
+}
+.open {
+  padding-block: calc(5 * var(--d)) calc(7 * var(--d));
+}
+.open p {
+  max-width: calc(36 * var(--d));
+  margin-top: calc(2 * var(--d));
+}
+.say {
+  margin-bottom: calc(3 * var(--d));
+}
+.say p {
+  max-width: calc(36 * var(--d));
+  margin-top: var(--d);
+}
+main > * + * {
+  padding-top: calc(8 * var(--d));
+}
+main > .open + * {
+  padding-top: 0;
+}
+.aside {
+  max-width: calc(40 * var(--d));
+  margin-top: calc(3 * var(--d));
+}
+.sketch {
+  position: relative;
+}
+.sketch button {
+  position: absolute;
+  border-radius: 8px;
+}
+.to {
+  height: calc(5 * var(--d));
+}
+.steps ol {
+  counter-reset: step;
+}
+.steps li {
+  position: relative;
+  padding-left: calc(2 * var(--d));
+}
+.steps li + li {
+  margin-top: var(--d);
+}
+.steps li > svg,
+.boxes li > svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+.how {
+  display: grid;
+  gap: calc(3 * var(--d));
+}
+.race {
+  margin-top: calc(3 * var(--d));
+}
+.again {
+  display: inline-block;
+  margin-top: calc(2 * var(--d));
+}
+.lists {
+  display: grid;
+  gap: calc(6 * var(--d));
+}
+.lists ul {
+  margin-top: var(--d);
+}
+.lists li + li {
+  margin-top: var(--d);
+}
+.boxes li {
+  position: relative;
+  padding-left: calc(2 * var(--d));
+}
+#contact {
+  padding-top: calc(10 * var(--d));
+}
+#contact p {
+  max-width: calc(36 * var(--d));
+  margin-top: calc(2 * var(--d));
+}
+.big {
+  --s: 48px;
+  --l: 64px;
+  --nib: 3.2px;
+  --lead: 2px;
+}
+.mail {
+  --s: 30px;
+  --l: 48px;
+  --nib: 2.2px;
+}
+footer {
+  --s: 17px;
+  --nib: 1.3px;
+  padding-block: calc(9 * var(--d)) calc(4 * var(--d));
+}
+footer.hand {
+  --s: 17px;
+}
+
+/* ---------- the finished clock ---------- */
+.tablet {
+  padding: clamp(8px, 1.1vw, 13px);
+  background: #0b0d11;
+  border-radius: clamp(18px, 2.2vw, 28px);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+.screen {
+  /* --k is one pixel of the real app's screen */
+  container-type: inline-size;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 640/880;
+  border-radius: clamp(10px, 1.2vw, 16px);
+  background: #f3f4f6;
+  color: #17191f;
+  outline: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.screen > * {
+  --k: calc(100cqw / 640);
+}
+.screen .bar {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: calc(77 * var(--k));
+  padding-inline: calc(30 * var(--k));
+  background: #fff;
+  border-bottom: 1px solid #e3e5ea;
+  font-size: calc(23 * var(--k));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.mark {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+}
+.mark svg {
+  width: 1.55em;
+}
+.view {
+  position: absolute;
+  inset: calc(77 * var(--k)) 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.16s,
+    visibility 0s 0.16s;
+}
+[data-view="pad"] .pad,
+[data-view="person"] .person,
+[data-view="done"] .done {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.16s;
+}
+.ask,
+.who {
+  font-size: calc(42 * var(--k));
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.dots {
+  display: flex;
+  gap: calc(25 * var(--k));
+  margin: calc(28 * var(--k)) 0 calc(52 * var(--k));
+}
+.dots i {
+  width: calc(28 * var(--k));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: calc(3.5 * var(--k)) solid #cbced8;
+}
+.dots i.on {
+  background: #17191f;
+  border-color: #17191f;
+}
+.dots.no {
+  animation: no 0.3s;
+}
+@keyframes no {
+  25% {
+    transform: translateX(-3%);
+  }
+  75% {
+    transform: translateX(3%);
+  }
+}
+.keys {
+  display: grid;
+  grid-template-columns: repeat(3, calc(147 * var(--k)));
+  grid-auto-rows: calc(103 * var(--k));
+  gap: calc(18 * var(--k));
+}
+.keys button {
+  background: #fff;
+  border-radius: calc(22 * var(--k));
+  box-shadow:
+    0 0 0 1px #d3d6de,
+    0 2px 2px rgb(20 23 28 / 0.08);
+  font-size: calc(46 * var(--k));
+  font-weight: 600;
+}
+.keys .small {
+  color: #5a6270;
+  font-size: calc(26 * var(--k));
+}
+.keys .small svg {
+  width: calc(27 * var(--k));
+  vertical-align: middle;
+}
+.keys button:hover {
+  background: #fafbfc;
+}
+.keys button:active,
+.keys button.down {
+  background: #e6e9ef;
+}
+.screen :focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+  border-radius: calc(22 * var(--k));
+}
+.state,
+.go,
+.note {
+  width: calc(560 * var(--k));
+  border-radius: calc(24 * var(--k));
+  color: #fff;
+  text-align: center;
+  line-height: 1.3;
+}
+.state b,
+.note b {
+  display: block;
+  font-size: calc(54 * var(--k));
+  font-weight: 700;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+.state {
+  margin: calc(24 * var(--k)) 0 calc(30 * var(--k));
+  padding: calc(34 * var(--k)) 0;
+  font-size: calc(26 * var(--k));
+}
+.go {
+  margin-bottom: calc(20 * var(--k));
+  padding: calc(32 * var(--k)) 0;
+  font-size: calc(22 * var(--k));
+}
+.go b {
+  display: block;
+  font-size: calc(39 * var(--k));
+  font-weight: 700;
+  line-height: 1.25;
+}
+.go:hover {
+  filter: brightness(1.07);
+}
+.go:active {
+  filter: brightness(0.92);
+}
+.go.in,
+[data-state="in"] :is(.state, .note) {
+  background: #17683b;
+}
+.go.out {
+  background: #b32118;
+}
+.go.lunch,
+[data-state="lunch"] :is(.state, .note) {
+  background: #b34708;
+}
+[data-state="out"] :is(.state, .note) {
+  background: #475467;
+}
+[data-state="in"] .go.in,
+:is([data-state="out"], [data-state="lunch"]) .go.lunch,
+[data-state="out"] .go.out {
+  display: none;
+}
+.quiet {
+  margin-top: calc(24 * var(--k));
+  padding: calc(16 * var(--k));
+  color: #5a6270;
+  font-size: calc(23 * var(--k));
+}
+.note {
+  padding: calc(56 * var(--k)) calc(30 * var(--k));
+  font-size: calc(30 * var(--k));
+  font-weight: 500;
+}
+
+
+.tablet {
+  align-self: center;
+}
+.phone {
+  aspect-ratio: 340/500;
+  overflow: hidden;
+  padding: 6px 6px 0;
+  border-radius: 26px 26px 0 0;
+  background: #0b0d11;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+.phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 20px 20px 0 0;
+}
+.map {
+  display: grid;
+  grid-template-columns: 160px 32px 160px;
+}
+.map .to {
+  height: auto;
+}
+
+@media (min-width: 700px) {
+  .hand {
+    --s: 22px;
+  }
+  h1 {
+    --s: 88px;
+    --l: 96px;
+    --nib: 4.6px;
+    --lead: 2.6px;
+  }
+  h2 {
+    --s: 42px;
+    --nib: 2.7px;
+  }
+  .big {
+    --s: 64px;
+    --l: 80px;
+    --nib: 3.8px;
+  }
+  .mail {
+    --s: 34px;
+  }
+  .map {
+    grid-template-columns: 304px 80px 304px;
+  }
+  .phone {
+    padding: 9px 9px 0;
+    border-radius: 38px 38px 0 0;
+  }
+  .phone img {
+    border-radius: 29px 29px 0 0;
+  }
+}
+@media (min-width: 1160px) {
+  h1 {
+    --s: 122px;
+    --l: 128px;
+    --nib: 6px;
+    --lead: 3px;
+  }
+  .clock {
+    display: grid;
+    grid-template-columns: 336px 144px 640px;
+  }
+  .clock .to {
+    height: auto;
+  }
+  .clock .screen {
+    aspect-ratio: 1265/949;
+  }
+  .clock .screen > * {
+    --k: calc(100cqw / 1265);
+  }
+  .clock :is(.state, .go, .note) {
+    width: calc(672 * var(--k));
+  }
+  .how {
+    grid-template-columns: 528px 1fr;
+    gap: calc(6 * var(--d));
+  }
+  .trails {
+    display: grid;
+    grid-template-columns: 1fr 688px;
+    gap: calc(3 * var(--d));
+  }
+  .lists {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

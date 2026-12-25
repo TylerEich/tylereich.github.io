@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tyler Eich notebook mockup</title>
+    <meta name="claude:search" content="Preview of a freelance developer's one-page website drawn as a dot grid notebook. Every letter is a pen stroke. A pencil sketch of a time clock works and drives the finished one, three agents draw parts of an app at the same time and one pen goes over them in ink, and a sketched trail map sits beside the real app. Portfolio, handwriting, comparison version." />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <script src="js/letters.js" defer></script>
+    <script src="js/hand.js" defer></script>
+    <script src="js/page.js" defer></script>
+  </head>
+  <body>
+    <div class="page" id="top">
+      <header>
+        <a href="#top" class="hand">Tyler Eich</a>
+        <nav class="hand" aria-label="Main">
+          <a href="#work">work</a>
+          <a href="#how">how</a>
+          <a href="#contact">contact</a>
+        </nav>
+      </header>
+
+      <main>
+        <section class="open">
+          <h1 id="open">
+            <span class="quick">Quick in pencil,</span>
+            <span class="careful">careful in ink.</span>
+          </h1>
+          <p class="hand">
+            I’m Tyler. I build apps and websites for small businesses, on my
+            own. AI agents help with the rough drafts. Nothing’s done until I’ve
+            gone over it myself.
+          </p>
+        </section>
+
+        <article id="work" class="pair-section">
+          <div class="say">
+            <h2>Business Time Tracker</h2>
+            <p class="hand">
+              A time clock for small shops. Go ahead and use the sketch. The
+              code is 1234.
+            </p>
+          </div>
+          <div class="pair clock">
+            <div class="sketch" id="sketch"></div>
+            <div class="to" data-label="finished"></div>
+            <div class="tablet">
+              <div class="screen" id="kiosk" data-view="pad" data-state="out" tabindex="-1">
+                <div class="bar">
+                  <span class="mark"
+                    ><svg viewBox="0 0 34 34" aria-hidden="true">
+                      <rect width="34" height="34" rx="7" fill="#1d4ed8" />
+                      <circle cx="17" cy="17" r="9.5" fill="none" stroke="#fff" stroke-width="2.6" />
+                      <path d="M17 11.5V17l4 2.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg
+                    >Time clock</span
+                  >
+                  <time data-now></time>
+                </div>
+                <div class="view pad">
+                  <p class="ask">Enter your code</p>
+                  <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                  <div class="keys" role="group" aria-label="Enter your code">
+                    <button type="button">1</button><button type="button">2</button><button type="button">3</button>
+                    <button type="button">4</button><button type="button">5</button><button type="button">6</button>
+                    <button type="button">7</button><button type="button">8</button><button type="button">9</button>
+                    <button type="button" class="small" data-key="clear">Clear</button><button type="button">0</button
+                    ><button type="button" class="small" data-key="back" aria-label="Delete">
+                      <svg viewBox="0 0 26 18" aria-hidden="true">
+                        <path d="M8 1h15a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8L1 9zM12 5.5l7 7m0-7l-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="view person">
+                  <p class="who">Marcus Bell</p>
+                  <p class="state"><b></b><span></span></p>
+                  <button type="button" class="go in" data-to="in"><b>Clock in</b><span>Start working</span></button>
+                  <button type="button" class="go out" data-to="out"><b>Clock out</b><span>Done for the day</span></button>
+                  <button type="button" class="go lunch" data-to="lunch"><b>Start lunch</b><span>Coming back later today</span></button>
+                  <button type="button" class="quiet" data-to="cancel">Not you? Cancel</button>
+                </div>
+                <div class="view done">
+                  <p class="note"><span>Marcus, you are</span><b></b><span></span></p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="hand aside">
+            Same clock, both sides. The office has the hours right away, can
+            approve days off, and downloads the week as a spreadsheet. I built
+            all of it. <a href="mailto:me@tylereich.com?subject=Business%20Time%20Tracker">Ask me about it</a>
+          </p>
+        </article>
+
+        <section id="how">
+          <div class="say">
+            <h2>How it gets done</h2>
+          </div>
+          <div class="how">
+            <div class="board" id="board" role="img" aria-label="A drawing. One plan branches to three pencils that sketch a form, a list of approvals and a list of tests at the same time. A pen circles a button that is too small, a pencil redraws it, and the pen goes over all three. Then the tests, the website and the app stores are ticked off."></div>
+            <div class="steps">
+              <ol class="hand">
+                <li>I plan it.</li>
+                <li>Agents pencil in the pieces, all at the same time.</li>
+                <li>I mark what isn’t right and they redo it.</li>
+                <li>I go over it in ink.</li>
+                <li>The tests and releases run by themselves.</li>
+              </ol>
+              <div class="race" id="race" role="img" aria-label="Two rows of boxes. One at a time, the boxes run in a long line. All at once, they stack up and finish sooner."></div>
+              <button type="button" class="hand again" id="again">draw it again</button>
+            </div>
+          </div>
+        </section>
+
+        <article class="pair-section trails">
+          <div class="say">
+            <h2>Fort Wayne Trails</h2>
+            <p class="hand">
+              A free map of the trails and bike routes around Fort Wayne. I work
+              on it with another developer, and we look after it. It’s on the
+              <a href="https://apps.apple.com/us/app/fort-wayne-trails/id6462937464">App Store</a>
+              and
+              <a href="https://play.google.com/store/apps/details?id=org.fwtrails.FortWayneTrails">Google Play</a>.
+            </p>
+          </div>
+          <div class="pair map">
+            <div class="sketch" id="trail"></div>
+            <div class="to" data-label="finished"></div>
+            <div class="phone">
+              <img src="img/trails-map.webp" width="720" height="1426" alt="Fort Wayne Trails on a phone: a map with trails drawn in color." />
+            </div>
+          </div>
+        </article>
+
+        <section class="lists">
+          <div>
+            <h2>What I can help with</h2>
+            <ul class="hand boxes">
+              <li>
+                A website. I’ve built them for
+                <a href="https://penamechanical.com/">Peña Mechanical</a>,
+                <a href="https://gasolineequipment.com/">Gasoline Equipment</a>
+                and CR Carpet.
+              </li>
+              <li>An app for iPhone, Android or the web.</li>
+              <li>A project that got stuck. I’ll tell you what it needs.</li>
+              <li>Something broken.</li>
+              <li>Typing the same numbers in twice every week.</li>
+            </ul>
+          </div>
+          <div>
+            <h2>What I work with</h2>
+            <ul class="hand plain">
+              <li>React Native, React, Angular, TypeScript</li>
+              <li>C#, ASP.NET</li>
+              <li>SQL, Azure</li>
+              <li>AI agents, automated tests, web and app store releases</li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="contact">
+          <h2 class="big">Need a guy? I’m your guy.</h2>
+          <p class="hand">
+            Tell me what’s going on. A few sentences is plenty. I’ll tell you
+            if I can help, what it’ll take and when I can get to it.
+          </p>
+          <p class="hand mail"><a href="mailto:me@tylereich.com?subject=Need%20a%20guy">me@tylereich.com</a></p>
+        </section>
+      </main>
+
+      <footer class="hand">
+        <p>
+          © 2026 Tyler Eich LLC. Every letter here is a pen stroke drawn by the
+          page. <span id="weight"></span>
+        </p>
+      </footer>
+    </div>
+  </body>
+</html>

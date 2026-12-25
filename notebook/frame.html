@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- Temporary: shows the page in frames for design review. Removed before merge. -->
+<title>Phone frame</title>
+<style>body{margin:0;white-space:nowrap;font-size:0;background:#888}iframe{border:0;display:inline-block;vertical-align:top;margin-right:8px;background:#fff}</style>
+<script>
+// ?w=405&h=890&at=build,ship&off=0&dark=1&still=1
+const q = new URLSearchParams(location.search);
+addEventListener("DOMContentLoaded", async () => {
+  let html = await (await fetch("index.html")).text();
+  const base = location.href.replace(/[^/]*$/, "");
+  html = html.replace("<head>", `<head><base href="${base}">`);
+  if (q.has("still")) html = html.replace('classList.add("js")', 'classList.add("still")');
+  if (q.has("dark")) html = html.replace('<html lang="en"', '<html lang="en" style="color-scheme:dark"');
+  for (const at of (q.get("at") || "top").split(",")) {
+    const f = document.createElement("iframe");
+    f.width = q.get("w") || 390;
+    f.height = q.get("h") || 760;
+    f.onload = () => {
+      const d = f.contentDocument, el = d.querySelector(at) || d.getElementById(at);
+      const y = el ? el.getBoundingClientRect().top + f.contentWindow.scrollY - 56 + +(q.get("off") || 0) : +at || 0;
+      f.contentWindow.scrollTo({ top: y, behavior: "instant" });
+    };
+    f.srcdoc = html;
+    document.body.append(f);
+  }
+});
+</script>
