@@ -586,6 +586,7 @@ h1 i {
   touch-action: pan-y;
   cursor: ew-resize;
 }
+.c-map svg,
 .c-hills svg {
   overflow: visible;
 }
