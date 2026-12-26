@@ -27,7 +27,7 @@ const Sheets = { lip: () => $("#sheets").getBoundingClientRect().bottom };
   ];
   const SIDES = [-1, 1, -1];
   const place = TIMES.map(() => new Spring(0, 260, 32));
-  const curl = new Spring(0, 200, 26);
+  const curl = new Spring(0, 120, 21);
 
   const art = $(".curl", stage);
   const pen = art.getContext?.("2d");
