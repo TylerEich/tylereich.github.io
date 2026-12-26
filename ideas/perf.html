@@ -13,7 +13,7 @@ f.onload=async()=>{const w=f.contentWindow,d=w.document;let js=0;const real=w.re
  await sleep(2500);
  const top=(s,o=0)=>d.querySelector(s).getBoundingClientRect().top+w.scrollY+o;
  const run=(from,to,ms)=>new Promise(done=>{w.scrollTo({top:from,behavior:"instant"});const gaps=[],work=[];let start,last;
-  const go=(t)=>{if(start===undefined){start=last=t;js=0;return real(go)}gaps.push(t-last);work.push(js);js=0;last=t;const k=Math.min(1,(t-start)/ms);w.scrollTo({top:from+(to-from)*k,behavior:"instant"});k<1?real(go):done([gaps,work])};
+  const go=(t)=>{if(start===undefined){start=last=t;js=0;return real(go)}gaps.push(t-last);work.push(js);js=0;last=t;const k=Math.min(1,(t-start)/ms);w.dispatchEvent(Object.assign(new w.Event("touchmove"),{touches:[{clientX:W*(.5+.42*Math.sin(t/420)),clientY:H*.6}]}));w.scrollTo({top:from+(to-from)*k,behavior:"instant"});k<1?real(go):done([gaps,work])};
   setTimeout(()=>real(go),900)});
  const line=(name,[g,j])=>{const s=[...g].sort((a,b)=>a-b),u=[...j].sort((a,b)=>a-b),m=(x)=>x.reduce((a,b)=>a+b,0)/x.length;
   out.textContent+=`\n${name.padEnd(9)} fps ${(1000/m(g)).toFixed(0).padStart(3)}  gap p95 ${s[(s.length*.95)|0].toFixed(0).padStart(3)} worst ${s.at(-1).toFixed(0).padStart(4)}  js avg ${m(j).toFixed(1).padStart(5)} p95 ${u[(u.length*.95)|0].toFixed(1).padStart(5)}`};
