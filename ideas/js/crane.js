@@ -112,7 +112,7 @@
         const [A, B, C] = [D.tris[t * 3], D.tris[t * 3 + 1], D.tris[t * 3 + 2]];
         const o = D.order[t];
         const off = (share[0] * o[0] + share[1] * o[1] + share[2] * o[2] + share[3] * o[3]) * size * 0.005;
-        corner3(list, t * 27, spots[A], spots[B], spots[C], uv[A], uv[B], uv[C], D.white[t] * nar, off);
+        corner3(list, t * 27, spots[A], spots[B], spots[C], uv[A], uv[B], uv[C], [0, nar, head][D.white[t]], off);
       }
       const lean = Math.sin(pitch);
       paper.draw(list, {

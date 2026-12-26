@@ -998,6 +998,9 @@ footer {
   .slips {
     grid-template-columns: 1fr 1fr;
   }
+  .stack {
+    scale: 0.8;
+  }
   .duo {
     gap: calc(2 * var(--d));
   }

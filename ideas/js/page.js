@@ -17,16 +17,14 @@ function heading(node) {
   const size = sizeOf(node);
   const lh = parseFloat(getComputedStyle(node).lineHeight);
   const room = node.clientWidth;
+  // Whole phrases stay together where they fit. A slash marks where they end.
   const lines = [""];
-  for (const word of node.dataset.text.split(" ")) {
-    // A slash is a good place to break, if a break is needed at all.
-    if (word === "/") {
-      if (Hand.measure(text, size) > room) lines.push("");
-      continue;
-    }
-    const next = `${lines.at(-1)} ${word}`.trim();
-    if (lines.at(-1) && Hand.measure(next, size) > room) lines.push(word);
-    else lines[lines.length - 1] = next;
+  const fits = (more) => Hand.measure(`${lines.at(-1)} ${more}`.trim(), size) <= room;
+  const add = (more) => (lines[lines.length - 1] = `${lines.at(-1)} ${more}`.trim());
+  for (const phrase of node.dataset.text.split(" / ")) {
+    if (lines.at(-1) && !fits(phrase)) lines.push("");
+    if (fits(phrase)) add(phrase);
+    else for (const word of phrase.split(" ")) lines.at(-1) && !fits(word) ? lines.push(word) : add(word);
   }
   const holder = document.createElement("span");
   const svg = canvas(holder, room, lines.length * lh);

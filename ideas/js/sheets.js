@@ -71,7 +71,7 @@
     root.dataset.at = b > 0.5 ? 3 : a > 0.5 ? 2 : 1;
     const ready = b >= 0.999;
     // By itself it opens far enough to show all three, then settles to a dog-ear.
-    const alone = smooth(part(p, 0.76, 0.9)) * 0.5;
+    const alone = smooth(part(p, 0.78, 0.92)) * (W > 720 ? 0.33 : 0.48);
     const rest = ready ? Math.max(alone, 0.035 + stirring * 0.05) : 0;
     lift.to = kept ? 0.86 : rest;
     if (ready) {
