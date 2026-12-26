@@ -1,7 +1,8 @@
 "use strict";
 /* ---------- the cube and the bugs ----------
    A very small game in two colors and one thumb: the cube rolls along, a tap
-   makes it hop, and every bug it clears turns one more tile the right way up.
+   makes it hop, and every bug it clears or lands on turns one more tile the
+   right way up.
    Everything in it is drawn below. */
 {
   const node = $("#game");
@@ -88,7 +89,7 @@
   let G = 0; // the ground
   let on = false;
   let clock = 0;
-  let cube = { up: 0, turn: 0, air: -1, from: 0 };
+  let cube = { up: 0, v: 0, turn: 0, spin: 0, to: 0, air: false };
   let tiles = []; // the side you see: 1 is the right way up
   let shine = -9;
   let bugs = [];
@@ -97,6 +98,7 @@
   let gone = 0; // how far it has rolled
   let score = 0;
   let sides = 0;
+  let flats = 0; // bugs it landed on
   let best = 0;
   let speed = 0;
   let wish = -9; // a tap just before it lands still counts
@@ -177,6 +179,16 @@
       });
     }
   };
+  // One flattened: a puddle with its feelers sticking out.
+  function splat(x, y, wide, t) {
+    const tall = t < 0.07 ? 4 : 2;
+    pen.fillStyle = "#fff";
+    pen.fillRect(Math.round(x) - 2, y - tall, wide + 4, tall - 1);
+    pen.fillRect(Math.round(x) - 4, y - 1, wide + 8, 1);
+    pen.fillStyle = "#000";
+    for (let i = 3; i < wide; i += 5)
+      pen.fillRect(Math.round(x) + i, y - tall, 1, 1);
+  }
   // Single beetles first. The rest show up once you have the hang of it.
   function add(x = W + 4) {
     const pick = Math.random();
@@ -185,28 +197,48 @@
     else if (score > 7 && pick < 0.45) kind = "two";
     else if (score > 9 && pick < 0.62) kind = "fly";
     const wide = { beetle: 14, worm: 22, two: 30, fly: 12 }[kind];
-    bugs.push({ kind, wide, x, past: false });
+    if (kind === "two")
+      for (const by of [0, 16])
+        bugs.push({ kind: "beetle", wide: 14, x: x + by, past: false });
+    else bugs.push({ kind, wide, x, past: false });
     next = wide + speed * (RISE + 0.45 + Math.random() * 0.8);
   }
+  const pull = () => (8 * high()) / RISE ** 2;
+  // Off the ground, turning so that it always comes down flat.
+  function leap(v) {
+    const q = Math.PI / 2;
+    const g = pull();
+    const long = (v + Math.sqrt(v * v + 2 * g * cube.up)) / g;
+    cube.v = v;
+    cube.air = true;
+    cube.to = Math.ceil(cube.turn / q - 0.01) * q;
+    if (cube.to - cube.turn < 0.8 || !cube.up) cube.to += q;
+    cube.spin = (cube.to - cube.turn) / long;
+  }
   function hop() {
-    if (cube.air >= 0) {
+    if (cube.air) {
       wish = clock;
       return;
     }
-    cube.air = 0;
-    cube.from = cube.turn;
+    leap((4 * high()) / RISE);
     scraps(X() - 6, G - 1, still ? 0 : 3);
+  }
+  function solve() {
+    score++;
+    const wrong = tiles.map((t, i) => (t ? -1 : i)).filter((i) => i >= 0);
+    tiles[wrong[(Math.random() * wrong.length) | 0]] = 1;
+    if (wrong.length === 1) ((sides += 1), (shine = clock));
   }
   function start() {
     // Not in the same moment as falling, or you'd never see your score.
     if (on || clock - ended < 0.6) return;
     on = true;
-    score = sides = 0;
+    score = sides = flats = 0;
     speed = 66;
     bugs = [];
     bits = [];
     fell = wish = shine = -9;
-    cube = { up: 0, turn: 0, air: -1, from: 0 };
+    cube = { up: 0, v: 0, turn: 0, spin: 0, to: 0, air: false };
     mix9(2);
     // On a wide screen some are already out there, so you don't wait for them.
     next = 30;
@@ -218,11 +250,12 @@
       "Rolling. Space bar hops. Escape stops it.",
     );
     quit.hidden = false;
-    said.textContent = "Tap to hop.";
+    said.textContent = "Hop over or squish them.";
     wake();
   }
   const count = () => {
     const bugs = score === 1 ? "One bug" : `${score} bugs`;
+    if (flats) return `${bugs}, ${flats} squished.`;
     if (!sides) return `${bugs}.`;
     return `${bugs}, ${sides === 1 ? "one side" : `${sides} sides`} solved.`;
   };
@@ -233,7 +266,7 @@
     node.classList.remove("on");
     node.setAttribute(
       "aria-label",
-      "A puzzle cube. Press the space bar to hop over bugs again.",
+      "A puzzle cube. Press the space bar to hop over the bugs again.",
     );
     quit.hidden = true;
     best = Math.max(best, score);
@@ -253,16 +286,14 @@
     speed = Math.min(116, 66 + score * 1.2);
     gone += speed * dt;
     const q = Math.PI / 2;
-    if (cube.air >= 0) {
-      cube.air += dt;
-      const k = cube.air / RISE;
-      cube.up = Math.max(0, 4 * k * (1 - k) * high());
-      // It always comes down flat.
-      const to = (Math.ceil(cube.from / q - 0.01) + 1) * q;
-      cube.turn = cube.from + (to - cube.from) * Math.min(1, k);
-      if (k >= 1) {
-        cube.air = -1;
-        cube.turn = to % (4 * q);
+    if (cube.air) {
+      cube.v -= pull() * dt;
+      cube.up += cube.v * dt;
+      cube.turn = Math.min(cube.to, cube.turn + cube.spin * dt);
+      if (cube.up <= 0) {
+        cube.up = 0;
+        cube.air = false;
+        cube.turn = cube.to % (4 * q);
         scraps(X() + 4, G - 1, still ? 0 : 4);
         if (clock - wish < 0.13) hop();
       }
@@ -274,21 +305,29 @@
       const [top, low] = b.kind === "fly" ? [G - 41, G - 34] : [G - 7, G];
       // The middle of each counts. Corners, legs and feelers don't.
       if (
+        !b.flat &&
         b.x + 3 < x + 6 &&
         b.x + b.wide - 3 > x - 6 &&
         middle + 7 > top &&
         middle - 7 < low
       ) {
+        // Coming down on top of one squishes it, and the cube bounces off.
+        if (cube.air && cube.v < 0 && middle + 7 < top + 5) {
+          b.flat = clock;
+          b.past = true;
+          flats++;
+          solve();
+          scraps(b.x + b.wide / 2, b.kind === "fly" ? top : G - 3, 9);
+          leap((2.5 * high()) / RISE);
+          continue;
+        }
         fell = clock;
         scraps(x, middle, 9, 4);
         return;
       }
       if (!b.past && b.x + b.wide < x - 7) {
         b.past = true;
-        score++;
-        const wrong = tiles.map((t, i) => (t ? -1 : i)).filter((i) => i >= 0);
-        tiles[wrong[(Math.random() * wrong.length) | 0]] = 1;
-        if (wrong.length === 1) ((sides += 1), (shine = clock));
+        solve();
       }
     }
     // A solved side shines for a moment, then there's another one.
@@ -319,27 +358,44 @@
   }
   function crawl(b) {
     const beat = still && !on ? 0 : ((clock * 7) | 0) % 2;
+    if (b.flat) {
+      // A squished fly drops first.
+      const t = clock - b.flat;
+      const y = b.kind === "fly" ? Math.min(G, G - 34 + 190 * t * t) : G;
+      splat(b.x, Math.round(y), b.wide, t);
+      return;
+    }
     if (b.kind === "fly")
       put(FLY[((clock * 14) | 0) % 2], b.x, G - 43 + Math.sin(clock * 5));
     else if (b.kind === "worm") put(WORM[((clock * 4) | 0) % 2], b.x, G - 7);
     else {
       put(BEETLE[beat], b.x, G - 9);
-      if (b.kind === "two") put(BEETLE[1 - beat], b.x + 16, G - 9);
     }
   }
-  // Waiting: a bug walks by, and the cube hops over it to show you how.
+  // Waiting: a bug walks by. The cube hops over one and onto the next, to show
+  // you both.
   function wait() {
     const t = still ? 0 : (clock * 0.3) % 1;
+    const onto = !still && ((clock * 0.3) | 0) % 2 === 1;
     const far = Math.round(W / 4);
-    const k = clamp((t - 0.36) / 0.28, 0, 1);
+    const walk = (t) => mix(far + 6, -far - 22, t);
+    const hit = (far + 13) / (2 * far + 28); // when it's right under the cube
+    const from = onto ? hit - 0.21 : 0.36;
+    const k = clamp((t - from) / 0.28, 0, 1);
+    const high = Math.min(21, G / 2 - 26);
+    let up = 4 * k * (1 - k) * high;
     pen.save();
     pen.translate(Math.round(W / 2), G);
     pen.scale(2, 2);
-    const x = still ? 15 : mix(far + 6, -far - 22, t);
-    put(BEETLE[still ? 0 : ((clock * 6) | 0) % 2], x, -9);
-    const up = 4 * k * (1 - k) * Math.min(21, G / 2 - 26);
-    const turn = (smooth(k) * Math.PI) / 2;
-    block(0, -Math.max(S / 2, up + S / 2), turn);
+    // It lands a little early on the second one: a bug is in the way.
+    const down = onto && t > from + 0.255;
+    if (down) {
+      const again = clamp((t - from - 0.255) / 0.17, 0, 1);
+      splat(-7, 0, 14, t - from - 0.255);
+      up = Math.max(2, 7 * (1 - again) + 4 * again * (1 - again) * 9);
+    } else
+      put(BEETLE[still ? 0 : ((clock * 6) | 0) % 2], still ? 15 : walk(t), -9);
+    block(0, -up - S / 2, (smooth(k) * Math.PI) / 2);
     pen.restore();
   }
 
