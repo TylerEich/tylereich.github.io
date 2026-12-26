@@ -118,7 +118,7 @@
       paper.draw(list, {
         outside: token("--accent-paper"),
         distance: 1500,
-        tone: [0.6, 1.2],
+        tone: [0.58, 1.17],
         floor: { y: low - size * 0.05 * (1 - ease), lean },
       });
       steps.forEach((li, n) => li.classList.toggle("on", u > [0, 0.05, 0.8][n]));
