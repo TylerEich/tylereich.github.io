@@ -139,7 +139,7 @@
     pen.rotate(turn);
     pen.fillStyle = PLASTIC;
     pen.beginPath();
-    pen.roundRect(-h, -h, S, S, 1.9);
+    pen.roundRect(-h, -h, S, S, 1.1);
     pen.fill();
     const lit = shine > 0 && on ? clamp(1 - (clock - shine) / 1.1) : 0;
     tiles.forEach((right, i) => {
@@ -147,20 +147,17 @@
       tile(a, b, 4.9, right ? ORANGE : plain(i), i % 4);
     });
     // The light stays where it is while the cube turns under it.
-    pen.beginPath();
-    pen.roundRect(-h, -h, S, S, 1.9);
-    pen.save();
-    pen.rotate(-turn);
+    const from = [-h * 0.7 * c - h * n, h * 0.7 * n - h * c];
+    const till = [h * 0.6 * c + h * n, -h * 0.6 * n + h * c];
     pen.fillStyle = fade(
-      -h * 0.7,
-      -h,
-      h * 0.6,
-      h,
+      ...from,
+      ...till,
       "rgba(255,255,255,0.24)",
       "rgba(255,255,255,0)",
       "rgba(8,10,18,0.26)",
     );
-    pen.restore();
+    pen.beginPath();
+    pen.roundRect(-h, -h, S, S, 1.1);
     pen.fill();
     if (lit) {
       pen.fillStyle = `rgba(255,255,255,${lit * lit * 0.8})`;
@@ -568,8 +565,10 @@
     const far = W / 4;
     const walk = (t) => mix(far + 6, -far - 22, t);
     const hit = (far + 13) / (2 * far + 28); // when it's right under the cube
-    const from = onto ? hit - 0.21 : 0.36;
-    const k = clamp((t - from) / 0.28, 0, 1);
+    const at = (x) => (far + 6 - x) / (2 * far + 28); // when it gets to x
+    const from = onto ? hit - 0.21 : at(14);
+    const long = onto ? 0.28 : at(-24) - from;
+    const k = clamp((t - from) / long);
     const high = Math.min(21, G / 2 - 26);
     let up = 4 * k * (1 - k) * high;
     pen.save();
