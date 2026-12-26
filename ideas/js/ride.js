@@ -555,7 +555,8 @@
     const y = (floor + spot(ride).top - roof) / s / FLAT + 3.6;
     Object.assign(body, {
       at: [clamp(x + 1.6, 2.3, wide - 2.3), Math.max(HALF + 2, y), 0],
-      v: [0, 0, 0],
+      // It has to catch up with the page if you're scrolling.
+      v: [0, (-Math.max(0, pace) * innerHeight * 0.8) / s / FLAT, 0],
       m: spun([0.7, 0.5, 0.9]),
     });
     aim(x);
@@ -585,7 +586,12 @@
     if (t < 1) return;
     // Nothing under it now.
     const i = tip.to;
-    body.v = [0, Math.min(4, (EDGE_AT * c - HALF * n) * spin), 0];
+    body.v = [
+      0,
+      Math.min(3, (EDGE_AT * c - HALF * n) * spin) -
+        (Math.max(0, pace) * innerHeight * 0.5) / s / FLAT,
+      0,
+    ];
     body.at[1] += (shelf(i) - floor) / s / FLAT;
     on = i;
     floor = shelf(i);
@@ -624,10 +630,9 @@
         ((floor = y), (fresh = true));
       else if (!tip) floor = y;
       if (body.asleep) body.at[0] = seat(on);
-      // Off the screen, it's gone.
-      const at = floor + top - body.at[1] * s * FLAT;
-      if (at < -s * 4 || (at > tall + s * 4 && spot(perches[on]).bottom > tall))
-        on = -1;
+      // Once its spot is off the screen, it's gone.
+      const at = floor + top;
+      if (!tip && (at < -8 || at > tall + s * 5)) on = -1;
     }
     if (on < 0) {
       if (best >= 0 && fresh && first) {
@@ -654,6 +659,11 @@
       if (since < 0.11) return;
       since = 0;
       pop.v += Math.min(1.3, hard * 0.03);
+      if (hard > 11 && !played) {
+        // It lands like something with some give in it, and mostly stays there.
+        body.v[0] *= 0.12;
+        body.w = body.w.map((n) => n * 0.42);
+      }
       const over = mixed.length - LEFT[on];
       if (played > 0) (played--, mix1());
       else if (over > 0) unmix(over);
@@ -666,6 +676,14 @@
       body.m = square(body.m);
       const busy = Math.hypot(...body.v) + Math.hypot(...body.w);
       const off = Math.abs(body.at[0] - seat(on));
+      // Once it's down, it leans back toward its spot and never stands on an edge.
+      if (since < 2 && body.at[1] < 5) {
+        body.v[0] += ((seat(on) - body.at[0]) * 60 - body.v[0] * 5) * dt;
+        if (body.down < 0.06) {
+          const tidy = level(body.m);
+          body.w = body.w.map((n, i) => n + (tidy[i] * 55 - n * 5) * dt);
+        }
+      }
       body.still = body.down < 0.05 && busy < 1.6 ? body.still + dt : 0;
       if (off > 0.6 && body.still > 0.04) knock(1.2, seat(on), 0.97);
       else if (body.still > 0.02) {

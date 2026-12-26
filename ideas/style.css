@@ -617,7 +617,13 @@ h1 i {
   color: #fff;
 }
 .p-line,
-.p-box,
+.p-box {
+  stroke: #b9bfc9;
+  stroke-width: 1.5;
+}
+.p-box {
+  fill: #e3e7ec;
+}
 .p-word {
   fill: #7b8290;
   font: 11px var(--mono);
