@@ -446,8 +446,8 @@
     const far = P.bottom - edge + out - base;
     const p = clamp(1 - (P.bottom - base) / Math.max(1, far));
     // It keeps to the right, away from most of the words.
-    const swing = Math.min(W * 0.05, 70) / s;
-    const middle = wide * (W <= 720 ? 0.84 : 0.88);
+    const swing = Math.min(W * 0.03, 60) / s;
+    const middle = wide * (W <= 720 ? 0.89 : 0.9);
     const track = mix(
       middle + swing * Math.cos(p * 9),
       seat,

@@ -165,7 +165,12 @@
   });
   write.addEventListener("input", () => words(true));
   write.addEventListener("scroll", slide, { passive: true });
-  addEventListener("pen", sheet); // a different hand to write in
+  // The letters can only be placed once the font that places them is here.
+  const placed = () =>
+    document.fonts
+      .load(`20px ${getComputedStyle(write).fontFamily}`)
+      .then(() => layer && sheet());
+  addEventListener("pen", placed);
   // What's on the white side, as a picture for the folding sheet.
   function ink(paper) {
     const S = Math.round(W * paper.detail());
@@ -524,6 +529,7 @@
     shape();
     crease();
     sheet();
+    placed();
     if (Hand.still) shade.style.opacity = 0.3;
   });
 }

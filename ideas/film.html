@@ -76,7 +76,7 @@ addEventListener("DOMContentLoaded", async () => {
     cap.id = "c" + i; cap.textContent = freeze + " ms ...";
     const opt = { i, freeze, over, from: q.get("from") || "body", to: q.get("to"), jobs, settle: num("settle", 900), seed: num("seed", 7), finger: q.get("finger"), fonts: q.get("fonts") };
     f.srcdoc = html.replace('<html lang="en"', '<html aria-hidden="true" lang="en"').replace("<head>", `<head><base href="${location.href.split("?")[0].replace(/[^/]*$/, "")}"><scr` + `ipt>(${inside})(${JSON.stringify(opt)})</scr` + `ipt>`);
-    box.append(f); fig.append(box, cap); document.body.append(fig);
+    box.attachShadow({ mode: "closed" }).append(f); fig.append(box, cap); document.body.append(fig);
   });
   addEventListener("message", ({ data }) => (document.getElementById("c" + data.i).textContent = `${moments[data.i]} ms, y ${data.y}`));
 });
