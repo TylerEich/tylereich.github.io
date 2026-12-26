@@ -996,7 +996,13 @@ footer {
     margin-right: 0;
   }
   .slips {
-    grid-template-columns: 1fr 1fr;
+    gap: var(--d);
+  }
+  .photo {
+    height: 160px;
+  }
+  .leaf p {
+    font-size: 0.9375rem;
   }
   .stack {
     scale: 0.8;
@@ -1078,6 +1084,12 @@ footer {
   .slips {
     grid-template-columns: 1fr;
     gap: calc(3 * var(--d));
+  }
+  .photo {
+    height: 190px;
+  }
+  .leaf p {
+    font-size: 1rem;
   }
   .slip:nth-child(n) {
     top: 0;

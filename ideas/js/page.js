@@ -72,10 +72,10 @@ function opening(first) {
   const mask = el("mask", { id, maskUnits: "userSpaceOnUse", x: 0, y: -lh, width: w + 200, height: lh * 4 }, svg);
   el("rect", { x: -50, y: -lh, width: w + 300, height: lh * 4, fill: "#fff" }, mask);
   const zig = [];
-  const rows = 9;
-  for (let i = 0; i <= rows; i++) zig.push([from - 6 + (wide * i) / rows + (i % 2 ? 14 : -4), y + (i % 2 ? -size * 0.78 : size * 0.3)]);
+  const rows = 11;
+  for (let i = 0; i <= rows; i++) zig.push([from - 6 + (wide * i) / rows + (i % 2 ? 14 : -4), y + (i % 2 ? -size * 0.86 : size * 0.4)]);
   const rub = stroke2(zig);
-  const track = el("path", { d: rub, stroke: "#242424", "stroke-width": size * 0.62, fill: "none", pathLength: 1, "stroke-dasharray": "1 2", "stroke-dashoffset": 1 }, mask);
+  const track = el("path", { d: rub, stroke: "#242424", "stroke-width": size * 0.7, fill: "none", pathLength: 1, "stroke-dasharray": "1 2", "stroke-dashoffset": 1 }, mask);
   const smear = smudge(svg);
   smear.style.opacity = 0;
   const a = draw(svg, start(), { at: 300, speed: size * 30, pause: 26 });
