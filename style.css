@@ -257,7 +257,8 @@ header a:hover {
   text-underline-offset: 5px;
 }
 h1 {
-  --t: min(calc(var(--wide) / 8.8), 20svh);
+  --t: min(calc(var(--wide) / 9.25), 20svh);
+  white-space: nowrap;
   align-self: center;
   font-size: var(--t);
   line-height: 1.16;
