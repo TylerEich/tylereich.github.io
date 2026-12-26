@@ -375,7 +375,7 @@
         v = [mix(v[0], (dx / dt) * 10.5, 0.4), mix(v[1], (dy / dt) * 10.5, 0.4)];
         // Going back and forth, or going fast, mixes it up.
         const fast = Math.hypot(dx, dy) / dt;
-        if (fast > 0.45) shaken += Math.hypot(dx, dy);
+        if (fast > 0.2) shaken += Math.hypot(dx, dy);
         const now = Math.sign(dx);
         if (now && Math.abs(dx) > 2) {
           if (way && now !== way && shaken > 24) (shaken = 0), mixUp();

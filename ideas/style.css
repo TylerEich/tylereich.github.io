@@ -723,7 +723,7 @@ h1 i {
   align-self: end;
   justify-self: end;
   width: 200px;
-  transform: rotate(-3deg);
+  transform: translateY(26px) rotate(-3deg);
 }
 
 /* ---------- things built ----------
@@ -913,6 +913,7 @@ h1 i {
 .trail {
   position: absolute;
   inset: 0;
+  pointer-events: none;
   transition: opacity 1.6s 1.2s;
 }
 .trail svg {
@@ -955,6 +956,7 @@ h1 i {
   width: min(504px, 100vw);
   height: 504px;
   translate: -50% 0;
+  pointer-events: none;
 }
 .crane canvas {
   position: absolute;

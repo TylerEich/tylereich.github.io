@@ -175,10 +175,6 @@
       ready = true;
       wake();
     });
-    nest.onclick = () => {
-      flapping = 0.9;
-      wake();
-    };
   }
 
   /* ---------- the plane ----------
