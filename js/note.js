@@ -341,9 +341,9 @@
         });
         // The square's shadow turns into the plane's, which stays behind.
         const gone = 1 - part(fly, 0, 0.35);
-        shade.style.opacity = 0.3 * (1 - smooth(part(fold, 0.02, 0.32)));
+        shade.style.opacity = 0.3 * (1 - smooth(part(fold, 0.02, 0.2)));
         wedge.style.opacity =
-          mix(0.3, 0.2, up) * smooth(part(fold, 0.16, 0.5)) * gone;
+          mix(0.3, 0.2, up) * smooth(part(fold, 0.14, 0.46)) * gone;
         wedge.style.transform = `translate3d(${(x - home.x).toFixed(1)}px, ${(home.y - y + 10 + 26 * up).toFixed(1)}px, 0) scale(${mix(0.86, 0.36, part(fold, 0.5, 1)).toFixed(3)}, ${mix(0.94, 0.6, up).toFixed(3)})`;
         if (fly > 0.02 && fly < 0.9) {
           const now = [
