@@ -538,62 +538,93 @@ h1 i {
 .card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 0 18px 16px;
   font-size: 13px;
-  line-height: 1.3;
+  line-height: 1.35;
   color: #23262d;
   text-align: left;
 }
-.c-top {
+.h-bar {
+  flex: none;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  height: 44px;
-  margin: 0 -18px;
-  padding: 0 18px;
+  gap: 5px;
+  height: 20px;
+  padding-left: 12px;
 }
-.c-by {
-  display: flex;
-  gap: 4px;
+.h-bar i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
 }
-.c-map {
-  height: 190px;
-  margin: -10px -18px 0;
+.h-hero {
+  position: relative;
+  flex: none;
+  height: 226px;
   overflow: hidden;
 }
-.c-map svg,
-.c-hills svg {
-  display: block;
+.h-art {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
 }
-.c-row {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: 6px;
-}
-.c-row button {
-  height: 34px;
-}
-.c-facts {
+.h-nav {
+  position: relative;
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
-}
-.c-hills {
-  height: 46px;
-  touch-action: pan-y;
-  cursor: ew-resize;
-}
-.c-map svg,
-.c-hills svg {
-  overflow: visible;
-}
-.c-go {
+  align-items: center;
   height: 40px;
-  margin-top: auto;
+  padding: 0 12px 0 18px;
+}
+.h-nav b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tell ~ .hold .h-title {
+  position: relative;
+  max-width: none;
+  margin: 0;
+  padding-left: 18px;
+}
+.h-title :is(span, b) {
+  display: block;
+}
+/* The three steps lie on top of each other, and one of them shows. */
+.h-body {
+  flex: 1;
+  display: grid;
+  padding: 12px 18px 0;
+}
+.h-step {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.h-step[inert] {
+  visibility: hidden;
+}
+.h-step p {
+  height: 36px;
+  margin: 0;
+}
+:is(.h-jobs, .h-days) {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.h-jobs button {
+  height: 60px;
+}
+.h-days button {
+  height: 34px;
+}
+.h-go {
+  flex: none;
+  height: 42px;
+  margin: 0 18px 18px;
 }
 .proto {
   background: light-dark(#fff, #e3e5e9);
@@ -601,86 +632,125 @@ h1 i {
   font-family: var(--mono);
   font-size: 12px;
 }
-.proto .c-top {
+.proto .h-bar {
   border-bottom: 1.5px solid #9aa1ad;
 }
-.proto .c-top b {
+.proto .h-bar i {
+  border: 1.5px solid #9aa1ad;
+}
+.proto .h-hero {
+  background: #f4f6f8;
+  border-bottom: 1.5px solid #9aa1ad;
+}
+.proto .h-nav b {
   padding: 3px 8px;
   border: 1.5px dashed #9aa1ad;
+  background: #f4f6f8;
   font-weight: 400;
+}
+.proto .h-title {
+  font-size: 23px;
+  line-height: 30px;
+  letter-spacing: -0.04em;
+}
+.proto .h-title b {
+  font-weight: 400;
+  color: #7b8290;
 }
 .proto button {
   border: 1.5px solid #9aa1ad;
 }
-.proto button[aria-pressed="true"],
-.proto .c-go {
+.proto button[aria-pressed="true"] {
+  border-color: #5b6370;
+  box-shadow: inset 0 0 0 1.5px #5b6370;
+}
+.proto .h-go {
   background: #5b6370;
   border-color: #5b6370;
   color: #fff;
 }
+.proto .h-step > b {
+  font-size: 17px;
+  font-weight: 400;
+}
+.h-field {
+  flex: none;
+  height: 30px;
+  padding: 6px 9px;
+  border: 1.5px solid #9aa1ad;
+  color: #7b8290;
+}
 .p-line,
 .p-box {
-  stroke: #b9bfc9;
+  stroke: #ccd1d9;
   stroke-width: 1.5;
 }
 .p-box {
   fill: #e3e7ec;
+  stroke: #b9bfc9;
 }
 .p-word {
   fill: #7b8290;
   font: 11px var(--mono);
   text-anchor: middle;
 }
-.p-word.left {
-  text-anchor: start;
-}
-.p-trail {
-  stroke: #b9bfc9;
-  stroke-width: 2;
-  stroke-dasharray: 4 5;
-}
-.p-trail.on {
-  stroke: #5b6370;
-  stroke-width: 3;
-  stroke-dasharray: none;
-}
-.p-dot {
-  fill: #5b6370;
-  stroke: #fff;
-  stroke-width: 2;
-}
-.proto .c-map {
-  background: #f4f6f8;
-  border-bottom: 1.5px solid #9aa1ad;
-}
-.proto .c-by button {
-  padding: 3px 7px;
-}
-.h-land {
-  fill: #dfe3e9;
-}
-.h-past {
-  fill: #9aa1ad;
-}
-.h-pin {
-  stroke: #5b6370;
-  stroke-width: 1.5;
-}
-.h-pin circle {
-  fill: #fff;
-}
-/* Pen marks on the prototype, theirs and yours. */
-.proto {
-  touch-action: pan-y;
-  user-select: none;
-  -webkit-user-select: none;
-  cursor: crosshair;
-}
-.hold > .marks {
+/* The eraser and the marker. The pad covers the drawing only while you're
+   holding one, so scrolling and the buttons work the rest of the time. */
+.hold > .marks,
+.hold > .desk,
+.hold > .pad {
   position: absolute;
   left: 0;
   top: 0;
+}
+.hold > :is(.marks, .desk) {
   pointer-events: none;
+}
+.hold > .pad {
+  display: none;
+  touch-action: none;
+  cursor: none;
+}
+.holding > .pad {
+  display: block;
+}
+.tool {
+  position: absolute;
+  left: 292px;
+  top: 356px;
+  width: 0;
+  height: 0;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.tool:active {
+  cursor: grabbing;
+}
+.holding .tool {
+  cursor: none;
+}
+.tool svg {
+  position: absolute;
+  display: block;
+  overflow: visible;
+  transform-origin: 40% 50%;
+  filter: drop-shadow(0 2px 2px #0000003d);
+}
+.s1 .tool svg {
+  left: -10px;
+  top: -20px;
+}
+.s2 .tool {
+  left: 262px;
+  top: 474px;
+}
+.s2 .tool svg {
+  left: 0;
+  top: -12.5px;
 }
 .red {
   stroke: #e0452a;
@@ -701,10 +771,10 @@ h1 i {
   height: calc(500px * var(--k));
   transform: none;
 }
+/* the finished page */
 .real {
-  background: #fff;
-  border-radius: 24px;
-  overflow: hidden;
+  background: #fffdf8;
+  border-radius: 16px;
   box-shadow:
     0 1px 2px #04211733,
     0 26px 60px -14px #04211799;
@@ -712,109 +782,297 @@ h1 i {
 .hold > .real {
   overflow: hidden;
 }
-.real .c-top b {
-  font-size: 16px;
+.real .h-bar {
+  background: #eee9df;
+}
+.real .h-bar i {
+  background: #cdc5b6;
+}
+.real .h-hero {
+  color: #fff;
+}
+.real .h-nav b {
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
-.real .c-by {
-  gap: 0;
-  padding: 3px;
-  border-radius: 9px;
-  background: #eef2ec;
+.h-season {
+  display: flex;
+  padding: 2px;
+  border-radius: 99px;
+  background: #ffffff2b;
 }
-.real .c-by button {
+.h-season button {
   padding: 3px 10px;
-  border-radius: 6px;
+  border-radius: 99px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
 }
-.real .c-map {
-  position: relative;
-  z-index: 0;
-  background: #e4ecd6;
+.h-season button[aria-pressed="true"] {
+  background: #fff;
+  color: #10383c;
 }
-.r-trail {
-  stroke: #8b8f7a;
-  stroke-width: 2.4;
-  stroke-dasharray: 1 5;
-  transition: opacity 0.2s;
+.real .h-title {
+  padding-top: 2px;
+  font-size: 27px;
+  line-height: 29px;
+  letter-spacing: -0.045em;
 }
-.r-edge {
-  stroke: #fff;
-  stroke-width: 8;
+.real .h-title span {
+  font-weight: 350;
 }
-.r-line {
-  stroke: #ee7a4f;
-  stroke-width: 4.4;
+.real .h-title b {
+  font-weight: 760;
 }
-.r-done {
-  stroke: #c93f20;
-  stroke-width: 4.4;
+.real .h-step {
+  transition:
+    opacity 0.28s,
+    transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0.28s;
 }
-.r-hit {
-  stroke: #0000;
-  stroke-width: 24;
-  pointer-events: stroke;
-  cursor: pointer;
+.real .h-step[inert] {
+  opacity: 0;
+  transform: translateY(10px);
 }
-.r-hit.on {
-  pointer-events: none;
+.real .h-step p {
+  color: #55605a;
 }
-.r-p {
-  fill: #1d5a45;
-  font: 700 10px var(--type);
-  text-anchor: middle;
+.real .h-jobs button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 10px;
+  background: #f3eee4;
+  color: #55605a;
+  font-size: 12px;
+  font-weight: 600;
 }
-.real .c-facts b {
-  font-size: 18px;
-  font-weight: 680;
-  letter-spacing: -0.025em;
-}
-.real .c-facts span {
-  color: #5d665f;
-}
-.real .h-land {
-  fill: #dbe6d3;
-}
-.real .h-past {
-  fill: #ee7a4f;
-}
-.real .h-pin {
-  stroke: #2f6fe4;
+.h-jobs svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
   stroke-width: 1.6;
+  stroke-linejoin: round;
 }
-.real .c-row {
-  gap: 0;
-  padding: 3px;
-  border-radius: 11px;
-  background: #eef2ec;
+.real .h-days button {
+  border-radius: 9px;
+  background: #f3eee4;
+  color: #55605a;
+  font-weight: 600;
 }
-.real .c-row button {
-  height: 32px;
-  border-radius: 8px;
-}
-.real :is(.c-row, .c-by) button {
-  font-weight: 550;
-  color: #5d665f;
+.real :is(.h-jobs, .h-days) button {
   transition:
     background 0.2s,
     color 0.2s;
 }
-.real :is(.c-row, .c-by) button[aria-pressed="true"] {
-  background: #fff;
-  color: #23262d;
-  box-shadow: 0 1px 3px #00000029;
-}
-.real .c-go {
-  border-radius: 999px;
+.real :is(.h-jobs, .h-days) button[aria-pressed="true"] {
   background: #1d5a45;
   color: #fff;
+}
+.real .h-step > b {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.real .h-step:last-child {
+  justify-content: center;
+  gap: 4px;
+  padding-bottom: 14px;
+}
+.real .h-step:last-child b {
+  font-size: 22px;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+.real .h-step span {
+  color: #55605a;
+}
+.real .h-go {
+  border-radius: 10px;
+  background: #d2502b;
+  color: #fff;
   font-size: 15px;
-  font-weight: 640;
-  font-variant-numeric: tabular-nums;
+  font-weight: 650;
   transition: background 0.25s;
 }
-.real .c-go.on {
-  background: #c93f20;
+.real[data-step="2"] .h-go {
+  background: #1d5a45;
+}
+/* the picture on it */
+.h-art * {
+  transition:
+    fill 0.9s,
+    opacity 0.9s;
+}
+.a-far {
+  fill: #a9c4c4;
+}
+.a-near {
+  fill: #e9f0ee;
+}
+.a-road {
+  fill: #c5d1d1;
+}
+.a-pine {
+  fill: #1d5a45;
+}
+.a-trunk {
+  fill: #5a4334;
+}
+.a-white,
+.a-snow {
+  fill: #fff;
+}
+.a-moon {
+  fill: #ffeccb;
+}
+.a-sun {
+  fill: #ffd45e;
+}
+.a-flue {
+  fill: #8d979b;
+}
+.a-dark {
+  fill: #26343b;
+}
+.a-wall {
+  fill: #c94f2c;
+}
+.a-boards {
+  stroke: #b3411f;
+  stroke-width: 1;
+}
+.a-roof {
+  stroke: #26343b;
+  stroke-width: 9;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.a-cap {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.a-trim {
+  fill: #fff6e6;
+}
+.a-bars {
+  stroke: #fff6e6;
+  stroke-width: 1.6;
+}
+.a-door {
+  fill: #2a6462;
+}
+.a-knob {
+  fill: #ffd77a;
+}
+.a-glass {
+  fill: #5f7f88;
+}
+.a-light {
+  fill: #ffd98a;
+  opacity: 0;
+}
+.a-smoke {
+  fill: #fff;
+  opacity: 0;
+}
+.a-smoke circle:nth-child(2) {
+  opacity: 0.8;
+}
+.a-smoke circle:nth-child(3) {
+  opacity: 0.55;
+}
+.a-fan {
+  stroke: #cfdadd;
+  stroke-width: 1.8;
+}
+.a-body {
+  fill: #fffaf0;
+}
+.a-stripe {
+  fill: #d2502b;
+}
+.a-pane {
+  fill: #26343b;
+}
+.a-lamp {
+  fill: #ffd77a;
+}
+.a-shade {
+  fill: #10383c;
+  opacity: 0.18;
+}
+.a-van {
+  transform: translateX(-160px);
+  transition: transform 0.5s cubic-bezier(0.6, 0, 1, 0.6);
+}
+.a-wheel,
+.a-fan {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.summer {
+  opacity: 0;
+}
+.cool .summer {
+  opacity: 1;
+}
+.cool .winter {
+  opacity: 0;
+}
+.cool .a-far {
+  fill: #86b98a;
+}
+.cool .a-near {
+  fill: #5f9f66;
+}
+.cool .a-road {
+  fill: #dccfae;
+}
+.cool .a-moon {
+  opacity: 0;
+}
+.cool .a-glass {
+  fill: #f0a468;
+}
+/* Booked: the van pulls up, and then the house gets comfortable. */
+.real[data-step="2"] .a-van {
+  transform: none;
+  transition: transform 1.7s cubic-bezier(0.16, 0.7, 0.24, 1);
+}
+.real[data-step="2"] .a-glass {
+  fill: #ffd77a;
+  transition-delay: 1.5s;
+}
+.real[data-step="2"]:not(.cool) .a-light {
+  opacity: 0.6;
+  transition-delay: 1.5s;
+}
+.real[data-step="2"]:not(.cool) .a-smoke {
+  opacity: 0.85;
+  transition-delay: 1.8s;
+}
+.real.cool[data-step="2"] .a-glass {
+  fill: #d5f0f3;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .real[data-step="2"] .a-wheel {
+    animation: spin 1.7s cubic-bezier(0.16, 0.7, 0.24, 1);
+  }
+  .real.cool[data-step="2"] .a-fan {
+    animation: spin 3s 1.4s cubic-bezier(0.4, 0, 0.4, 1);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(1080deg);
+  }
 }
 .wag {
   animation: wag 0.7s ease-in-out;
@@ -1452,6 +1710,15 @@ h1 i {
   }
   .s3 h2 {
     font-size: 2.1rem;
+  }
+  /* Under the drawing, where there's room on a phone. */
+  .s1 .tool {
+    left: 216px;
+    top: 466px;
+  }
+  .s2 .tool {
+    left: 40px;
+    top: 474px;
   }
   .top {
     width: auto;

@@ -15,8 +15,8 @@ const Sheets = { lip: () => $("#sheets").getBoundingClientRect().bottom };
   const [, one, two, three] = all;
   const down = [one, two, three];
   sketchCard($(".hold", one));
-  $(".hold", two).append(trailCard(false));
-  $(".hold", three).append(trailCard(true));
+  $(".hold", two).append(plainCard());
+  $(".hold", three).append(realCard());
   markup($(".proto", two), two);
   all.forEach((sheet, i) => (sheet.style.zIndex = i + 1));
 
