@@ -178,14 +178,14 @@
     }
   };
   // Single beetles first. The rest show up once you have the hang of it.
-  function add() {
+  function add(x = W + 4) {
     const pick = Math.random();
     let kind = "beetle";
     if (score > 4 && pick < 0.25) kind = "worm";
     else if (score > 7 && pick < 0.45) kind = "two";
     else if (score > 9 && pick < 0.62) kind = "fly";
     const wide = { beetle: 14, worm: 22, two: 30, fly: 12 }[kind];
-    bugs.push({ kind, wide, x: W + 4, past: false });
+    bugs.push({ kind, wide, x, past: false });
     next = wide + speed * (RISE + 0.45 + Math.random() * 0.8);
   }
   function hop() {
@@ -208,7 +208,10 @@
     fell = wish = shine = -9;
     cube = { up: 0, turn: 0, air: -1, from: 0 };
     mix9(2);
+    // On a wide screen some are already out there, so you don't wait for them.
     next = 30;
+    for (let x = X() + 140; x < W; x += next) add(x);
+    if (bugs.length) next -= W + 4 - bugs.at(-1).x;
     node.classList.add("on");
     node.setAttribute(
       "aria-label",
