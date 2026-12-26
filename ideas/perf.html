@@ -28,5 +28,8 @@ f.onload=async()=>{const w=f.contentWindow,d=w.document;let js=0;const real=w.re
  const a=d.querySelector("#send");
  const p=new Promise(done=>{const g=[],j=[];let st,l;const go=(t)=>{if(st===undefined){st=l=t;js=0;return real(go)}g.push(t-l);j.push(js);js=0;l=t;t-st<2600?real(go):done([g,j])};real(go)});
  a.click();line("plane",await p);
+ const r=d.documentElement,b=d.body;let most=0;for(const n of d.querySelectorAll("body *")){const c=n.getBoundingClientRect();if(c.width&&c.right>W+1&&!n.closest("svg"))most=Math.max(most,c.right)}
+ for(const y of [0,900,3000,5000,7000,9000]){w.scrollTo({left:80,top:y,behavior:"instant"});out.textContent+=`\nsideways at ${y}: scrollX ${w.scrollX}`}
+ out.textContent+=`\nwidths: root ${r.scrollWidth}/${r.clientWidth} body ${b.scrollWidth}/${b.clientWidth}, farthest right ${most|0}`;
  out.textContent+="\nDONE";document.title="DONE";};
 </script>

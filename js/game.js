@@ -144,7 +144,7 @@
   };
   // The gap gets a little tighter, and never moves further than you can fly.
   function add(x) {
-    const room = Math.max(39, 52 - score * 0.5);
+    const room = Math.max(42, 64 - score * 0.8);
     const last = pencils.at(-1)?.mid ?? H / 2;
     const [low, high] = [room / 2 + 15, H - room / 2 - 15];
     const mid = clamp(last + (Math.random() * 2 - 1) * H * 0.36, low, high);
