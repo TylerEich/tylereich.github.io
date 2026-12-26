@@ -93,6 +93,7 @@ function scene(node, tick) {
   new IntersectionObserver(
     ([e]) => {
       one.seen = e.isIntersecting;
+      one.fresh = true;
       if (one.seen) wake();
     },
     { rootMargin: "20% 0px" },
@@ -110,7 +111,11 @@ function go(now) {
   pace = mix(pace, (scrollY - was) / innerHeight / dt, 0.25);
   was = scrollY;
   let moving = Math.abs(pace) > 0.01;
-  for (const one of scenes) if (one.seen && one.tick(dt)) moving = true;
+  for (const one of scenes) {
+    if (!one.seen) continue;
+    if (one.tick(dt, one.fresh)) moving = true;
+    one.fresh = false;
+  }
   if (moving) requestAnimationFrame(go);
   else {
     looping = false;

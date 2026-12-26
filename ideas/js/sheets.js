@@ -49,7 +49,6 @@
   const pen = art.getContext?.("2d");
   const curl = new Spring(0, 240, 32);
   let clean = true;
-  let first = true;
   function wipe() {
     if (clean) return;
     pen.setTransform(1, 0, 0, 1, 0, 0);
@@ -153,15 +152,14 @@
     pen.fill();
   }
 
-  function tick(dt) {
+  function tick(dt, fresh) {
     W = stage.clientWidth;
     H = stage.clientHeight;
     const p = through(root, H);
     place.forEach((s, i) => (s.to = part(p, ...TIMES[i])));
     const gone = clamp((H - root.getBoundingClientRect().bottom) / H);
-    if (first) {
+    if (fresh) {
       // Coming in from further down the page: it's all in place already.
-      first = false;
       place.forEach((s) => (s.at = s.to));
       curl.at = gone;
     }
