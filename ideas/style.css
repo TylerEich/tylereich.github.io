@@ -1059,18 +1059,19 @@ h1 i {
     line-height: 1.42;
   }
   .hold {
-    --k: min(1.1, (100svh - 236px) / 440px, (100vw - 56px) / 300px);
+    --k: min(1.1, (100svh - 270px) / 440px, (100vw - 56px) / 300px);
   }
   .tell .margin {
-    --s: 17px;
+    --s: min(17px, calc(var(--wide) / 20));
     position: absolute;
     z-index: 1;
     top: auto;
-    left: 24px;
-    bottom: calc(100lvh - 100svh + 18px);
-    width: 250px;
+    left: 0;
+    right: 0;
+    bottom: calc(100lvh - 100svh + 12px);
+    width: max-content;
     max-width: none;
-    margin: 0;
+    margin: 0 auto;
   }
   .s3 h2 {
     font-size: 2.1rem;
@@ -1131,6 +1132,26 @@ h1 i {
   .crane {
     top: -60px;
     height: 456px;
+  }
+}
+
+/* a phone on its side */
+@media (max-height: 520px) and (min-width: 721px) {
+  .desk .duo {
+    gap: 14px 24px;
+  }
+  .desk h2 {
+    font-size: 1.6rem;
+  }
+  .desk .extra,
+  .desk .kid {
+    display: none;
+  }
+  .care li {
+    padding-block: 0;
+  }
+  .seat {
+    min-height: 0;
   }
 }
 
