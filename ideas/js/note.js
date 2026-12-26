@@ -104,6 +104,7 @@
      A sheet that has been let go of just above the page. It rocks a little,
      and by the time it's in the middle of the screen it's lying there. */
   const shade = $(".under", root);
+  const wedge = $(".wedge", root);
   const drop = new Spring(1, 26, 6.4); // how far up it still is
   const sway = new Spring(0, 15, 2.6);
   function lie() {
@@ -338,12 +339,12 @@
           bank: 0.3 * up * Math.sin(t * 9) + fly * 0.7,
           size: mix(1, 0.66, up),
         });
-        // Its shadow gets narrower with it, and stays behind on the page.
-        shade.style.transform = `translate3d(${(x - home.x).toFixed(1)}px, ${(home.y - y + 10 + 44 * up).toFixed(1)}px, 0) scale(${mix(0.93, 0.3, fold).toFixed(3)}, ${mix(0.93, 0.6, up).toFixed(3)})`;
-        shade.style.opacity = (
-          mix(0.3, 0.17, up) *
-          (1 - part(fly, 0, 0.35))
-        ).toFixed(3);
+        // The square's shadow turns into the plane's, which stays behind.
+        const gone = 1 - part(fly, 0, 0.35);
+        shade.style.opacity = 0.3 * (1 - smooth(part(fold, 0.02, 0.32)));
+        wedge.style.opacity =
+          mix(0.3, 0.2, up) * smooth(part(fold, 0.16, 0.5)) * gone;
+        wedge.style.transform = `translate3d(${(x - home.x).toFixed(1)}px, ${(home.y - y + 10 + 26 * up).toFixed(1)}px, 0) scale(${mix(0.86, 0.36, part(fold, 0.5, 1)).toFixed(3)}, ${mix(0.94, 0.6, up).toFixed(3)})`;
         if (fly > 0.02 && fly < 0.9) {
           const now = [
             x + w / 2 - origin.left,

@@ -886,6 +886,12 @@ h1 i {
   background: #000;
   filter: blur(18px);
 }
+.wedge {
+  opacity: 0;
+}
+.wedge::before {
+  background: conic-gradient(from 153.4deg at 50% 0, #000 53.2deg, #0000 0);
+}
 .ask {
   margin-top: 6px;
   font-weight: 560;
