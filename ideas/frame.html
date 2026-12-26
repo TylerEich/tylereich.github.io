@@ -18,6 +18,7 @@ addEventListener("DOMContentLoaded", () => setTimeout(async () => {
       f.contentWindow.scrollTo({ top: n.getBoundingClientRect().top + f.contentWindow.scrollY + +off, behavior: "instant" });
       (q.get("click") || "").split(";").filter(Boolean).forEach((s, i) => setTimeout(() => d.querySelector(s)?.click(), 300 + i * (q.get("gap") || 300)));
     }, 500);
+    f.setAttribute("aria-hidden", "true");
     f.srcdoc = html;
     document.body.append(f);
   }

@@ -237,6 +237,7 @@ h1 {
 }
 .row > span {
   position: relative;
+  z-index: 1;
   display: block;
 }
 .thick {
@@ -259,7 +260,7 @@ h1 i {
   background: var(--hair);
 }
 .row::after {
-  top: calc(0.945em - 0.742em);
+  top: calc(0.945em - 0.75em);
   background: var(--fine);
 }
 .foot {
@@ -718,10 +719,10 @@ h1 i {
   opacity: 1;
 }
 .desk .kid {
-  position: absolute;
-  right: max(20px, calc((100vw - var(--wide)) / 2 - 10px));
-  bottom: calc(100lvh - 100svh + clamp(14px, 6svh, 64px));
-  width: 260px;
+  grid-area: 2 / 2;
+  align-self: end;
+  justify-self: end;
+  width: 200px;
   transform: rotate(-3deg);
 }
 
@@ -1074,7 +1075,7 @@ h1 i {
   }
   .desk .duo {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(150px, 1fr) auto;
+    grid-template-rows: auto minmax(150px, 1fr) auto auto;
     align-content: stretch;
     gap: 0;
     padding-block: clamp(18px, 4svh, 40px) clamp(14px, 3svh, 28px);
@@ -1099,12 +1100,13 @@ h1 i {
     font-size: 1rem;
   }
   .desk .kid {
-    --s: 17px;
-    --l: 22px;
-    right: 14px;
-    top: calc(33svh);
-    bottom: auto;
-    width: 118px;
+    --s: min(17px, calc(var(--wide) / 21.5));
+    grid-area: auto;
+    justify-self: center;
+    width: auto;
+    margin-bottom: 14px;
+    white-space: nowrap;
+    transform: rotate(-1.5deg);
   }
   .ledge:not(.last) {
     grid-template-columns: minmax(0, 1fr) 84px;
