@@ -34,10 +34,16 @@ function heading(node) {
     );
   if (Hand.still || node.dataset.inked) return void draw(svg, write(1));
   draw(svg, write(1.6), { tool: "pencil faint" });
-  Hand.seen(node, 0.9, () => {
+  const ink = () => {
+    if (!svg.isConnected) return;
     node.dataset.inked = "1";
     draw(svg, write(0.8), { speed: size * 34, pause: 18 });
-  });
+  };
+  // On a sheet that's still rolled up, the pen waits for the roll to pass.
+  const sheet = node.closest(".sheet");
+  if (!sheet) Hand.seen(node, 0.9, ink);
+  else if (sheet.dataset.open !== undefined) ink();
+  else sheet.addEventListener("open", ink, { once: true });
 }
 
 // The last line starts in type and ends in his own hand.

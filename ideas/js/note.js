@@ -107,8 +107,8 @@
   const sway = new Spring(0, 15, 2.6);
   function lie() {
     const up = Math.max(-0.06, drop.at);
-    note.style.transform = `perspective(900px) translate3d(${(sway.at * 16).toFixed(2)}px, ${(-34 * up).toFixed(2)}px, ${(46 * up).toFixed(2)}px) rotateX(${(13 * up).toFixed(2)}deg) rotateY(${(sway.at * -7).toFixed(2)}deg) rotate(${(sway.at * 2.6 - up * 2).toFixed(2)}deg)`;
-    shade.style.transform = `translate3d(${(sway.at * 9).toFixed(2)}px, ${(10 + 26 * up).toFixed(2)}px, 0) scale(${(0.93 + 0.05 * up).toFixed(3)})`;
+    note.style.transform = `perspective(900px) translate3d(${(sway.at * 9).toFixed(2)}px, ${(-22 * up).toFixed(2)}px, ${(46 * up).toFixed(2)}px) rotateX(${(7 * up).toFixed(2)}deg) rotateY(${(sway.at * -7).toFixed(2)}deg) rotate(${(sway.at * 1.6 - up * 1.2).toFixed(2)}deg)`;
+    shade.style.transform = `translate3d(${(sway.at * 6).toFixed(2)}px, ${(10 + 17 * up).toFixed(2)}px, 0) scale(${(0.93 + 0.05 * up).toFixed(3)})`;
     shade.style.opacity = mix(0.3, 0.13, clamp(up)).toFixed(3);
   }
   function float(dt, fresh) {
@@ -190,15 +190,15 @@
         const [x, y] = [Math.sin(deg * RAD), Math.cos(deg * RAD)];
         const far = Math.min(W / 2 / x, W / y);
         const to = [+(W / 2 + s * x * far).toFixed(1), +(y * far).toFixed(1)];
-        lines.push([[W / 2, 0], to, [0.6, 0.85, 0.6, 1, 0.45, 0.7, 0.45][i]]);
+        lines.push([[W / 2, 0], to, [0.7, 1, 0.2, 1, 0.12, 0.35, 0.12][i]]);
       });
     }
     // Each side of a crease catches the light a little differently.
     for (const { s, a, p } of faces) {
-      const k = [0.012, 0.034, 0.006, 0.028, 0.044, 0.014, 0.036, 0.01][
+      const k = [0.006, 0.022, 0.004, 0.016, 0.026, 0.02, 0.024, 0.018][
         Math.floor(a / 11.25)
       ];
-      sides.push({ p: flat(p), k: s > 0 ? k : 0.045 - k });
+      sides.push({ p: flat(p), k: s > 0 ? k : 0.028 - k });
     }
     folds = { sides, lines };
   }
@@ -299,7 +299,7 @@
     const svg = canvas(trail, trail.clientWidth, trail.clientHeight);
     let mark = null;
     run(
-      3400,
+      3000,
       (t) => {
         if (frame++ === 1) (note.classList.add("away"), (shade.hidden = true));
         const r = note.getBoundingClientRect();
@@ -353,7 +353,7 @@
             );
           if (step > 13) mark = now;
         }
-        if (t > 0.74 && !opened) {
+        if (t > 0.92 && !opened) {
           opened = true;
           location.href = send.href;
         }
@@ -361,6 +361,7 @@
       () => {
         document.body.classList.remove("flying");
         paper.clear();
+        $(".small", root).hidden = true;
         say(
           status,
           "Your email app should be open now. If it isn’t, just write me at me@tylereich.com.",

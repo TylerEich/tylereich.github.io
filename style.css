@@ -841,8 +841,8 @@ h1 i {
   text-decoration-color: var(--accent-text);
   text-underline-offset: 4px;
 }
-.after {
-  margin-top: var(--d);
+.next {
+  width: min(336px, 100%);
 }
 .post {
   position: relative;
@@ -923,7 +923,7 @@ h1 i {
   overflow: visible;
 }
 .trail.fade {
-  opacity: 0.35;
+  opacity: 0;
 }
 #sky {
   position: fixed;

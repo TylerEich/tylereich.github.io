@@ -64,6 +64,7 @@
   ];
   let W = 0;
   let H = 0;
+  let F = 0; // how wide the part you play in is, in the middle
   let on = false; // playing
   let clock = 0;
   let ship = { x: 0, to: 0 };
@@ -76,6 +77,8 @@
   let wave = 0;
   let safe = 0;
   let load = 0;
+  let hold = 0;
+  let ended = -9;
   let keys = 0;
   const still = Hand.still;
 
@@ -120,12 +123,14 @@
     }));
   }
   function start() {
-    if (on) return;
+    // Not in the same moment as losing, or you'd never see your score.
+    if (on || clock - ended < 0.7) return;
     on = true;
     score = 0;
     lives = 3;
     wave = 0;
     safe = 1;
+    hold = 0;
     shots = [];
     ship.to = W / 2;
     burst(W / 2, H * 0.4, 20);
@@ -143,6 +148,8 @@
     if (!on) return;
     on = false;
     keys = 0;
+    down = null;
+    ended = clock;
     node.classList.remove("on");
     node.setAttribute(
       "aria-label",
@@ -156,8 +163,11 @@
   }
   const count = () => (score === 1 ? "One bug fixed." : `${score} bugs fixed.`);
 
+  const inside = (x) => clamp(x, (W - F) / 2 + 6, (W + F) / 2 - 6);
   function play(dt) {
-    ship.to = clamp(ship.to + keys * 95 * dt, 6, W - 6);
+    // Everything stops for a blink when you're hit.
+    if ((hold -= dt) > 0) return;
+    ship.to = inside(ship.to + keys * 105 * dt);
     ship.x += (ship.to - ship.x) * (1 - Math.exp(-dt * 16));
     const base = H - 12;
     load -= dt;
@@ -173,16 +183,20 @@
       if (b.dive) {
         // Down at the plane in a curve, then back in from the top.
         b.y += (42 + wave * 4) * dt;
-        b.x += (Math.sin(b.t * 5) * 26 + clamp(ship.x - b.x, -16, 16)) * dt;
+        b.x +=
+          (Math.sin(b.t * 5) * 26 + clamp((ship.x - b.x) * 2, -32, 32)) * dt;
         if (b.y > H + 8) ((b.dive = 0), (b.t = 0));
       } else {
         const t = Math.max(0, b.t);
         const a = Math.min(1, t / 1.4);
-        const x = W / 2 + Math.sin(t * 0.9) * (W / 2 - 12) * Math.cos(t * 0.13);
+        // In from the two sides in turn, and across.
+        const side = b.i % 2 ? 1 : -1;
+        const x =
+          W / 2 + side * Math.cos(t * 0.9) * (F / 2 - 12) * Math.cos(t * 0.13);
         const y = H * 0.27 + Math.sin(t * 1.8) * H * 0.15;
-        b.x = mix(W / 2, x, a);
+        b.x = mix(W / 2 + side * (F / 2 - 8), x, a);
         b.y = b.t < 0 ? -10 : mix(-10, y, a);
-        if (t > 3 && Math.random() < dt * (0.05 + wave * 0.014)) b.dive = 1;
+        if (t > 2 && Math.random() < dt * (0.1 + wave * 0.03)) b.dive = 1;
       }
       for (const s of shots) {
         if (
@@ -205,7 +219,8 @@
         b.gone = true;
         lives--;
         safe = 1.6;
-        burst(ship.x, base, 26);
+        hold = 0.13;
+        burst(ship.x, base, 34);
       }
     }
     shots = shots.filter((s) => !s.gone && s.y > -4);
@@ -236,8 +251,15 @@
         pen.fillRect(Math.round(s.x), Math.round(s.y), 1, 3),
       );
       if (safe <= 0 || ((clock * 12) | 0) % 2) put(PLANE, ship.x, H - 12);
-      number(score, 5, 5);
-      for (let i = 0; i < lives; i++) pen.fillRect(W - 7 - i * 5, 5, 3, 5);
+      const [left, right] = [Math.round((W - F) / 2), Math.round((W + F) / 2)];
+      number(score, left + 5, 5);
+      // The life you just lost blinks before it goes.
+      const lost = safe > 0.4 && lives < 3 && ((clock * 9) | 0) % 2 ? 1 : 0;
+      for (let i = 0; i < lives + lost; i++)
+        pen.fillRect(right - 7 - i * 5, 5, 3, 5);
+      if (F < W)
+        for (let y = 3; y < H; y += 7)
+          (pen.fillRect(left, y, 1, 1), pen.fillRect(right, y, 1, 1));
     } else {
       // Waiting. He bobs, and now and then he looks around.
       const y = H * 0.44 + (still ? 0 : Math.sin(clock * 2.2) * 3);
@@ -266,11 +288,11 @@
     if (event.button) return;
     down = [event.clientX, event.clientY];
     if (!on) return;
-    ship.to = clamp(along(event), 6, W - 6);
+    ship.to = inside(along(event));
   };
   node.onpointermove = (event) => {
     if (on && (event.pointerType === "mouse" || event.buttons))
-      ship.to = clamp(along(event), 6, W - 6);
+      ship.to = inside(along(event));
   };
   node.onpointerup = (event) => {
     if (
@@ -280,7 +302,7 @@
     )
       return;
     start();
-    ship.to = clamp(along(event), 6, W - 6);
+    ship.to = inside(along(event));
   };
   node.onkeydown = (event) => {
     const { key } = event;
@@ -309,6 +331,7 @@
     W = node.width = Math.round(node.clientWidth / PX);
     H = node.height = Math.round(node.clientHeight / PX);
     pen.imageSmoothingEnabled = false;
+    F = Math.min(W, 160);
     ship.x = ship.to = W / 2;
     sky = Array.from({ length: Math.round((W * H) / 900) }, () => ({
       x: Math.random() * W,

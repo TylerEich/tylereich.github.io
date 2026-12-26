@@ -417,6 +417,7 @@
   let told = false;
   let placed = false;
   let played = 0;
+  let read = 0; // how long the whole heading has been there to read
 
   function tick(dt, fresh) {
     const W = document.documentElement.clientWidth;
@@ -435,12 +436,16 @@
 
     /* how far along */
     // It waits until the whole heading has been on the screen for a moment.
-    const below = heading.getBoundingClientRect().bottom - edge;
+    const said = heading.getBoundingClientRect().bottom;
+    const below = said - edge;
+    read = edge > base * 0.96 ? 0 : said <= base ? read + dt : read;
     const out = Math.max(base * 0.2, base * 0.84 - below);
     const far = P.bottom - edge + out - base;
     const p = clamp(1 - (P.bottom - base) / Math.max(1, far));
-    const swing = Math.min(W * 0.2, 230) / s;
-    const middle = wide * 0.58;
+    // On a phone it keeps to the right, away from most of the words.
+    const slim = W <= 720;
+    const swing = Math.min(W * (slim ? 0.09 : 0.2), 230) / s;
+    const middle = wide * (slim ? 0.76 : 0.58);
     const track = mix(
       middle + swing * Math.cos(p * 8.6),
       seat,
@@ -451,7 +456,7 @@
     const was = state;
     if (edge > base * 0.96) state = "hid";
     else if (P.bottom <= base) state = "home";
-    else if (state !== "hid" || edge < out) state = "road";
+    else if (state !== "hid" || (edge < out && read > 0.4)) state = "road";
     const jumped = was === "hid" && fresh && edge < 0; // somebody jumped down the page
     if (state === "hid" || (!placed && !jumped)) {
       const x = middle + swing; // under the corner that lifts
@@ -563,7 +568,8 @@
     else delete grip.dataset.rest;
     const busy = [layers(dt), pop.tick(dt)].some(Boolean);
     show();
-    return state === "hid" ? false : !body.asleep || busy;
+    if (state === "hid") return read > 0 && read <= 0.4;
+    return !body.asleep || busy;
   }
   // Back to the start, all mixed up.
   function again() {
@@ -604,7 +610,7 @@
     grip.style.transform = to(s * 4.6);
     // The shadow stays on the floor, wider and fainter the higher the cube is.
     const high = clamp((Y - HALF) / 11);
-    shade.style.opacity = ((1 - high) ** 1.6).toFixed(3);
+    shade.style.opacity = state === "hid" ? 0 : ((1 - high) ** 1.6).toFixed(3);
     shade.style.transform = `translate3d(${(x - s * 3.5).toFixed(2)}px, ${(-s * 1.95).toFixed(2)}px, 0) scale(${mix(0.8, 1.25, high).toFixed(3)})`;
     render(times(spun([PITCH, 0, 0]), body.m), s, Math.max(-0.03, pop.at));
   }

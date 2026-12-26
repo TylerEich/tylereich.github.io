@@ -296,6 +296,8 @@ const Sheets = { lip: () => $("#sheets").getBoundingClientRect().bottom };
     }
     let moving = place.map((s) => s.tick(dt)).some(Boolean);
     moving = curl.tick(dt) || moving;
+    // It peels up from flat, however fast you got here.
+    if (place[2].at < 0.999) curl.at = curl.v = 0;
     const v = place.map((s) => clamp(s.at));
     wipe();
     const rolls = v.map((t, i) => measure(i, t));
@@ -306,6 +308,10 @@ const Sheets = { lip: () => $("#sheets").getBoundingClientRect().bottom };
     const now = v[2] > 0.5 ? 3 : v[1] > 0.5 ? 2 : v[0] > 0.5 ? 1 : 0;
     root.dataset.at = now;
     all.forEach((sheet, i) => {
+      if (i && v[i - 1] >= 0.96 && sheet.dataset.open === undefined) {
+        sheet.dataset.open = ""; // the roll is out of the way: start writing
+        sheet.dispatchEvent(new Event("open"));
+      }
       sheet.inert = i !== now; // no tabbing into buttons nobody can see
       // Whatever is completely covered is gone, so nothing shows through the curl.
       if (i < 3) sheet.classList.toggle("under", v[i] >= 0.999);
