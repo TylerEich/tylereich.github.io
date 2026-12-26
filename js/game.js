@@ -404,7 +404,8 @@
     clock += dt;
     pen.fillStyle = "#000";
     pen.fillRect(0, 0, W, H);
-    if (on) play(dt);
+    // In two halves, so a slow screen can't skip past the top of a bug.
+    for (let i = 0; i < 2; i++) if (on) play(dt / 2);
     ground();
     const resting = !on && (ended < 0 || clock - ended > 1.8);
     if (resting) {
