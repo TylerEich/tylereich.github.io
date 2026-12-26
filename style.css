@@ -387,7 +387,7 @@ h1 i {
 /* The words come up from behind the line they stand on. */
 @keyframes stand {
   from {
-    clip-path: inset(-0.2em -1em 1.16em -1em);
+    clip-path: inset(-0.2em -1em 100% -1em);
     transform: translateY(0.95em);
   }
   to {
@@ -969,7 +969,7 @@ h1 i {
   color: #7a7f8a;
 }
 .note:focus-within {
-  outline: 2px solid var(--accent-text);
+  outline: 2px solid light-dark(#1c2a4d80, #e6eaf580);
   outline-offset: 3px;
 }
 .write:focus-visible {

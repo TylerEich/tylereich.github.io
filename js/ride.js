@@ -427,7 +427,7 @@
     if (state !== "home") base = spot(flyer).bottom;
     const edge = spot(sheets).bottom;
     const P = spot(perch);
-    const size = clamp(W * 0.04, 16, 25);
+    const size = clamp(W * 0.037, 15, 23);
     if (size !== s) {
       body.at[0] *= s / size;
       s = size;
@@ -633,7 +633,7 @@
         requestAnimationFrame(() => {
           const P = spot(perch);
           state = "home";
-          s = clamp(innerWidth * 0.04, 16, 25);
+          s = clamp(innerWidth * 0.037, 15, 23);
           floor = 0;
           flyer.classList.add("home");
           flyer.style.top = `${P.bottom - spot(ride).top}px`;
