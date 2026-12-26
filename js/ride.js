@@ -330,6 +330,7 @@
       return [q[0] * k, -q[1] * k];
     };
     const fine = s > 26;
+    const shut = !partly && Math.abs(pop) < 0.004;
     for (const [, , b] of order) {
       const moving = partly && b.at[partly.axis] === partly.layer;
       const spin = (p) => (moving ? turn(p, partly.axis, partly.angle) : p);
@@ -351,6 +352,9 @@
             0.36 *
               Math.max(0, N[0] * LIGHT[0] + N[1] * LIGHT[1] + N[2] * LIGHT[2]) +
             0.05 * N[2];
+          // Closed up, nobody can see the sides between the little boxes.
+          const outside = b.home[axis] === side;
+          if (shut && !outside) continue;
           const shape = (h, r) => {
             pen.beginPath();
             const c = [
@@ -375,11 +379,10 @@
             });
             pen.closePath();
           };
-          const outside = b.home[axis] === side;
           pen.fillStyle = heart
             ? tint(paint.faces[2], lit)
             : tint(paint.edge, outside ? lit : lit * 0.93);
-          shape(0.49, 0.07);
+          shape(shut ? 0.503 : 0.49, 0.07);
           pen.fill();
           if (outside && !heart) {
             pen.fillStyle = tint(
@@ -420,10 +423,10 @@
   let read = 0; // how long the whole heading has been there to read
 
   function tick(dt, fresh) {
-    const W = document.documentElement.clientWidth;
-    if (state !== "home") base = flyer.getBoundingClientRect().bottom;
-    const edge = sheets.getBoundingClientRect().bottom;
-    const P = perch.getBoundingClientRect();
+    const W = spot(ride).width;
+    if (state !== "home") base = spot(flyer).bottom;
+    const edge = spot(sheets).bottom;
+    const P = spot(perch);
     const size = clamp(W * 0.058, 22, 36);
     if (size !== s) {
       body.at[0] *= s / size;
@@ -436,7 +439,7 @@
 
     /* how far along */
     // It waits until the whole heading has been on the screen for a moment.
-    const said = heading.getBoundingClientRect().bottom;
+    const said = spot(heading).bottom;
     const below = said - edge;
     read = edge > base * 0.96 ? 0 : said <= base ? read + dt : read;
     const out = Math.max(base * 0.2, base * 0.84 - below);
@@ -497,7 +500,7 @@
     floor = state === "home" ? P.bottom : base;
     if (state === "home") {
       // Checked every time, because the line moves if the words above it do.
-      const top = `${(P.bottom - ride.getBoundingClientRect().top).toFixed(1)}px`;
+      const top = `${(P.bottom - spot(ride).top).toFixed(1)}px`;
       if (flyer.style.top !== top) flyer.style.top = top;
     }
 
@@ -567,7 +570,7 @@
     if (body.asleep) grip.dataset.rest = "";
     else delete grip.dataset.rest;
     const busy = [layers(dt), pop.tick(dt)].some(Boolean);
-    show();
+    show(!body.asleep || busy || fresh);
     if (state === "hid") return read > 0 && read <= 0.4;
     return !body.asleep || busy;
   }
@@ -584,19 +587,21 @@
   }
 
   let room = 0;
-  function show() {
+  let drawn = null; // the colors it was last drawn in, if it hasn't moved since
+  function show(moved = true) {
     const [X, Y, Z] = body.at;
     const x = X * s;
     const y = -((Y - HALF) * Math.cos(PITCH) + DEEP - Z * Math.sin(PITCH)) * s;
     const seen =
       floor + y > -s * 5 &&
       floor + y < innerHeight + s * 5 &&
-      (state !== "hid" || sheets.getBoundingClientRect().bottom < innerHeight);
+      (state !== "hid" || spot(sheets).bottom < innerHeight);
     flyer.style.visibility = seen ? "" : "hidden";
     if (!seen) return;
     const big = Math.ceil(s * 7.4);
     if (big !== room) {
       room = big;
+      drawn = null;
       K = Math.min(devicePixelRatio || 1, 2);
       node.width = node.height = Math.round(room * K);
       node.style.width = node.style.height = `${room}px`;
@@ -612,7 +617,9 @@
     const high = clamp((Y - HALF) / 11);
     shade.style.opacity = state === "hid" ? 0 : ((1 - high) ** 1.6).toFixed(3);
     shade.style.transform = `translate3d(${(x - s * 3.5).toFixed(2)}px, ${(-s * 1.95).toFixed(2)}px, 0) scale(${mix(0.8, 1.25, high).toFixed(3)})`;
+    if (!moved && paint && drawn === paint) return;
     render(times(spun([PITCH, 0, 0]), body.m), s, Math.max(-0.03, pop.at));
+    drawn = moved ? null : paint;
   }
 
   /* ---------- hands ---------- */
@@ -626,12 +633,12 @@
       }
       fit(ride, () =>
         requestAnimationFrame(() => {
-          const P = perch.getBoundingClientRect();
+          const P = spot(perch);
           state = "home";
           s = clamp(innerWidth * 0.058, 22, 36);
           floor = 0;
           flyer.classList.add("home");
-          flyer.style.top = `${P.bottom - ride.getBoundingClientRect().top}px`;
+          flyer.style.top = `${P.bottom - spot(ride).top}px`;
           rest((P.left + P.width / 2) / s);
           show();
         }),

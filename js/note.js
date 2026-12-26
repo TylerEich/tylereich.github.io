@@ -10,6 +10,7 @@
   const send = $("#send");
   const about = $(".about", root);
   const status = $(".after", root);
+  const post = $(".post", root);
   const sky = $("#sky");
   const base = "mailto:me@tylereich.com?subject=Need%20a%20guy";
   const IDEAS = {
@@ -112,7 +113,7 @@
     shade.style.opacity = mix(0.3, 0.13, clamp(up)).toFixed(3);
   }
   function float(dt, fresh) {
-    const r = root.querySelector(".post").getBoundingClientRect();
+    const r = spot(post);
     const seen = part(
       innerHeight - r.top,
       innerHeight * 0.08,
@@ -301,7 +302,7 @@
     run(
       3000,
       (t) => {
-        if (frame++ === 1) (note.classList.add("away"), (shade.hidden = true));
+        if (frame++ === 1) note.classList.add("away");
         const r = note.getBoundingClientRect();
         const home = {
           x: r.left + r.width / 2 - innerWidth / 2,
@@ -330,6 +331,12 @@
           bank: 0.3 * up * Math.sin(t * 9) + fly * 0.7,
           size: mix(1, 0.66, up),
         });
+        // Its shadow gets narrower with it, and stays behind on the page.
+        shade.style.transform = `translate3d(${(x - home.x).toFixed(1)}px, ${(home.y - y + 10 + 44 * up).toFixed(1)}px, 0) scale(${mix(0.93, 0.3, fold).toFixed(3)}, ${mix(0.93, 0.6, up).toFixed(3)})`;
+        shade.style.opacity = (
+          mix(0.3, 0.17, up) *
+          (1 - part(fly, 0, 0.35))
+        ).toFixed(3);
         if (fly > 0.02 && fly < 0.9) {
           const now = [
             x + w / 2 - origin.left,
@@ -372,7 +379,6 @@
           sway.v = 3;
           lie();
           note.classList.remove("away");
-          shade.hidden = false;
           busy = false;
           trail.classList.add("fade");
           wake();

@@ -191,7 +191,7 @@ const Hand = (() => {
         g,
       );
       const time = Math.max(least, (s.length / speed) * 1000);
-      node.animate(
+      const stroke = node.animate(
         [
           { strokeDashoffset: 1, opacity: 0 },
           { strokeDashoffset: 0.999, opacity: 1, offset: 0.001 },
@@ -204,6 +204,8 @@ const Hand = (() => {
           easing: time > 260 ? "ease-in-out" : "linear",
         },
       );
+      // Plain lines are cheaper to draw than ones with a gap in them.
+      stroke.onfinish = () => node.removeAttribute("stroke-dasharray");
       plan.push({ from: at, to: at + time, node });
       at += time + pause * (0.6 + rand() * 0.8);
     }

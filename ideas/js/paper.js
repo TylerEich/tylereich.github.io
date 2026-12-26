@@ -160,7 +160,7 @@ function Paper(face) {
       if (x1 > x0 && y1 > y0)
         flat.putImageData(frame, 0, 0, x0, y0, x1 - x0, y1 - y0);
       slow = mix(slow, performance.now() - began, 0.1);
-      if (slow > 11 && ratio > 1) {
+      if (slow > 7 && ratio > 1) {
         ratio = Math.max(1, ratio * 0.75);
         slow = 0;
         fresh();

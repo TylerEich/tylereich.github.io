@@ -116,11 +116,21 @@ function wake() {
   last = performance.now();
   requestAnimationFrame(go);
 }
+/* Asking where something is right after moving something else makes the browser
+   work it all out again. So every place is read once, before anything moves. */
+const places = new Map();
+const spot = (node) => {
+  if (!looping || !places.has(node))
+    places.set(node, node.getBoundingClientRect());
+  return places.get(node);
+};
 function go(now) {
   const dt = clamp((now - last) / 1000, 0.001, 0.05);
   last = now;
-  pace = mix(pace, (scrollY - was) / innerHeight / dt, 0.25);
+  pace = mix(pace, (scrollY - was) / innerHeight / dt, 1 - Math.exp(-dt * 17));
   was = scrollY;
+  for (const node of places.keys())
+    places.set(node, node.getBoundingClientRect());
   let moving = Math.abs(pace) > 0.01;
   for (const one of scenes) {
     if (!one.seen) continue;
@@ -138,7 +148,7 @@ addEventListener("resize", wake);
 
 // How far a tall section has been scrolled through, 0 to 1.
 const through = (node, screen = innerHeight) => {
-  const r = node.getBoundingClientRect();
+  const r = spot(node);
   return clamp(-r.top / Math.max(1, r.height - screen));
 };
 

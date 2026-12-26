@@ -97,7 +97,7 @@ const Sheets = { lip: () => $("#sheets").getBoundingClientRect().bottom };
     return g;
   };
   // One piece of the back, from `d0` to `d1` along the paper.
-  function piece(u, line, d0, d1, at, fill) {
+  function outline(u, line, d0, d1, at) {
     const [left, right] = [[], []];
     const n = 22;
     for (let i = 0; i <= n; i++) {
@@ -107,8 +107,12 @@ const Sheets = { lip: () => $("#sheets").getBoundingClientRect().bottom };
       left.push(point(u, line + at(d), lo));
       right.push(point(u, line + at(d), hi));
     }
-    if (left.length < 2) return;
-    trace([...left, ...right.reverse()]);
+    return left.length > 1 && [...left, ...right.reverse()];
+  }
+  function piece(u, line, d0, d1, at, fill) {
+    const shape = outline(u, line, d0, d1, at);
+    if (!shape) return;
+    trace(shape);
     pen.fillStyle = fill;
     pen.fill();
     pen.strokeStyle = token("--back-edge");
@@ -145,18 +149,29 @@ const Sheets = { lip: () => $("#sheets").getBoundingClientRect().bottom };
     pen.fill();
   };
 
-  // The shadow that the lifted part leaves on its own sheet, and not on what's below.
-  function under(u, front, paint) {
+  // The shadow that the lifted part leaves on its own sheet, and not on what's
+  // below. A few wide, faint outlines, because a real blur is slow on a phone.
+  const SOFT = [
+    [44, 0.012],
+    [32, 0.024],
+    [22, 0.036],
+    [13, 0.045],
+    [6, 0.05],
+  ];
+  function under(u, front, line, d0, d1, at) {
+    const shape = outline(u, line, d0, d1, at);
+    if (!shape) return;
     pen.save();
     trace(cut(page(), before(u, front)));
     pen.clip();
-    const k = Math.min(devicePixelRatio || 1, 2);
-    Object.assign(pen, {
-      shadowColor: "rgba(0,0,0,0.34)",
-      shadowBlur: 24 * k,
-      shadowOffsetY: -3 * k,
-    });
-    paint();
+    pen.translate(0, -3);
+    trace(shape);
+    pen.lineJoin = "round";
+    for (const [wide, dark] of SOFT) {
+      pen.lineWidth = wide;
+      pen.strokeStyle = `rgba(0,0,0,${dark})`;
+      pen.stroke();
+    }
     pen.restore();
   }
 
@@ -215,15 +230,13 @@ const Sheets = { lip: () => $("#sheets").getBoundingClientRect().bottom };
     ]);
     const at = (d) => r * Math.sin(d / r);
     if (up > Math.PI * r * 0.5)
-      under(u, front, () =>
-        piece(
-          u,
-          line,
-          Math.PI * r * 0.5,
-          Math.min(up, Math.PI * r * 1.5),
-          at,
-          b2,
-        ),
+      under(
+        u,
+        front,
+        line,
+        Math.PI * r * 0.5,
+        Math.min(up, Math.PI * r * 1.5),
+        at,
       );
     for (let k = Math.ceil(up / (TAU * r)); k >= 0; k--) {
       const d0 = (k + 0.25) * TAU * r;
@@ -237,7 +250,7 @@ const Sheets = { lip: () => $("#sheets").getBoundingClientRect().bottom };
   function bend(q) {
     if (q <= 0.0005) {
       three.style.clipPath = "none";
-      Sheets.lip = () => stage.getBoundingClientRect().bottom;
+      Sheets.lip = () => spot(stage).bottom;
       return;
     }
     ready();
@@ -250,8 +263,7 @@ const Sheets = { lip: () => $("#sheets").getBoundingClientRect().bottom };
     const front = line + (up > (Math.PI * r) / 2 ? r : r * Math.sin(up / r));
     three.style.clipPath = clip(cut(page(), before(u, front)));
     Sheets.lip = (x) =>
-      stage.getBoundingClientRect().top +
-      Math.min(H, (front - x * u[0]) / u[1]);
+      spot(stage).top + Math.min(H, (front - x * u[0]) / u[1]);
     // Its shadow on what's underneath.
     pen.save();
     trace(cut(page(), beyond(u, front)));
@@ -278,16 +290,16 @@ const Sheets = { lip: () => $("#sheets").getBoundingClientRect().bottom };
       [o(line + r * 0.66), b3],
       [1, b4],
     ]);
-    under(u, front, () => piece(u, line, half, up, at, b2));
+    under(u, front, line, half, up, at);
     piece(u, line, half, up, at, fill);
   }
 
   function tick(dt, fresh) {
-    W = stage.clientWidth;
-    H = stage.clientHeight;
+    W = Math.round(spot(stage).width);
+    H = Math.round(spot(stage).height);
     const p = through(root, H);
     place.forEach((s, i) => (s.to = part(p, ...TIMES[i])));
-    const gone = clamp((H - stage.getBoundingClientRect().bottom) / H);
+    const gone = clamp((H - spot(stage).bottom) / H);
     curl.to = smooth(part(gone, 0.02, 0.5));
     if (fresh) {
       // Coming in from further down the page: it's all in place already.

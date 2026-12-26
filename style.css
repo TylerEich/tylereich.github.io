@@ -384,14 +384,14 @@ h1 i {
 }
 @keyframes drip {
   0% {
-    clip-path: inset(0 0 100% 0);
+    transform: scaleY(0);
   }
   45%,
   60% {
-    clip-path: inset(0);
+    transform: none;
   }
   100% {
-    clip-path: inset(100% 0 0 0);
+    transform: translateY(100%) scaleY(0);
   }
 }
 
@@ -418,6 +418,10 @@ h1 i {
 }
 .js .sheet:not(.s0) {
   visibility: hidden;
+}
+/* Its own layer, so uncovering it doesn't mean drawing it again. */
+.js .sheet {
+  will-change: transform;
 }
 .curl {
   position: absolute;
@@ -872,6 +876,13 @@ h1 i {
   top: 0;
   width: min(336px, 100%);
   aspect-ratio: 1;
+  will-change: transform, opacity;
+}
+/* Blurred once, in here, and then only moved around. */
+.under::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   background: #000;
   filter: blur(18px);
 }
@@ -932,7 +943,7 @@ h1 i {
   top: 0;
   pointer-events: none;
   visibility: hidden;
-  filter: drop-shadow(0 14px 16px #0000002e);
+  will-change: transform;
 }
 .flying #sky {
   visibility: visible;
