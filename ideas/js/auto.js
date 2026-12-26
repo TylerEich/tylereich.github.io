@@ -233,7 +233,7 @@
     // Not in the same moment as falling, or you'd never see your score.
     if (on || clock - ended < 0.6) return;
     on = true;
-    score = sides = flats = 0;
+    sides = flats = 0; score = 11;
     speed = 66;
     bugs = [];
     bits = [];
