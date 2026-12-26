@@ -145,6 +145,7 @@ function peeler(sheet, flap, shadow) {
   const under = make("i", "gloom");
   flap.append(roll);
   shadow.append(under);
+  flap.hidden = shadow.hidden = true;
   return (W, H, x, y) => {
     const [dx, dy] = [W - x, H - y];
     const length = Math.hypot(dx, dy);

@@ -1036,12 +1036,15 @@ footer {
     --k: min(1.1, (100svh - 236px) / 440px, (100vw - 56px) / 300px);
   }
   .tell .margin {
+    --s: 17px;
     position: absolute;
     z-index: 1;
-    right: 14px;
-    bottom: 22px;
+    top: auto;
+    left: 24px;
+    bottom: 18px;
+    width: 250px;
     max-width: none;
-    font-size: 16px;
+    margin: 0;
   }
   .s3 h2 {
     font-size: 2.1rem;

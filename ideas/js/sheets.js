@@ -14,6 +14,7 @@
   const rolls = [two, three].map(() => {
     const r = make("div", "roll");
     r.setAttribute("aria-hidden", "true");
+    r.hidden = true;
     stage.append(r);
     return r;
   });
