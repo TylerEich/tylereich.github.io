@@ -615,8 +615,8 @@ h1 i {
 #details {
   margin-top: -60vh;
   margin-top: -60lvh;
-  padding-top: calc(60vh + 6 * var(--d));
-  padding-top: calc(60lvh + 6 * var(--d));
+  padding-top: calc(60vh + 9 * var(--d));
+  padding-top: calc(60lvh + 9 * var(--d));
   padding-bottom: calc(5 * var(--d));
   background: linear-gradient(var(--desk) calc(100% - 40vh), var(--clean));
 }

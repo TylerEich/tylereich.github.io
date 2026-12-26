@@ -128,19 +128,30 @@ const Sheets = { lip: () => -1e4 }; // how far down the last sheet reaches at x
     // Less left on the roll as it goes, so it gets thinner.
     const r = 9 + clamp(W * 0.08, 32, 64) * Math.sqrt(1 - v);
     const line = mix(near - r * 1.4, far, v);
-    sheet.style.clipPath = clip(cut(page(), before(u, line)));
-    return { u, line, r, up: far - line };
+    const up = far - line;
+    const front = line + (up > (Math.PI * r) / 2 ? r : r * Math.sin(up / r));
+    sheet.style.clipPath = clip(cut(page(), before(u, front)));
+    return { u, line, r, up, front };
   }
-  function lay({ u, line, r, up }, later) {
+  // The front of a sheet gets darker as it bends away.
+  function darken(u, line, front, r) {
+    const lit = cut(cut(page(), before(u, front)), beyond(u, line - r * 0.9));
+    if (lit.length < 3) return;
+    trace(lit);
+    pen.fillStyle = across(u, line - r * 0.9, line + r, [[0, "#0000"], [0.5, "#0000000d"], [0.78, "#0000002e"], [1, "#00000070"]]);
+    pen.fill();
+  }
+  function lay({ u, line, r, up, front }, later) {
     ready();
     pen.save();
     if (later) {
       // Anything the next sheet has already covered stays covered.
-      trace(cut(page(), beyond(later.u, later.line)));
+      trace(cut(page(), beyond(later.u, later.front)));
       pen.clip();
     }
-    shadow(u, line + r * 0.8, line + r * 3.4, 0.4);
-    shadow(u, line - r * 0.8, line - r * 1.7, 0.2);
+    shadow(u, front - 1, line + r * 2.9, 0.3);
+    shadow(u, line - r * 0.8, line - r * 1.7, 0.18);
+    darken(u, line, front, r);
     const [b1, b2, b3, b4] = tones();
     const fill = across(u, line - r, line + r, [[0, b3], [0.16, b2], [0.42, b1], [0.62, b2], [0.86, b3], [1, b4]]);
     const at = (d) => r * Math.sin(d / r);
@@ -181,25 +192,22 @@ const Sheets = { lip: () => -1e4 }; // how far down the last sheet reaches at x
     pen.fillStyle = fade;
     pen.fillRect(0, H * 0.72, W, H * 0.28);
     pen.restore();
-    // The front gets darker as it bends away.
-    const lit = cut(cut(page(), before(u, front)), beyond(u, line - r * 0.9));
-    if (lit.length > 2) {
-      trace(lit);
-      pen.fillStyle = across(u, line - r * 0.9, line + r, [[0, "#0000"], [0.5, "#0000000d"], [0.78, "#0000002e"], [1, "#00000070"]]);
-      pen.fill();
-    }
+    darken(u, line, front, r);
     const half = (Math.PI * r) / 2;
     if (up <= half) return;
     const at = (d) => (d < Math.PI * r ? r * Math.sin(d / r) : Math.PI * r - d);
-    pen.save();
-    trace(cut(page(), before(u, front)));
-    pen.clip();
-    shadow(u, line + at(up) + 1, line + at(up) - r * 0.9, 0.26);
-    pen.restore();
     const [b1, b2, b3, b4] = tones();
     const from = Math.min(line, line + at(up));
     const o = (a) => (a - from) / (line + r - from);
     const fill = across(u, from, line + r, [[0, b2], [o(line - r * 0.6), b2], [o(line + r * 0.1), b1], [o(line + r * 0.66), b3], [1, b4]]);
+    // Its shadow on the sheet, and not on what's below.
+    pen.save();
+    trace(cut(page(), before(u, front)));
+    pen.clip();
+    const k = Math.min(devicePixelRatio || 1, 2);
+    Object.assign(pen, { shadowColor: "rgba(0,0,0,0.34)", shadowBlur: 26 * k, shadowOffsetY: -4 * k });
+    piece(u, line, half, up, at, b2);
+    pen.restore();
     piece(u, line, half, up, at, fill);
   }
 

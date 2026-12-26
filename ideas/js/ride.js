@@ -167,7 +167,8 @@
     const over = [0, 0, (-way * Math.PI * (high > 3 ? 2 : 1)) / 2];
     const tidy = level(times(spun(over), b.m));
     b.v = [go, up, -b.at[2] / air];
-    b.w = over.map((n, i) => ((n + tidy[i]) / air) * neat);
+    // Never quite the same way twice.
+    b.w = over.map((n, i) => ((n + tidy[i]) / air) * neat + (Math.random() - 0.5) * (1 - neat) * 9);
     b.asleep = false;
     b.still = 0;
     b.down = 1;
@@ -289,7 +290,7 @@
     const seat = (P.left + P.width / 2) / s;
 
     /* how far along */
-    const far = P.bottom - edge - base * 0.42;
+    const far = P.bottom - edge - base * 0.34;
     const p = clamp(1 - (P.bottom - base) / Math.max(1, far));
     const swing = Math.min(W * 0.25, 250) / s;
     const track = mix(wide * 0.5 - swing * Math.cos(p * 8.6), seat, smooth(part(p, 0.74, 1)));
@@ -298,7 +299,7 @@
     const was = state;
     if (edge > base * 0.96) state = "hid";
     else if (P.bottom <= base) state = "home";
-    else if (state !== "hid" || edge < base * 0.62) state = "road";
+    else if (state !== "hid" || edge < base * 0.66) state = "road";
     if (state === "hid") {
       const x = wide * 0.5 - swing;
       const y = (base - Sheets.lip(x * s)) / s / Math.cos(PITCH) + 3.4;
