@@ -230,6 +230,7 @@
   }
   const writing = () => document.activeElement === write;
   function float(dt, fresh) {
+    if (busy) return false; // it's off being a plane
     const r = spot(post);
     const seen = part(
       innerHeight - r.top,
