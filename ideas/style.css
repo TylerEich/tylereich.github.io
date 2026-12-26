@@ -975,9 +975,8 @@ dl .hit {
 #sky {
   position: fixed;
   z-index: 50;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  left: 0;
+  top: 0;
   pointer-events: none;
   visibility: hidden;
   filter: drop-shadow(0 14px 16px #0000002e);
@@ -1050,11 +1049,11 @@ footer {
     font-size: 2.1rem;
   }
   .lift {
-    height: 560px;
+    height: 580px;
     margin-inline: -20px;
   }
   .stack {
-    scale: 0.82;
+    scale: 0.7;
   }
   .pinned .duo {
     height: 100%;

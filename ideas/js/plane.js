@@ -72,6 +72,7 @@
     return [x * c + ky * z * s + kx * d, y * c - kx * z * s + ky * d, z * c + (kx * y - ky * x) * s];
   };
   const list = new Float32Array(200 * 27);
+  let box = 0;
   function show(fold, { x, y, z = 0, head = 0, tilt = 0, bank = 0, size = 1 }) {
     const f = (a, b) => smooth(part(fold, a, b)) * Math.PI;
     const [one, two, wing, keel] = [-0.975 * f(0, 0.34), -0.985 * f(0.28, 0.6), -0.4 * f(0.66, 1), 0.44 * f(0.56, 0.92)];
@@ -80,7 +81,7 @@
       let [a, b, c] = [p[0], p[1] + H / 2, p[2]].map((n) => n * size);
       [a, c] = [a * cb + c * sb, -a * sb + c * cb];
       [b, c] = [b * ct - c * st, b * st + c * ct];
-      return [a * ch - b * sh + x, a * sh + b * ch + y, c + z];
+      return [a * ch - b * sh, a * sh + b * ch, c + z];
     };
     let n = 0;
     for (const face of faces) {
@@ -98,13 +99,15 @@
       corner3(list, n * 27, ...at, ...uv, 0);
       n++;
     }
+    // The canvas is a square that goes along with it.
+    sky.style.transform = `translate(${innerWidth / 2 + x - box / 2}px, ${innerHeight / 2 - y - box / 2}px)`;
     paper.draw(list.subarray(0, n * 27), { outside: token("--sheet-back"), distance: 1600, tone: [0.72, 1.105] });
   }
   function ink() {
-    const S = 1024;
+    const S = Math.round(H * paper.detail());
     const picture = document.createElement("canvas");
     picture.width = picture.height = S;
-    const c = picture.getContext("2d");
+    const c = picture.getContext("2d", { willReadFrequently: true });
     c.fillStyle = token("--sheet-paper");
     c.fillRect(0, 0, S, S);
     c.scale(S / W, S / H);
@@ -133,7 +136,9 @@
   function run(ms, step, done) {
     const start = performance.now();
     document.body.classList.add("flying");
-    paper.size(innerWidth, innerHeight, 2);
+    box = Math.ceil(Math.hypot(W, H) * 1.12);
+    sky.style.width = sky.style.height = `${box}px`;
+    paper.size(box, box);
     (function next(now) {
       const t = clamp((now - start) / ms);
       step(t);

@@ -77,13 +77,13 @@
   function tick(dt) {
     const r = stack.getBoundingClientRect();
     const mid = (r.top + r.height / 2) / innerHeight;
-    open.to = clamp((1 - mid) / 0.52);
+    open.to = clamp((1.02 - mid) / 0.42);
     turn.to = clamp(-34 + mine + (0.5 - mid) * 16, -78, 40);
     const moving = [open.tick(dt), turn.tick(dt)].some(Boolean);
     const o = clamp(open.at, 0, 1.1);
     const apart = smooth(part(o, 0.4, 1)) * (o > 1 ? o : 1);
     const lean = smooth(part(o, 0.24, 0.85));
-    stack.style.transform = `translateY(${apart * gap * 0.9}px) rotateX(${lean * 56}deg) rotateZ(${lean * turn.at}deg)`;
+    stack.style.transform = `translate(${lean * -6}px, ${apart * gap * 0.35}px) rotateX(${lean * 58}deg) rotateZ(${lean * turn.at}deg)`;
     slabs.forEach((s, i) => {
       s.style.transform = `translateZ(${(i - 1.5) * gap * apart + i * 0.6}px)`;
     });
@@ -102,7 +102,7 @@
     return moving;
   }
   fit($(".lift", root), (w) => {
-    gap = clamp(w * 0.2, 62, 96);
+    gap = clamp(w * 0.21, 74, 100);
   });
   scene($(".lift", root), tick);
 

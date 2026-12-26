@@ -23,30 +23,32 @@
 
     /* the white side: dots, and the plan in pencil */
     const picture = document.createElement("canvas");
-    picture.width = picture.height = 1024;
-    const pen = picture.getContext("2d");
+    const pen = picture.getContext("2d", { willReadFrequently: true });
+    let S = 0;
     const folds = D.folds
       .map(([a, b, way]) => ({ a: uv[a], b: uv[b], way, far: Math.hypot((uv[a][0] + uv[b][0]) / 2 - 0.5, (uv[a][1] + uv[b][1]) / 2 - 0.5) }))
       .sort((p, q) => p.far - q.far);
     let drawn = -1;
-    function plan(t) {
+    function plan(t, size) {
+      // About one dot of the drawing for each one on the screen.
+      const want = Math.round(clamp(size * 2 * paper.detail(), 200, 1100));
       const now = Math.round(t * 60);
-      if (now === drawn) return;
+      if (now === drawn && want === S) return;
       drawn = now;
-      const S = 1024;
+      if (want !== S) picture.width = picture.height = S = want;
       pen.fillStyle = token("--sheet-paper");
       pen.fillRect(0, 0, S, S);
       pen.fillStyle = token("--sheet-dot");
       const gap = S / 20;
-      for (let x = gap / 2; x < S; x += gap) for (let y = gap / 2; y < S; y += gap) (pen.beginPath(), pen.arc(x, y, 3, 0, 7), pen.fill());
+      for (let x = gap / 2; x < S; x += gap) for (let y = gap / 2; y < S; y += gap) (pen.beginPath(), pen.arc(x, y, S * 0.0032, 0, 7), pen.fill());
       pen.strokeStyle = token("--sheet-pencil");
-      pen.lineWidth = 3.4;
+      pen.lineWidth = S * 0.0036;
       pen.lineCap = "round";
       folds.forEach(({ a, b, way }, i) => {
         const k = clamp(t * (folds.length + 14) - i, 0, 14) / 14;
         if (!k) return;
         // Dashes go one way and dots and dashes the other, like in the books.
-        pen.setLineDash(way > 0 ? [17, 11] : [20, 9, 2, 9]);
+        pen.setLineDash((way > 0 ? [17, 11] : [20, 9, 2, 9]).map((n) => (n * S) / 1024));
         pen.beginPath();
         pen.moveTo(a[0] * S, a[1] * S);
         pen.lineTo(mix(a[0], b[0], k) * S, mix(a[1], b[1], k) * S);
@@ -72,7 +74,6 @@
       at.to = p;
       let moving = at.tick(dt);
       const u = at.at;
-      plan(part(u, 0.02, 0.2));
       const q = part(u, 0.2, 0.86);
       moving = [spin.tick(dt), nod.tick(dt), flap.tick(dt)].some(Boolean) || moving;
       if (flapping > 0) {
@@ -89,6 +90,7 @@
       const yaw = mix(45, -30, smooth(part(q, 0.02, 0.95))) * (Math.PI / 180) + spin.at;
       const pitch = mix(90, 15, smooth(part(q, 0, 0.55))) * (Math.PI / 180) + nod.at;
       const size = Math.min(w, h * 0.92) * mix(0.33, 0.47, smooth(part(q, 0.45, 1)));
+      if (q < 1 || !S) plan(part(u, 0.02, 0.2), Math.min(w, h * 0.92) * 0.33);
       const [sr, cr, sy, cy, sp, cp] = [Math.sin(roll), Math.cos(roll), Math.sin(yaw), Math.cos(yaw), Math.sin(pitch), Math.cos(pitch)];
       const down = mix(0, -0.12, smooth(part(q, 0.5, 1)));
       let low = 1e9;
@@ -124,7 +126,7 @@
       else delete root.dataset.rest;
       return moving;
     }
-    matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => ((drawn = -1), wake()));
+    matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => ((drawn = -1), (S = 0), wake()));
     scene(root, tick);
 
     const flutter = hint(box, () => (flapping = 0.45));
