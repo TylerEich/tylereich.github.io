@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8" /><title>Perf</title>
+<style>body{margin:0;background:#777;font:13px/1.5 monospace;color:#fff}iframe{border:0;background:#fff;display:block}pre{margin:6px}</style>
+<pre id="out">running</pre>
+<script>
+// Temporary: scrolls the page in real time and times every frame. Removed before merge.
+const q=new URLSearchParams(location.search),W=+(q.get("w")||402),H=+(q.get("h")||780),K=+(q.get("dpr")||2);
+const f=document.createElement("iframe");f.style.cssText=`width:${W}px;height:${H}px`;f.src=q.get("src")||"index.html";document.body.append(f);
+const out=document.getElementById("out");
+const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+f.onload=async()=>{const w=f.contentWindow,d=w.document;let js=0;const real=w.requestAnimationFrame.bind(w);
+ Object.defineProperty(w,"devicePixelRatio",{get:()=>K});
+ w.requestAnimationFrame=(fn)=>real((t)=>{const a=performance.now();fn(t);js+=performance.now()-a;});
+ await sleep(2500);
+ const top=(s,o=0)=>d.querySelector(s).getBoundingClientRect().top+w.scrollY+o;
+ const run=(from,to,ms)=>new Promise(done=>{w.scrollTo({top:from,behavior:"instant"});const gaps=[],work=[];let start,last;
+  const go=(t)=>{if(start===undefined){start=last=t;js=0;return real(go)}gaps.push(t-last);work.push(js);js=0;last=t;const k=Math.min(1,(t-start)/ms);w.scrollTo({top:from+(to-from)*k,behavior:"instant"});k<1?real(go):done([gaps,work])};
+  setTimeout(()=>real(go),900)});
+ const line=(name,[g,j])=>{const s=[...g].sort((a,b)=>a-b),u=[...j].sort((a,b)=>a-b),m=(x)=>x.reduce((a,b)=>a+b,0)/x.length;
+  out.textContent+=`\n${name.padEnd(9)} fps ${(1000/m(g)).toFixed(0).padStart(3)}  gap p95 ${s[(s.length*.95)|0].toFixed(0).padStart(3)} worst ${s.at(-1).toFixed(0).padStart(4)}  js avg ${m(j).toFixed(1).padStart(5)} p95 ${u[(u.length*.95)|0].toFixed(1).padStart(5)}`};
+ const S=top("#sheets"),Q=d.querySelector("#sheets").offsetHeight;
+ out.textContent=`${W}x${H} @${K} ${q.get("src")||"index.html"}`;
+ line("still",await run(S,S+1,1500));
+ line("sheets",await run(S,S+Q-H,7000));
+ line("curl",await run(S+Q-H,S+Q,2500));
+ line("cube",await run(S+Q,top("#contact",-300),4000));
+ line("note",await run(top("#contact",-H),top("#contact",300),2500));
+ w.scrollTo({top:top("#contact",300),behavior:"instant"});await sleep(900);
+ const a=d.querySelector("#send");
+ const p=new Promise(done=>{const g=[],j=[];let st,l;const go=(t)=>{if(st===undefined){st=l=t;js=0;return real(go)}g.push(t-l);j.push(js);js=0;l=t;t-st<2600?real(go):done([g,j])};real(go)});
+ a.click();line("plane",await p);
+ out.textContent+="\nDONE";document.title="DONE";};
+</script>
