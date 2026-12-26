@@ -72,7 +72,7 @@ addEventListener("DOMContentLoaded", async () => {
   moments.forEach((freeze, i) => {
     const fig = document.createElement("figure"), box = document.createElement("div"), f = document.createElement("iframe"), cap = document.createElement("figcaption");
     box.style.cssText = `width:${w * zoom}px;height:${h * zoom}px`;
-    f.width = w; f.height = h; f.style.transform = `scale(${zoom})`; f.setAttribute("aria-hidden", "true");
+    f.width = w; f.height = h; f.style.cssText = `border:0;background:#fff;transform-origin:0 0;transform:scale(${zoom})`; f.setAttribute("aria-hidden", "true");
     cap.id = "c" + i; cap.textContent = freeze + " ms ...";
     const opt = { i, freeze, over, from: q.get("from") || "body", to: q.get("to"), jobs, settle: num("settle", 900), seed: num("seed", 7), finger: q.get("finger"), fonts: q.get("fonts") };
     f.srcdoc = html.replace('<html lang="en"', '<html aria-hidden="true" lang="en"').replace("<head>", `<head><base href="${location.href.split("?")[0].replace(/[^/]*$/, "")}"><scr` + `ipt>(${inside})(${JSON.stringify(opt)})</scr` + `ipt>`);
