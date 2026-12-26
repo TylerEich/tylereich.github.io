@@ -290,7 +290,7 @@
     oval(2.8, -3.8, 2.2);
     eye(2, -4.1, 1.2);
   }
-  // One it landed on: a puddle, two feet in the air and crossed-out eyes.
+  // One it landed on: a puddle with crossed-out eyes.
   function splat(wide, t, colors) {
     const k = clamp(t / 0.09);
     const mid = wide / 2;
