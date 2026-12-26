@@ -115,6 +115,17 @@ const Sheets = { lip: () => -1e4 }; // how far down the last sheet reaches at x
     pen.fill();
   };
 
+  // The shadow that the lifted part leaves on its own sheet, and not on what's below.
+  function under(u, front, paint) {
+    pen.save();
+    trace(cut(page(), before(u, front)));
+    pen.clip();
+    const k = Math.min(devicePixelRatio || 1, 2);
+    Object.assign(pen, { shadowColor: "rgba(0,0,0,0.34)", shadowBlur: 24 * k, shadowOffsetY: -3 * k });
+    paint();
+    pen.restore();
+  }
+
   /* ---------- a sheet unrolling ---------- */
   function measure(i, v) {
     const sheet = down[i];
@@ -149,12 +160,12 @@ const Sheets = { lip: () => -1e4 }; // how far down the last sheet reaches at x
       trace(cut(page(), beyond(later.u, later.front)));
       pen.clip();
     }
-    shadow(u, front - 1, line + r * 2.9, 0.3);
-    shadow(u, line - r * 0.8, line - r * 1.7, 0.18);
+    shadow(u, front - 1, line + r * 2.9, 0.27);
     darken(u, line, front, r);
     const [b1, b2, b3, b4] = tones();
     const fill = across(u, line - r, line + r, [[0, b3], [0.16, b2], [0.42, b1], [0.62, b2], [0.86, b3], [1, b4]]);
     const at = (d) => r * Math.sin(d / r);
+    if (up > Math.PI * r * 0.5) under(u, front, () => piece(u, line, Math.PI * r * 0.5, Math.min(up, Math.PI * r * 1.5), at, b2));
     for (let k = Math.ceil(up / (TAU * r)); k >= 0; k--) {
       const d0 = (k + 0.25) * TAU * r;
       const d1 = Math.min(up, (k + 0.75) * TAU * r);
@@ -200,14 +211,7 @@ const Sheets = { lip: () => -1e4 }; // how far down the last sheet reaches at x
     const from = Math.min(line, line + at(up));
     const o = (a) => (a - from) / (line + r - from);
     const fill = across(u, from, line + r, [[0, b2], [o(line - r * 0.6), b2], [o(line + r * 0.1), b1], [o(line + r * 0.66), b3], [1, b4]]);
-    // Its shadow on the sheet, and not on what's below.
-    pen.save();
-    trace(cut(page(), before(u, front)));
-    pen.clip();
-    const k = Math.min(devicePixelRatio || 1, 2);
-    Object.assign(pen, { shadowColor: "rgba(0,0,0,0.34)", shadowBlur: 26 * k, shadowOffsetY: -4 * k });
-    piece(u, line, half, up, at, b2);
-    pen.restore();
+    under(u, front, () => piece(u, line, half, up, at, b2));
     piece(u, line, half, up, at, fill);
   }
 
