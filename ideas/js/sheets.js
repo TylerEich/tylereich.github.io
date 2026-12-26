@@ -69,6 +69,7 @@
     lay(two, rolls[0], a);
     lay(three, rolls[1], b);
     root.dataset.at = b > 0.5 ? 3 : a > 0.5 ? 2 : 1;
+    two.inert = b > 0.5; // no tabbing into buttons nobody can see
     const ready = b >= 0.999;
     // By itself it opens far enough to show all three, then settles to a dog-ear.
     const alone = smooth(part(p, 0.78, 0.92)) * (W > 720 ? 0.33 : 0.48);
@@ -86,7 +87,7 @@
       } else [x, y] = tipOf(Math.max(0, lift.at));
       corners[1](W, H, x, y);
       const pulled = Math.hypot(W - x, H - y) / Math.hypot(W, H);
-      second.to = clamp((pulled - 0.1) * 0.62, 0, 0.9);
+      second.to = clamp((pulled - 0.1) * (W > 720 ? 0.42 : 0.6), 0, 0.9);
       moving = second.tick(dt) || moving;
       corners[0](W, H, ...tipOf(Math.max(0, second.at)));
       handle.hidden = false;
