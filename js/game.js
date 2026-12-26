@@ -136,7 +136,7 @@
       "A space game. Arrow keys move the plane. Escape stops it.",
     );
     quit.hidden = false;
-    said.textContent = "Slide to move. It fires by itself.";
+    said.textContent = "Slide to move. The plane fires by itself.";
     wake();
   }
   function stop(words) {

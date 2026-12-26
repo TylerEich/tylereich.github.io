@@ -859,22 +859,25 @@ h1 i {
     16px 16px var(--sheet-paper);
   box-shadow:
     0 0 0 1px #0000000f,
-    0 1px 2px #0000001f,
-    0 24px 44px -18px #0000004d;
+    0 1px 2px #0000001a;
   --ink: var(--sheet-ink);
+  will-change: transform;
+}
+.note.away {
   visibility: hidden;
 }
-.note.here {
-  visibility: visible;
+/* The shadow stays on the page while the sheet comes down to it. */
+.under {
+  position: absolute;
+  top: 0;
+  width: min(336px, 100%);
+  aspect-ratio: 1;
+  background: #000;
+  filter: blur(18px);
 }
-.note.again {
-  animation: slide 0.7s cubic-bezier(0.2, 0.8, 0.3, 1);
-}
-@keyframes slide {
-  from {
-    transform: translateY(60px) rotate(2deg);
-    opacity: 0;
-  }
+.ask {
+  margin-top: 6px;
+  font-weight: 560;
 }
 .words svg {
   position: absolute;
@@ -948,27 +951,6 @@ h1 i {
 #contact .duo {
   align-items: start;
 }
-.crane {
-  position: absolute;
-  z-index: 2;
-  top: -84px;
-  left: 50%;
-  width: min(504px, 100vw);
-  height: 504px;
-  translate: -50% 0;
-  pointer-events: none;
-}
-.crane canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.soft {
-  filter: blur(9px);
-  opacity: 0.2;
-}
-
 /* ---------- the very bottom ---------- */
 #last {
   position: relative;
@@ -1106,10 +1088,6 @@ h1 i {
   }
   .last .perch {
     width: 100%;
-  }
-  .crane {
-    top: -60px;
-    height: 456px;
   }
 }
 

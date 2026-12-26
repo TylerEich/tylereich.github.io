@@ -75,6 +75,9 @@ new IntersectionObserver(
   { rootMargin: "600px 0px" },
 ).observe($("#last"));
 
+// Nothing jumps for people who asked for less motion, so don't tell them to tap.
+if (Hand.still) $(".kid").textContent = "I was a Rubik’s Cube kid.";
+
 document.fonts.ready.then(() => {
   writeText();
   yours();

@@ -8,6 +8,7 @@
 {
   const ride = $("#ride");
   const sheets = $("#sheets");
+  const heading = $("#details h2");
   const perch = $(".perch", ride);
   const flyer = $(".flyer", ride);
   const shade = $(".shade", flyer);
@@ -433,12 +434,15 @@
     const seat = (P.left + P.width / 2) / s;
 
     /* how far along */
-    const far = P.bottom - edge - base * 0.34;
+    // It waits until the whole heading has been on the screen for a moment.
+    const below = heading.getBoundingClientRect().bottom - edge;
+    const out = Math.max(base * 0.2, base * 0.84 - below);
+    const far = P.bottom - edge + out - base;
     const p = clamp(1 - (P.bottom - base) / Math.max(1, far));
     const swing = Math.min(W * 0.2, 230) / s;
     const middle = wide * 0.58;
     const track = mix(
-      middle - swing * Math.cos(p * 8.6),
+      middle + swing * Math.cos(p * 8.6),
       seat,
       smooth(part(p, 0.74, 1)),
     );
@@ -447,10 +451,10 @@
     const was = state;
     if (edge > base * 0.96) state = "hid";
     else if (P.bottom <= base) state = "home";
-    else if (state !== "hid" || edge < base * 0.66) state = "road";
+    else if (state !== "hid" || edge < out) state = "road";
     const jumped = was === "hid" && fresh && edge < 0; // somebody jumped down the page
     if (state === "hid" || (!placed && !jumped)) {
-      const x = middle - swing;
+      const x = middle + swing; // under the corner that lifts
       const y = (base - Sheets.lip(x * s)) / s / Math.cos(PITCH) + 3.4;
       Object.assign(body, {
         at: [x, clamp(y, HALF, base / s + 4), 0],
@@ -552,7 +556,6 @@
         if (body.asleep && mixed.length) (unmix(mixed.length), (played = 0));
         if (!told && body.down < 0.05 && off < 0.9) {
           told = true;
-          ride.dispatchEvent(new Event("landed"));
         }
       }
     }

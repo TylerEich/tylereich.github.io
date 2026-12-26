@@ -1,8 +1,8 @@
 "use strict";
 /* ---------- one square of paper ----------
-   It stands there as a crane. When the cube lands it opens up, and it turns out
-   to be a note. Sending the note folds the same sheet into a plane, and then
-   your own email app opens. Nothing here sends anything by itself. */
+   A note that was once folded into a plane and still has the creases. It settles
+   in as you reach it. Sending it folds it along them again, and then your own
+   email app opens. Nothing here sends anything by itself. */
 {
   const root = $("#contact");
   const note = $(".note", root);
@@ -10,18 +10,18 @@
   const send = $("#send");
   const about = $(".about", root);
   const status = $(".after", root);
-  const nest = $(".crane", root);
   const sky = $("#sky");
   const base = "mailto:me@tylereich.com?subject=Need%20a%20guy";
   const IDEAS = {
-    "a website": "a website.",
-    "an app": "an app.",
-    "something broken": "fixing something.",
-    "not sure yet": "something. Not sure what yet.",
+    "a website": ["I’ve got a rough idea for", "a website."],
+    "an app": ["I’ve got a rough idea for", "an app."],
+    "something broken": ["Something’s broken and", "I could use a hand."],
+    "not sure yet": ["I’ve got a problem and", "I’m not sure what I need."],
   };
   let pick = "a website";
   let W = 320; // it's square
   let strokes = [];
+  let busy = false;
 
   /* the words, as strokes. The page and the folding sheet share them. */
   function words() {
@@ -29,25 +29,31 @@
     const row = 32;
     const x = 30;
     const y = 58;
-    const idea = IDEAS[pick];
-    const wide = Hand.measure(idea, size);
-    const lines = [
-      "Hi Tyler,",
-      "",
-      "I’ve got a rough idea for",
-      idea,
-      "",
-      "Can we talk it through?",
-    ];
+    const [start, end] = IDEAS[pick];
+    const wide = Hand.measure(end, size);
+    const lines = ["Hi Tyler,", "", start, end, "", "Can we talk it through?"];
     strokes = lines.flatMap((text, i) =>
       text ? letters(text, { x, y: y + i * row, size, loose: 0.9 }) : [],
     );
     strokes.push(
       line(x, y + 3 * row + 8, Math.min(W - 24, x + wide), y + 3 * row + 6),
     );
-    draw(canvas(holder, W, W), strokes);
+    const svg = canvas(holder, W, W);
+    for (const { p, k } of folds.sides)
+      el("path", { d: `M${p.join("L")}Z`, fill: "#000", opacity: k }, svg);
+    for (const [from, to, k] of folds.lines) {
+      const d = `M${from}L${to}`;
+      el("path", { d, stroke: "#000", opacity: 0.17 * k }, svg);
+      el(
+        "path",
+        { d, stroke: "#fff", opacity: 0.8 * k, transform: "translate(1 .6)" },
+        svg,
+      );
+    }
+    draw(svg, strokes);
     $(".sr", note).textContent = lines.filter(Boolean).join(" ");
-    send.href = `${base}&body=${encodeURIComponent(`Hi Tyler,\n\nI’ve got a rough idea for ${idea}\n\n`)}`;
+    const body = `Hi Tyler,\n\n${start} ${end}\n\n\n\nCan we talk it through?`;
+    send.href = `${base}&body=${encodeURIComponent(body)}`;
   }
   const chips = Object.keys(IDEAS).map((name) => {
     const b = make("button", "", name);
@@ -74,6 +80,18 @@
     for (let x = 8; x < W; x += 16)
       for (let y = 8; y < W; y += 16)
         (c.beginPath(), c.arc(x, y, 1.1, 0, 7), c.fill());
+    for (const { p, k } of folds.sides) {
+      c.beginPath();
+      p.forEach(([x, y], i) => c[i ? "lineTo" : "moveTo"](x, y));
+      c.fillStyle = `rgba(0,0,0,${k})`;
+      c.fill();
+    }
+    c.lineWidth = 1;
+    for (const [from, to, k] of folds.lines) {
+      const crease = new Path2D(`M${from}L${to}`);
+      c.strokeStyle = `rgba(0,0,0,${0.17 * k})`;
+      c.stroke(crease);
+    }
     c.strokeStyle = token("--sheet-ink");
     c.lineWidth = 1.6;
     c.lineCap = c.lineJoin = "round";
@@ -81,160 +99,34 @@
     paper.skin(picture);
   }
 
-  /* ---------- the crane ----------
-     How it folds was worked out ahead of time by a small physics model. */
-  const face = $(".face3", nest);
-  const bird = Hand.still ? null : Paper(face, $(".soft", nest));
-  const D = window.CRANE;
-  let open = !bird || !D; // it's a note now
-  let ready = false;
-  const show = () => {
-    open = true;
-    note.classList.add("here");
-    nest.hidden = true;
-  };
-  if (!open) {
-    const N = D.points.length;
-    const all = new Int16Array(
-      Uint8Array.from(atob(D.frames), (c) => c.charCodeAt(0)).buffer,
-    );
-    const last = all.length / N / 3 - 1;
-    const count = D.tris.length / 3;
-    const list = new Float32Array(count * 27);
-    // Turned so the words come out the right way up.
-    const uv = D.points.map(([x, y]) => [
-      (1 - x / Math.SQRT2 - y / Math.SQRT2) / 2,
-      (1 - y / Math.SQRT2 + x / Math.SQRT2) / 2,
-    ]);
-    const spots = Array.from({ length: N }, () => [0, 0, 0]);
-    const g = (q, name) => smooth(part(q, ...D.times[name]));
-    const tip = (p, s, c) => [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c];
-    const swivel = (p, s, c) => [
-      p[0] * c + p[2] * s,
-      p[1],
-      -p[0] * s + p[2] * c,
-    ];
-    const flap = new Spring(0, 260, 9);
-    const jump = new Spring(0, 190, 10);
-    let flapping = 0;
-    let wait = 0;
-    let going = -1; // seconds since it began to open
-    let bumped = false;
-    let inked = false;
-
-    function pose(q) {
-      const f = clamp(q * D.count + (q > 0.985 ? flap.at * 7 : 0), 0, last);
-      const i = Math.min(last - 1, Math.floor(f));
-      const k = f - i;
-      const roll = Math.PI * (1 - smooth(part(q, 0, 0.5)));
-      const yaw = (mix(45, -30, smooth(part(q, 0.02, 0.95))) * Math.PI) / 180;
-      const pitch = (mix(90, 15, smooth(part(q, 0, 0.55))) * Math.PI) / 180;
-      const size = (W / 2) * mix(1, 1.18, smooth(part(q, 0.5, 1)));
-      const [sr, cr, sy, cy, sp, cp] = [
-        Math.sin(roll),
-        Math.cos(roll),
-        Math.sin(yaw),
-        Math.cos(yaw),
-        Math.sin(pitch),
-        Math.cos(pitch),
-      ];
-      const down = mix(0, -0.34, smooth(part(q, 0.4, 1)));
-      const flat = 1 - smooth(part(q, 0, 0.5)); // the model balances a little off the middle
-      let low = 1e9;
-      for (let n = 0; n < N; n++) {
-        const o = (i * N + n) * 3;
-        const o2 = o + N * 3;
-        let v = [0, 1, 2].map((c) => mix(all[o + c], all[o2 + c], k) / 10000);
-        v = swivel(tip(v, sr, cr), sy, cy);
-        v = tip([v[0], v[1] + down, v[2]], sp, cp);
-        spots[n][0] = (v[0] + 0.1 * flat) * size;
-        spots[n][1] = (v[1] + 0.1 * flat) * size + jump.at * 34;
-        spots[n][2] = v[2] * size;
-        low = Math.min(low, spots[n][1]);
-      }
-      // Which layer lies on which changes with every stage of folding.
-      const [b, thin, leg, head] = [
-        g(q, "base") ** 5,
-        g(q, "narrow"),
-        g(q, "leg"),
-        g(q, "head"),
-      ];
-      const share = [b * (1 - thin), thin * (1 - leg), leg * (1 - head), head];
-      for (let t = 0; t < count; t++) {
-        const [A, B, C] = [D.tris[t * 3], D.tris[t * 3 + 1], D.tris[t * 3 + 2]];
-        const o = D.order[t];
-        const off =
-          (share[0] * o[0] +
-            share[1] * o[1] +
-            share[2] * o[2] +
-            share[3] * o[3]) *
-          size *
-          0.005;
-        corner3(
-          list,
-          t * 27,
-          spots[A],
-          spots[B],
-          spots[C],
-          uv[A],
-          uv[B],
-          uv[C],
-          [0, thin, head][D.white[t]],
-          off,
-        );
-      }
-      bird.draw(list, {
-        outside: token("--accent-paper"),
-        distance: 1500,
-        tone: [
-          mix(0.72, 0.58, smooth(part(q, 0, 0.2))),
-          mix(1.105, 1.17, smooth(part(q, 0, 0.2))),
-        ],
-        floor: { y: low - jump.at * 34, lean: Math.sin(pitch) },
-      });
-    }
-    function tick(dt) {
-      if (open || !W) return false;
-      bird.size(nest.clientWidth, nest.clientHeight);
-      if (!inked && strokes.length) {
-        ink(bird);
-        inked = true;
-      }
-      const r = nest.getBoundingClientRect();
-      const shown = r.top < innerHeight * 0.62 && r.bottom > 0;
-      if (going < 0 && shown) {
-        // The cube landing is what startles it. It opens by itself soon after.
-        wait += dt;
-        if (!bumped && (ready || wait > 1.6)) {
-          bumped = true;
-          wait = 0;
-          jump.v += 9;
-          flapping = 0.75;
-        }
-        if (bumped && wait > 1.05) {
-          going = 0;
-          ink(bird);
-        }
-      }
-      if (flapping > 0) {
-        flapping -= dt;
-        flap.to = Math.sin(flapping * 17) > 0 ? 1 : -0.35;
-        if (flapping <= 0) flap.to = 0;
-      }
-      flap.tick(dt);
-      jump.tick(dt);
-      if (going >= 0) going += dt;
-      const t = part(going, 0, 2.5);
-      pose(1 - mix(t, smooth(t), 0.7));
-      if (t >= 1) return (show(), false);
-      return shown;
-    }
-    scene(nest, tick);
-    $("#ride").addEventListener("landed", () => {
-      ready = true;
-      wake();
-    });
+  /* ---------- it floats in ----------
+     A sheet that has been let go of just above the page. It rocks a little,
+     and by the time it's in the middle of the screen it's lying there. */
+  const shade = $(".under", root);
+  const drop = new Spring(1, 26, 6.4); // how far up it still is
+  const sway = new Spring(0, 15, 2.6);
+  function lie() {
+    const up = Math.max(-0.06, drop.at);
+    note.style.transform = `perspective(900px) translate3d(${(sway.at * 16).toFixed(2)}px, ${(-34 * up).toFixed(2)}px, ${(46 * up).toFixed(2)}px) rotateX(${(13 * up).toFixed(2)}deg) rotateY(${(sway.at * -7).toFixed(2)}deg) rotate(${(sway.at * 2.6 - up * 2).toFixed(2)}deg)`;
+    shade.style.transform = `translate3d(${(sway.at * 9).toFixed(2)}px, ${(10 + 26 * up).toFixed(2)}px, 0) scale(${(0.93 + 0.05 * up).toFixed(3)})`;
+    shade.style.opacity = mix(0.3, 0.13, clamp(up)).toFixed(3);
   }
+  function float(dt, fresh) {
+    const r = root.querySelector(".post").getBoundingClientRect();
+    const seen = part(
+      innerHeight - r.top,
+      innerHeight * 0.08,
+      innerHeight * 0.52,
+    );
+    if (fresh && r.top < 0) drop.at = drop.to = sway.at = 0; // came up from below
+    const before = drop.to;
+    if (!busy) drop.to = 1 - smooth(seen);
+    sway.v += (before - drop.to) * 7 * (Math.sin(seen * 7) >= 0 ? 1 : -1);
+    const moving = [drop.tick(dt), sway.tick(dt)].some(Boolean);
+    lie();
+    return moving;
+  }
+  if (!Hand.still) scene(note, float);
 
   /* ---------- the plane ----------
      Every crease in a dart starts at the nose. */
@@ -286,7 +178,31 @@
       z * c + (kx * y - ky * x) * s,
     ];
   };
-  const plane = new Float32Array(200 * 27);
+  // The same creases, drawn on the sheet. They all start at the nose.
+  let folds = { sides: [], lines: [] };
+  function crease() {
+    const flat = (p) =>
+      p.map(([x, y]) => [+(x + W / 2).toFixed(1), +(-y).toFixed(1)]);
+    const lines = [[[W / 2, 0], [W / 2, W], 1]];
+    const sides = [];
+    for (const s of [1, -1]) {
+      EDGES.slice(1, -1).forEach((deg, i) => {
+        const [x, y] = [Math.sin(deg * RAD), Math.cos(deg * RAD)];
+        const far = Math.min(W / 2 / x, W / y);
+        const to = [+(W / 2 + s * x * far).toFixed(1), +(y * far).toFixed(1)];
+        lines.push([[W / 2, 0], to, [0.6, 0.85, 0.6, 1, 0.45, 0.7, 0.45][i]]);
+      });
+    }
+    // Each side of a crease catches the light a little differently.
+    for (const { s, a, p } of faces) {
+      const k = [0.012, 0.034, 0.006, 0.028, 0.044, 0.014, 0.036, 0.01][
+        Math.floor(a / 11.25)
+      ];
+      sides.push({ p: flat(p), k: s > 0 ? k : 0.045 - k });
+    }
+    folds = { sides, lines };
+  }
+  const plane = new Float32Array(200 * 24);
   let box = 0;
   function place(
     fold,
@@ -326,12 +242,12 @@
       });
       // The writing is on the side we see. The color is underneath.
       const uv = corners.map(([px, py]) => [px / W + 0.5, -py / W]);
-      corner3(plane, n * 27, at[0], at[2], at[1], uv[0], uv[2], uv[1], 0);
+      corner3(plane, n * 24, at[0], at[2], at[1], uv[0], uv[2], uv[1]);
       n++;
     }
     // The canvas is a square that goes along with it.
     sky.style.transform = `translate(${innerWidth / 2 + x - box / 2}px, ${innerHeight / 2 - y - box / 2}px)`;
-    paper.draw(plane.subarray(0, n * 27), {
+    paper.draw(plane.subarray(0, n * 24), {
       outside: token("--accent-paper"),
       distance: 1600,
       tone: [0.72, 1.105],
@@ -369,10 +285,11 @@
     })(start);
   }
   const near = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-  let busy = false;
   function goOut() {
     if (busy) return;
     busy = true;
+    drop.at = drop.to = drop.v = sway.at = sway.v = 0;
+    lie();
     ink(paper);
     let opened = false;
     let frame = 0;
@@ -384,7 +301,7 @@
     run(
       3400,
       (t) => {
-        if (frame++ === 1) note.classList.remove("here");
+        if (frame++ === 1) (note.classList.add("away"), (shade.hidden = true));
         const r = note.getBoundingClientRect();
         const home = {
           x: r.left + r.width / 2 - innerWidth / 2,
@@ -444,15 +361,20 @@
       () => {
         document.body.classList.remove("flying");
         paper.clear();
-        busy = false;
         say(
           status,
-          "It’s in your email app now. It isn’t sent until you press send there.",
+          "Your email app should be open now. If it isn’t, just write me at me@tylereich.com.",
         );
         setTimeout(() => {
           // A fresh one, in case the first got away.
-          note.classList.add("here", "again");
+          drop.at = 1.5;
+          sway.v = 3;
+          lie();
+          note.classList.remove("away");
+          shade.hidden = false;
+          busy = false;
           trail.classList.add("fade");
+          wake();
         }, 1400);
       },
     );
@@ -460,16 +382,15 @@
   send.addEventListener("click", (event) => {
     if (!paper || event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
-    if (!open) show();
     $(".trail", root).classList.remove("fade");
-    note.classList.remove("again");
     goOut();
   });
 
   fit(note, () => {
     W = note.clientWidth;
-    words();
     shape();
-    if (open) show();
+    crease();
+    words();
+    if (Hand.still) shade.style.opacity = 0.3;
   });
 }

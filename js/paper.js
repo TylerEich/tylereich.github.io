@@ -1,12 +1,11 @@
 "use strict";
 /* ---------- paper in three dimensions ----------
-   A very small renderer: flat sheets, two sides, one light, and a soft shadow.
+   A very small renderer: flat sheets, two sides and one light.
    It fills in the pixels itself, so it looks the same everywhere. If a device
    is slow it draws a little coarser and keeps up. */
-function Paper(face, ground) {
+function Paper(face) {
   const flat = face.getContext?.("2d");
   if (!flat) return null;
-  const soft = ground?.getContext("2d");
   const light = [-0.412, 0.726, 0.55];
   let [w, h, ratio] = [0, 0, 2];
   let [W, H] = [0, 0];
@@ -43,26 +42,20 @@ function Paper(face, ground) {
       if (w === width && h === height) return;
       [w, h] = [width, height];
       fresh();
-      if (soft) {
-        ground.width = Math.round(w / 3);
-        ground.height = Math.round(h / 3);
-      }
     },
     detail: () => ratio,
     clear() {
       if (W) flat.clearRect(0, 0, W, H);
-      soft?.clearRect(0, 0, ground.width, ground.height);
     },
-    /* list: 9 numbers a corner (place, normal, u v and how colored the white
-       side is), in pixels from the middle. floor: how far down the ground is. */
-    draw(list, { outside, distance = 1400, tone = [0.62, 1.06], floor } = {}) {
+    // list: 8 numbers a corner (place, normal, u v), in pixels from the middle.
+    draw(list, { outside, distance = 1400, tone = [0.62, 1.06] } = {}) {
       if (!W || !H) return;
       const began = performance.now();
       const before = used;
       wipe();
       let [X0, Y0, X1, Y1] = [W, H, 0, 0];
       const color = rgb(outside);
-      for (let i = 0; i < list.length; i += 27) {
+      for (let i = 0; i < list.length; i += 24) {
         // Which side faces us, and how much light lands on it.
         const [nx, ny, nz] = [list[i + 3], list[i + 4], list[i + 5]];
         const facing =
@@ -74,14 +67,13 @@ function Paper(face, ground) {
           lit > 0
             ? mix(tone[0] + 0.16, tone[1], lit)
             : tone[0] + 0.16 + lit * 0.16;
-        const cover = facing > 0 ? 1 : list[i + 8];
-        const p = [0, 9, 18].map((o) => {
+        const solid = facing > 0;
+        const p = [0, 8, 16].map((o) => {
           const m = distance / (distance - list[i + o + 2]);
-          const near = distance / (distance - list[i + o + 2] - list[i + 17]);
           return [
             (list[i + o] * m + w / 2) * ratio,
             (h / 2 - list[i + o + 1] * m) * ratio,
-            near,
+            m,
             list[i + o + 6] * S,
             list[i + o + 7] * S,
           ];
@@ -107,7 +99,6 @@ function Paper(face, ground) {
           across(4),
           downward(4),
         ];
-        const solid = cover > 0.99;
         const [r0, g0, b0] = color.map((n) => n * bright);
         const plain =
           (255 << 24) |
@@ -148,14 +139,9 @@ function Paper(face, ground) {
               ((v < 0 ? 0 : v >= S ? S - 1 : v | 0) * S +
                 (u < 0 ? 0 : u >= S ? S - 1 : u | 0)) *
               4;
-            let R = skin[at] * bright;
-            let G = skin[at + 1] * bright;
-            let B = skin[at + 2] * bright;
-            if (cover) {
-              R += (r0 - R) * cover;
-              G += (g0 - G) * cover;
-              B += (b0 - B) * cover;
-            }
+            const R = skin[at] * bright;
+            const G = skin[at + 1] * bright;
+            const B = skin[at + 2] * bright;
             ink[o] =
               (255 << 24) |
               ((B > 255 ? 255 : B) << 16) |
@@ -179,64 +165,15 @@ function Paper(face, ground) {
         slow = 0;
         fresh();
       }
-      if (!soft || floor === undefined) return;
-      soft.setTransform(1, 0, 0, 1, 0, 0);
-      soft.clearRect(0, 0, ground.width, ground.height);
-      soft.setTransform(
-        1 / 3,
-        0,
-        0,
-        1 / 3,
-        ground.width / 2,
-        ground.height / 2,
-      );
-      soft.beginPath();
-      for (let i = 0; i < list.length; i += 27) {
-        for (let k = 0; k < 3; k++) {
-          const [x, y, z] = [
-            list[i + k * 9],
-            list[i + k * 9 + 1],
-            list[i + k * 9 + 2],
-          ];
-          const high = y - floor.y;
-          // The ground leans away from us, the way the camera looks at it.
-          const m = distance / (distance - z);
-          soft[k ? "lineTo" : "moveTo"](
-            (x + high * 0.32) * m,
-            -(floor.y - (z - high * 0.1) * floor.lean) * m,
-          );
-        }
-        soft.closePath();
-      }
-      soft.fillStyle = "#000";
-      soft.fill();
     },
   };
 }
-// Turns three corners into the numbers draw() wants. `off` says how far up the
-// pile this layer lies. It decides what covers what, and moves nothing.
-function corner3(out, i, a, b, c, ua, ub, uc, colored, off = 0) {
-  const ex = b[0] - a[0],
-    ey = b[1] - a[1],
-    ez = b[2] - a[2];
-  const fx = c[0] - a[0],
-    fy = c[1] - a[1],
-    fz = c[2] - a[2];
-  let nx = ey * fz - ez * fy,
-    ny = ez * fx - ex * fz,
-    nz = ex * fy - ey * fx;
-  const l = Math.hypot(nx, ny, nz) || 1;
-  nx /= l;
-  ny /= l;
-  nz /= l;
-  [
-    [a, ua],
-    [b, ub],
-    [c, uc],
-  ].forEach(([p, u], k) => {
-    out.set(
-      [p[0], p[1], p[2], nx, ny, nz, u[0], u[1], k === 1 ? nz * off : colored],
-      i + k * 9,
-    );
-  });
+// Turns three corners into the numbers draw() wants.
+function corner3(out, i, a, b, c, ua, ub, uc) {
+  const [ex, ey, ez] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const [fx, fy, fz] = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+  let n = [ey * fz - ez * fy, ez * fx - ex * fz, ex * fy - ey * fx];
+  const l = Math.hypot(...n) || 1;
+  n = n.map((v) => v / l);
+  out.set([...a, ...n, ...ua, ...b, ...n, ...ub, ...c, ...n, ...uc], i);
 }
