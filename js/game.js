@@ -460,12 +460,13 @@
   function batch(x) {
     const count = made < 12 ? 1 : made < 24 ? 2 : 3;
     let end = x;
-    let top = 23;
+    const most = clamp(G - 46, 20, 32); // a low picture has low platforms
+    let top = Math.min(23, most);
     for (let i = 0; i < count; i++) {
       const long = speed * (0.85 + Math.random() * 0.35) + (count > 1 ? 0 : 16);
       slabs.push({ x: end, long, top });
       end += long + speed * 0.4;
-      top = clamp(top + any([-7, 0, 9]), 20, Math.min(32, G - 60));
+      top = clamp(top + any([-7, 0, 9]), 20, most);
     }
     end -= speed * 0.4;
     const small = known().filter(
