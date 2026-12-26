@@ -6,6 +6,10 @@
 // ?w=405&h=890&at=#a,#b&off=0&dark=1&click=sel;sel&gap=300
 const q = new URLSearchParams(location.search);
 addEventListener("DOMContentLoaded", () => setTimeout(async () => {
+  const c = document.createElement("canvas"); let why = "";
+  c.addEventListener("webglcontextcreationerror", (e) => (why = e.statusMessage));
+  const g = c.getContext("webgl");
+  document.querySelector("p").textContent = "gl? " + (g ? g.getParameter(g.VERSION) : "none " + why);
   let html = await (await fetch("index.html")).text();
   html = html.replace("<head>", `<head><base href="${location.href.replace(/[^/]*$/, "")}"><scr${""}ipt>addEventListener("error", (e) => { const p = parent.document.querySelector("p"); p.style.cssText = "font-size:14px;background:#fff;color:#c00;position:absolute;z-index:9"; p.textContent += " | " + (e.message || e.target.src) + " " + (e.filename || "").split("/").pop() + ":" + e.lineno; }, true)</scr${""}ipt>`);
   if (q.has("dark")) html = html.replace('<html lang="en"', '<html lang="en" data-theme="dark"');
