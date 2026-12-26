@@ -1,7 +1,7 @@
 "use strict";
-/* ---------- one more bug ----------
-   A very small game in two colors. Little one-eyed things weave across the sky
-   and dive at a paper plane. Everything in it is drawn below. */
+/* ---------- one more fold ----------
+   A very small game in two colors. A paper crane, a row of pencils, and one
+   thumb: every tap is a flap. Everything in it is drawn below. */
 {
   const node = $("#game");
   const pen = node.getContext("2d");
@@ -13,43 +13,44 @@
       .trim()
       .split("\n")
       .map((row) => row.trim());
-  const EYE = [
-    art(`..#####..
-         .#######.
-         ##.....##
-         #...#...#
-         ##.....##
-         .#######.
-         .#.#.#.#.
-         #..#.#..#`),
-    art(`..#####..
-         .#######.
-         ##.....##
-         #..#....#
-         ##.....##
-         .#######.
-         .#.#.#.#.
-         .#.#.#.#.`),
+  // Wings up, level and down. o is a fold: it's black, so it shows on white.
+  const CRANE = [
+    art(`.....##..........
+         .....###.........
+         .....####........
+         #.....#o##.......
+         ##....##o##......
+         .##...###o##...#.
+         ..##..####o#..###
+         ...##.#####o.##..
+         ....#######o##...
+         .....########....
+         .......####......`),
+    art(`.................
+         .................
+         .................
+         #................
+         ##...............
+         .##............#.
+         ..##..#######.###
+         ...###oooooo###..
+         ....##########...
+         .....########....
+         .......####......`),
+    art(`.................
+         .................
+         .................
+         #................
+         ##...............
+         .##............#.
+         ..##..........###
+         ...##.######.##..
+         ....#######o##...
+         .....####oo##....
+         ......##o##......
+         .......####......
+         .......##........`),
   ];
-  const MOTH = [
-    art(`#.....#
-         ##.#.##
-         #.###.#
-         ..#.#..
-         .#...#.`),
-    art(`.......
-         .#.#.#.
-         #######
-         #.#.#.#
-         ..#.#..`),
-  ];
-  const PLANE = art(`....#....
-                     ....#....
-                     ...#.#...
-                     ...#.#...
-                     ..#.#.#..
-                     .#..#..#.
-                     #########`);
   const NUMBERS = [
     "111101101101111",
     "010110010010111",
@@ -64,169 +65,171 @@
   ];
   let W = 0;
   let H = 0;
-  let F = 0; // how wide the part you play in is, in the middle
-  let on = false; // playing
+  let on = false; // flying
   let clock = 0;
-  let ship = { x: 0, to: 0 };
-  let bugs = [];
-  let shots = [];
+  let bird = { y: 0, v: 0, flap: 9 };
+  let pencils = [];
   let bits = [];
-  let sky = [];
+  let dots = 0; // how far the paper behind has slid
   let score = 0;
-  let lives = 3;
-  let wave = 0;
-  let safe = 0;
-  let load = 0;
-  let hold = 0;
+  let best = 0;
+  let speed = 0;
+  let fell = -9; // when it hit something
   let ended = -9;
-  let keys = 0;
   const still = Hand.still;
+  const X = () => Math.round(Math.min(W * 0.3, W / 2 - 40));
 
   const put = (picture, x, y) => {
-    x = Math.round(x - picture[0].length / 2);
-    y = Math.round(y - picture.length / 2);
-    picture.forEach((row, j) =>
-      [...row].forEach((c, i) => c === "#" && pen.fillRect(x + i, y + j, 1, 1)),
-    );
+    x = Math.round(x - 8);
+    y = Math.round(y - 6);
+    for (const [mark, color] of [
+      ["#", "#fff"],
+      ["o", "#000"],
+    ]) {
+      pen.fillStyle = color;
+      picture.forEach((row, j) =>
+        [...row].forEach(
+          (c, i) => c === mark && pen.fillRect(x + i, y + j, 1, 1),
+        ),
+      );
+    }
+    pen.fillStyle = "#fff";
   };
-  const number = (n, x, y) =>
-    [...String(n)].forEach((c, k) =>
+  const number = (n, x, y, k = 2) =>
+    [...String(n)].forEach((c, at) =>
       [...NUMBERS[c]].forEach(
         (b, i) =>
           b === "1" &&
-          pen.fillRect(x + k * 4 + (i % 3), y + ((i / 3) | 0), 1, 1),
+          pen.fillRect(x + (at * 4 + (i % 3)) * k, y + ((i / 3) | 0) * k, k, k),
       ),
     );
-  const burst = (x, y, n = 14) => {
+  // A pencil with its point at `tip`, coming in from the top or the bottom.
+  const WIDE = 13;
+  function pencil(x, tip, way) {
+    x = Math.round(x);
+    tip = Math.round(tip);
+    const end = way > 0 ? H : 0;
+    const row = (d, a, b, color) => {
+      pen.fillStyle = color;
+      pen.fillRect(x + a, tip + d * way - (way < 0 ? 1 : 0), b - a, 1);
+    };
+    for (let d = 0; d < 13; d++) {
+      const half = Math.min(6.5, 0.5 + d / 2);
+      const [a, b] = [Math.round(6.5 - half), Math.round(6.5 + half)];
+      row(d, a, b, "#fff");
+      // the wood, between the lead and the paint
+      if (d > 4 && b - a > 2) row(d, a + 1, b - 1, "#000");
+    }
+    const from = tip + 13 * way;
+    const [y, tall] = [Math.min(from, end), Math.abs(end - from)];
+    pen.fillStyle = "#fff";
+    pen.fillRect(x, y, WIDE, tall);
+    pen.fillStyle = "#000";
+    pen.fillRect(x + 3, y, 1, tall);
+    pen.fillRect(x + 9, y, 1, tall);
+    pen.fillStyle = "#fff";
+  }
+  const scraps = (x, y, n) => {
     for (let i = 0; i < n; i++) {
       const a = Math.random() * 6.3;
-      const v = 12 + Math.random() * 38;
+      const v = 14 + Math.random() * 44;
       bits.push({
         x,
         y,
         vx: Math.cos(a) * v,
-        vy: Math.sin(a) * v - 14,
-        t: 0.4 + Math.random() * 0.5,
+        vy: Math.sin(a) * v - 18,
+        t: 0.5 + Math.random() * 0.6,
       });
     }
   };
-  function flock() {
-    wave++;
-    const n = Math.min(16, 4 + wave * 2);
-    bugs = Array.from({ length: n }, (_, i) => ({
-      i,
-      t: -i * 0.24,
-      kind: wave > 1 && i % 3 === 1 ? MOTH : EYE,
-      dive: 0,
-      x: W / 2,
-      y: -10,
-    }));
+  // The gap gets a little tighter, and never moves further than you can fly.
+  function add(x) {
+    const room = Math.max(39, 52 - score * 0.5);
+    const last = pencils.at(-1)?.mid ?? H / 2;
+    const [low, high] = [room / 2 + 15, H - room / 2 - 15];
+    const mid = clamp(last + (Math.random() * 2 - 1) * H * 0.36, low, high);
+    pencils.push({ x, mid, room, past: false });
+  }
+  function flap() {
+    bird.v = -86;
+    bird.flap = 0;
   }
   function start() {
-    // Not in the same moment as losing, or you'd never see your score.
-    if (on || clock - ended < 0.7) return;
+    // Not in the same moment as falling, or you'd never see your score.
+    if (on || clock - ended < 0.6) return;
     on = true;
     score = 0;
-    lives = 3;
-    wave = 0;
-    safe = 1;
-    hold = 0;
-    shots = [];
-    ship.to = W / 2;
-    burst(W / 2, H * 0.4, 20);
-    flock();
+    speed = 46;
+    pencils = [];
+    bits = [];
+    fell = -9;
+    bird.y = H * 0.42;
+    add(W + 30);
+    flap();
     node.classList.add("on");
     node.setAttribute(
       "aria-label",
-      "A space game. Arrow keys move the plane. Escape stops it.",
+      "Flying. Space bar flaps. Escape stops it.",
     );
     quit.hidden = false;
-    said.textContent = "Slide to move. The plane fires by itself.";
+    said.textContent = "Tap to flap.";
     wake();
   }
+  const count = () => (score === 1 ? "One pencil." : `${score} pencils.`);
   function stop(words) {
     if (!on) return;
     on = false;
-    keys = 0;
-    down = null;
     ended = clock;
     node.classList.remove("on");
     node.setAttribute(
       "aria-label",
-      "A small alien. Press Enter to play again.",
+      "A paper crane. Press the space bar to fly again.",
     );
     quit.hidden = true;
-    bugs = [];
-    shots = [];
+    best = Math.max(best, score);
     said.textContent = words;
     wake();
   }
-  const count = () => (score === 1 ? "One bug fixed." : `${score} bugs fixed.`);
-
-  const inside = (x) => clamp(x, (W - F) / 2 + 6, (W + F) / 2 - 6);
   function play(dt) {
-    // Everything stops for a blink when you're hit.
-    if ((hold -= dt) > 0) return;
-    ship.to = inside(ship.to + keys * 105 * dt);
-    ship.x += (ship.to - ship.x) * (1 - Math.exp(-dt * 16));
-    const base = H - 12;
-    load -= dt;
-    if (load <= 0) {
-      load = 0.27;
-      shots.push({ x: ship.x, y: base - 5 });
+    if (fell > 0) {
+      // It comes down like paper does.
+      const t = clock - fell;
+      bird.v = Math.min(60, bird.v + 220 * dt);
+      bird.y += bird.v * dt;
+      if (t > 0.75 || bird.y > H + 8)
+        stop(
+          score > best && best > 0
+            ? `${count()} That’s your best.`
+            : `${count()} Tap to go again.`,
+        );
+      return;
     }
-    shots.forEach((s) => (s.y -= 150 * dt));
-    safe -= dt;
-    const speed = 0.8 + wave * 0.09;
-    for (const b of bugs) {
-      b.t += dt * speed;
-      if (b.dive) {
-        // Down at the plane in a curve, then back in from the top.
-        b.y += (42 + wave * 4) * dt;
-        b.x +=
-          (Math.sin(b.t * 5) * 26 + clamp((ship.x - b.x) * 2, -32, 32)) * dt;
-        if (b.y > H + 8) ((b.dive = 0), (b.t = 0));
-      } else {
-        const t = Math.max(0, b.t);
-        const a = Math.min(1, t / 1.4);
-        // In from the two sides in turn, and across.
-        const side = b.i % 2 ? 1 : -1;
-        const x =
-          W / 2 + side * Math.cos(t * 0.9) * (F / 2 - 12) * Math.cos(t * 0.13);
-        const y = H * 0.27 + Math.sin(t * 1.8) * H * 0.15;
-        b.x = mix(W / 2 + side * (F / 2 - 24), x, a);
-        b.y = b.t < 0 ? -10 : mix(-10, y, a);
-        if (t > 2 && Math.random() < dt * (0.1 + wave * 0.03)) b.dive = 1;
-      }
-      for (const s of shots) {
-        if (
-          s.gone ||
-          b.gone ||
-          Math.abs(s.x - b.x) > 5 ||
-          Math.abs(s.y - b.y) > 5
-        )
-          continue;
-        s.gone = b.gone = true;
+    bird.flap += dt;
+    bird.v = Math.min(120, bird.v + 265 * dt);
+    bird.y += bird.v * dt;
+    speed = Math.min(74, 46 + score * 1.1);
+    dots = (dots + speed * dt * 0.35) % 12;
+    const x = X();
+    for (const p of pencils) {
+      p.x -= speed * dt;
+      if (!p.past && p.x + WIDE < x - 5) {
+        p.past = true;
         score++;
-        burst(b.x, b.y);
       }
-      if (
-        !b.gone &&
-        safe <= 0 &&
-        Math.abs(b.x - ship.x) < 7 &&
-        Math.abs(b.y - base) < 6
-      ) {
-        b.gone = true;
-        lives--;
-        safe = 1.6;
-        hold = 0.13;
-        burst(ship.x, base, 34);
+      const near = p.x < x + 6 && p.x + WIDE > x - 5;
+      // Its body counts. The tips of its wings and tail don't.
+      const off = Math.abs(bird.y - p.mid) + 3.5;
+      if (near && off > p.room / 2) {
+        fell = clock;
+        bird.v = -30;
+        scraps(x, bird.y, 22);
       }
     }
-    shots = shots.filter((s) => !s.gone && s.y > -4);
-    bugs = bugs.filter((b) => !b.gone);
-    if (lives <= 0) return stop(`${count()} There’s always one more.`);
-    if (!bugs.length) flock();
+    pencils = pencils.filter((p) => p.x > -WIDE - 2);
+    const apart = clamp(W * 0.42, 62, 84);
+    if (pencils.at(-1).x < W + 14 - apart) add(W + 14);
+    if (bird.y > H - 4) ((fell = clock), scraps(x, H - 5, 22));
+    if (bird.y < 5) ((bird.y = 5), (bird.v = Math.max(0, bird.v)));
   }
 
   function tick(dt) {
@@ -234,46 +237,41 @@
     clock += dt;
     pen.fillStyle = "#000";
     pen.fillRect(0, 0, W, H);
+    // dot grid paper, sliding by
+    pen.fillStyle = "#4a4d55";
+    for (let x = 6 - dots; x < W; x += 12)
+      for (let y = 6; y < H; y += 12) pen.fillRect(Math.round(x), y, 1, 1);
     pen.fillStyle = "#fff";
-    for (const s of sky) {
-      if (on) s.y = (s.y + s.v * dt) % H;
-      pen.globalAlpha = s.v / 26;
-      pen.fillRect(s.x | 0, s.y | 0, 1, 1);
-    }
-    pen.globalAlpha = 1;
-    const step = still && !on ? 0 : ((clock * 2.4) | 0) % 2;
     if (on) play(dt);
+    for (const p of pencils) {
+      pencil(p.x, p.mid - p.room / 2, -1);
+      pencil(p.x, p.mid + p.room / 2, 1);
+    }
     if (on) {
-      bugs.forEach((b) =>
-        put(b.kind[(((clock + b.i * 0.1) * 5) | 0) % 2], b.x, b.y),
-      );
-      shots.forEach((s) =>
-        pen.fillRect(Math.round(s.x), Math.round(s.y), 1, 3),
-      );
-      if (safe <= 0 || ((clock * 12) | 0) % 2) put(PLANE, ship.x, H - 12);
-      const [left, right] = [Math.round((W - F) / 2), Math.round((W + F) / 2)];
-      // The score sits beside the field when there's room.
-      const roomy = W - F > 60;
-      number(score, roomy ? left - 3 - 4 * `${score}`.length : left + 5, 5);
-      // The life you just lost blinks before it goes.
-      const lost = safe > 0.4 && lives < 3 && ((clock * 9) | 0) % 2 ? 1 : 0;
-      for (let i = 0; i < lives + lost; i++)
-        pen.fillRect(roomy ? right + 5 + i * 5 : right - 7 - i * 5, 5, 3, 5);
-      if (F < W)
-        for (let y = 3; y < H; y += 7)
-          (pen.fillRect(left, y, 1, 1), pen.fillRect(right, y, 1, 1));
-    } else {
-      // Waiting. He bobs, and now and then he looks around.
-      const y = H * 0.44 + (still ? 0 : Math.sin(clock * 2.2) * 3);
-      pen.save();
-      pen.translate(Math.round(W / 2), Math.round(y));
-      pen.scale(2, 2);
-      put(EYE[step && clock % 5 > 3.6 ? 1 : 0], 0.5, 0);
-      pen.restore();
+      const wing =
+        fell > 0 ? 0 : bird.flap < 0.09 ? 2 : bird.flap < 0.2 ? 1 : 0;
+      put(CRANE[wing], X(), bird.y);
+      const wide = `${score}`.length * 8 - 2;
+      pen.fillStyle = "#000";
+      pen.fillRect(Math.round(W / 2 - wide / 2) - 3, 5, wide + 6, 16);
+      pen.fillStyle = "#fff";
+      number(score, Math.round(W / 2 - wide / 2), 8);
+    } else if (clock - ended > 0.6 || ended < 0) {
+      // Waiting. It hangs there and beats its wings now and then.
+      if (pencils.length && clock - ended > 2.4) pencils = [];
+      const beat = still ? 9 : (clock * 1.1) % 1;
+      const y = H * 0.46 + (still ? 0 : Math.sin(clock * 2.1) * 3);
+      if (!pencils.length) {
+        pen.save();
+        pen.translate(Math.round(W / 2), Math.round(y));
+        pen.scale(2, 2);
+        put(CRANE[beat < 0.14 ? 2 : beat < 0.28 ? 1 : 0], 0, 0);
+        pen.restore();
+      }
     }
     for (const b of bits) {
       b.t -= dt;
-      b.vy += 60 * dt;
+      b.vy += 70 * dt;
       b.x += b.vx * dt;
       b.y += b.vy * dt;
       if (b.t > 0) pen.fillRect(b.x | 0, b.y | 0, 1, 1);
@@ -282,19 +280,13 @@
     return on || bits.length > 0 || !still;
   }
 
-  const along = (event) =>
-    ((event.clientX - node.getBoundingClientRect().left) / node.clientWidth) *
-    W;
+  /* While you're flying, any touch is a flap, right when it lands. Before that
+     it takes a real tap, so scrolling past doesn't start it. */
   let down = null;
   node.onpointerdown = (event) => {
     if (event.button) return;
     down = [event.clientX, event.clientY];
-    if (!on) return;
-    ship.to = inside(along(event));
-  };
-  node.onpointermove = (event) => {
-    if (on && (event.pointerType === "mouse" || event.buttons))
-      ship.to = inside(along(event));
+    if (on && fell < 0) flap();
   };
   node.onpointerup = (event) => {
     if (
@@ -304,19 +296,14 @@
     )
       return;
     start();
-    ship.to = inside(along(event));
   };
   node.onkeydown = (event) => {
     const { key } = event;
-    if (!on && (key === "Enter" || key === " ")) start();
-    else if (on && key === "Escape") stop(count());
-    else if (on && key === "ArrowLeft") keys = -1;
-    else if (on && key === "ArrowRight") keys = 1;
-    else return;
+    const go = key === " " || key === "Enter" || key === "ArrowUp";
+    if (on && key === "Escape") stop(count());
+    else if (go && !event.repeat) on ? fell < 0 && flap() : start();
+    else if (!go) return;
     event.preventDefault();
-  };
-  node.onkeyup = ({ key }) => {
-    if (key === "ArrowLeft" || key === "ArrowRight") keys = 0;
   };
   quit.onclick = () => stop(count());
   // Scrolling away ends it, so it never holds on to the page.
@@ -333,13 +320,8 @@
     W = node.width = Math.round(node.clientWidth / PX);
     H = node.height = Math.round(node.clientHeight / PX);
     pen.imageSmoothingEnabled = false;
-    F = Math.min(W, 160);
-    ship.x = ship.to = W / 2;
-    sky = Array.from({ length: Math.round((W * H) / 900) }, () => ({
-      x: Math.random() * W,
-      y: Math.random() * H,
-      v: 5 + Math.random() * 13,
-    }));
+    bird.y = H / 2;
+    if (on) stop(count());
   });
   scene(node, tick);
 }

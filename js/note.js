@@ -12,7 +12,7 @@
   const status = $(".after", root);
   const post = $(".post", root);
   const sky = $("#sky");
-  const base = "mailto:me@tylereich.com?subject=Need%20a%20guy";
+  const base = "mailto:me@tylereich.com?subject=Can%20you%20take%20a%20look%3F";
   const write = $(".write", note);
   const STARTS = {
     "a website": "I’ve got a rough idea for a website.",

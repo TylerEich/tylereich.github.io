@@ -1,6 +1,7 @@
 "use strict";
 /* ---------- rough idea, prototype, finished ----------
-   Sheets the size of the screen. Each new one unrolls over the last from a
+   Sheets the size of the screen, with the old work underneath. Each new one
+   unrolls over the last from a
    corner, with everything in the same place, so you watch the same thing get
    better. The last one stays put and leaves with the page, and its corner
    curls back on the way out. The side your finger is on lifts first, and
@@ -14,17 +15,18 @@ const Sheets = { lip: () => $("#sheets").getBoundingClientRect().bottom };
   const [, one, two, three] = all;
   const down = [one, two, three];
   sketchCard($(".hold", one));
-  $(".hold", two).append(orderCard(false));
-  $(".hold", three).append(orderCard(true));
+  $(".hold", two).append(trailCard(false));
+  $(".hold", three).append(trailCard(true));
+  markup($(".proto", two), two);
   all.forEach((sheet, i) => (sheet.style.zIndex = i + 1));
 
   let W = 0;
   let H = 0;
   // Where in the scroll each sheet comes down, and which corner it starts from.
   const TIMES = [
-    [0.04, 0.26],
-    [0.37, 0.59],
-    [0.7, 0.92],
+    [0.07, 0.27],
+    [0.38, 0.58],
+    [0.71, 0.92],
   ];
   const SIDES = [-1, 1, -1];
   // How far it leans, and which way. Without a finger, each keeps its own corner.

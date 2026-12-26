@@ -46,29 +46,6 @@ function heading(node) {
   else sheet.addEventListener("open", ink, { once: true });
 }
 
-// The last line starts in type and ends in his own hand.
-function yours() {
-  const node = $("#yours");
-  const size = sizeOf(node);
-  const text = "I’m your guy.";
-  const w = Hand.measure(text, size);
-  const holder = document.createElement("span");
-  const svg = canvas(holder, w, size * 1.3);
-  node.replaceChildren(make("span", "sr", text), holder);
-  node.classList.add("ready");
-  const strokes = letters(text, {
-    size,
-    x: -size * 0.06,
-    y: size * 0.88,
-    loose: 0.8,
-  });
-  if (Hand.still || node.dataset.inked) return void draw(svg, strokes);
-  Hand.seen(node, 0.9, () => {
-    node.dataset.inked = "1";
-    draw(svg, strokes, { at: 250, speed: size * 15, pause: 50 });
-  });
-}
-
 // Splits words into letters that can each do their own thing.
 function split(node) {
   const text = node.textContent.trim().replace(/\s+/g, " ");
@@ -155,21 +132,15 @@ new IntersectionObserver(
   { rootMargin: "600px 0px" },
 ).observe($("#last"));
 
-// Nothing jumps for people who asked for less motion, so don't tell them to tap.
-if (Hand.still) $(".kid").textContent = "I was a Rubik’s Cube kid.";
-
 document.fonts.ready.then(() => {
   writeText();
-  yours();
   $$(".typed").forEach(split);
   if (!Hand.still) press($("#open"));
   let width = 0;
   const lay = () => {
     if (innerWidth === width) return;
-    const first = !width;
     width = innerWidth;
-    $$("h2.pen").forEach(heading);
-    if (!first) yours();
+    $$("h2.pen, .say").forEach(heading);
   };
   lay();
   addEventListener("resize", lay);
