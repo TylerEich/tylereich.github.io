@@ -10,9 +10,9 @@ addEventListener("load", async () => {
     face("Radon", "radon", "font-weight:300 700"),
     face("Shantell Sans", "shantell", "size-adjust:93.9%"),
     face("Nothing You Could Do", "nothing", "size-adjust:95.4%"),
-    `#try{position:fixed;z-index:99;left:50%;top:14px;transform:translateX(-50%);color:#171a21;color-scheme:light;font:500 15px/1.2 system-ui,sans-serif;text-align:center}
+    `#try{position:fixed;z-index:99;left:12px;bottom:14px;color:#171a21;color-scheme:light;font:500 15px/1.2 system-ui,sans-serif;text-align:center;display:flex;flex-direction:column-reverse;align-items:flex-start}
     #try>button{padding:9px 18px;border-radius:99px;background:#fff;color:#171a21;box-shadow:0 0 0 1px #0002,0 4px 16px #0003;font:inherit;font-weight:600}
-    #try div{display:none;margin-top:8px;padding:12px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px #0002,0 12px 40px #0004;width:min(352px,calc(100vw - 24px))}
+    #try div{display:none;margin-bottom:8px;padding:12px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px #0002,0 12px 40px #0004;width:min(352px,calc(100vw - 24px))}
     #try.open div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
     #try b{grid-column:1/-1;margin-top:4px;color:#666b75;font-size:12px;font-weight:500;text-align:left}
     #try div button{min-height:46px;padding:5px;border-radius:10px;background:#f1f1ef;color:#171a21;line-height:1.05}
