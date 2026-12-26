@@ -194,7 +194,7 @@
         const x =
           W / 2 + side * Math.cos(t * 0.9) * (F / 2 - 12) * Math.cos(t * 0.13);
         const y = H * 0.27 + Math.sin(t * 1.8) * H * 0.15;
-        b.x = mix(W / 2 + side * (F / 2 - 8), x, a);
+        b.x = mix(W / 2 + side * (F / 2 - 24), x, a);
         b.y = b.t < 0 ? -10 : mix(-10, y, a);
         if (t > 2 && Math.random() < dt * (0.1 + wave * 0.03)) b.dive = 1;
       }
@@ -252,11 +252,13 @@
       );
       if (safe <= 0 || ((clock * 12) | 0) % 2) put(PLANE, ship.x, H - 12);
       const [left, right] = [Math.round((W - F) / 2), Math.round((W + F) / 2)];
-      number(score, left + 5, 5);
+      // The score sits beside the field when there's room.
+      const roomy = W - F > 60;
+      number(score, roomy ? left - 3 - 4 * `${score}`.length : left + 5, 5);
       // The life you just lost blinks before it goes.
       const lost = safe > 0.4 && lives < 3 && ((clock * 9) | 0) % 2 ? 1 : 0;
       for (let i = 0; i < lives + lost; i++)
-        pen.fillRect(right - 7 - i * 5, 5, 3, 5);
+        pen.fillRect(roomy ? right + 5 + i * 5 : right - 7 - i * 5, 5, 3, 5);
       if (F < W)
         for (let y = 3; y < H; y += 7)
           (pen.fillRect(left, y, 1, 1), pen.fillRect(right, y, 1, 1));
