@@ -7,7 +7,7 @@
 const q = new URLSearchParams(location.search);
 addEventListener("DOMContentLoaded", () => setTimeout(async () => {
   let html = await (await fetch("index.html")).text();
-  html = html.replace("<head>", `<head><base href="${location.href.replace(/[^/]*$/, "")}">`);
+  html = html.replace("<head>", `<head><base href="${location.href.replace(/[^/]*$/, "")}"><scr${""}ipt>addEventListener("error", (e) => { const p = parent.document.querySelector("p"); p.style.cssText = "font-size:14px;background:#fff;color:#c00;position:absolute;z-index:9"; p.textContent += " | " + (e.message || e.target.src) + " " + (e.filename || "").split("/").pop() + ":" + e.lineno; }, true)</scr${""}ipt>`);
   if (q.has("dark")) html = html.replace('<html lang="en"', '<html lang="en" data-theme="dark"');
   for (const at of (q.get("at") || "body").split(",")) {
     const f = document.createElement("iframe");
