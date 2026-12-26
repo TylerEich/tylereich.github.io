@@ -21,18 +21,21 @@
     shots.forEach((s, k) => (s.tabIndex = k === i ? 0 : -1));
     label.textContent = nameOf(shots[i]);
   }
+  /* You look down on the ring a little, so the far side shows over the top. The
+     pictures are printed on both sides: past edge-on, you see the other one. */
+  const TILT = 0.27;
   function place() {
-    const R = (wide / 2 / Math.tan(Math.PI / N)) * 1.1;
+    const R = (wide / 2 / Math.tan(Math.PI / N)) * 1.06;
     shots.forEach((shot, i) => {
       let off = wrap(i - pos.at);
       if (off > N / 2) off -= N;
       const a = off * STEP;
       const c = Math.cos(a);
-      // Round the back, nobody can see it.
-      shot.style.visibility = c < 0.12 ? "hidden" : "";
-      if (c < 0.12) return;
-      shot.style.transform = `translate3d(${(Math.sin(a) * R).toFixed(1)}px, 0, ${((c - 1) * R).toFixed(1)}px) rotateY(${((a * 180) / Math.PI).toFixed(2)}deg)`;
-      shot.style.setProperty("--dim", ((1 - c) * 0.8).toFixed(3));
+      const back = (1 - c) * R;
+      const turned = c < 0 ? a - Math.PI * Math.sign(a) : a;
+      shot.style.zIndex = Math.round(c * 50) + 50;
+      shot.style.transform = `translate3d(${(Math.sin(a) * R).toFixed(1)}px, ${(-back * TILT).toFixed(1)}px, ${(-back).toFixed(1)}px) rotateY(${((turned * 180) / Math.PI).toFixed(2)}deg)`;
+      shot.style.setProperty("--dim", ((1 - c) * 0.33).toFixed(3));
     });
     face(wrap(Math.round(pos.at)));
   }
@@ -47,6 +50,7 @@
     pos.at = -3.4;
     fit(ring, () => {
       wide = shots[0].offsetWidth;
+      ring.style.perspective = `${wide * 3.5}px`;
       place();
     });
     scene(ring, (dt) => {
