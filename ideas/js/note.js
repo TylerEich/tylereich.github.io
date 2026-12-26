@@ -81,7 +81,8 @@
     const last = all.length / N / 3 - 1;
     const count = D.tris.length / 3;
     const list = new Float32Array(count * 27);
-    const uv = D.points.map(([x, y]) => [(x / Math.SQRT2 + y / Math.SQRT2 + 1) / 2, (y / Math.SQRT2 - x / Math.SQRT2 + 1) / 2]);
+    // Turned so the words come out the right way up.
+    const uv = D.points.map(([x, y]) => [(1 - x / Math.SQRT2 - y / Math.SQRT2) / 2, (1 - y / Math.SQRT2 + x / Math.SQRT2) / 2]);
     const spots = Array.from({ length: N }, () => [0, 0, 0]);
     const g = (q, name) => smooth(part(q, ...D.times[name]));
     const tip = (p, s, c) => [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c];
@@ -92,14 +93,14 @@
     let wait = 0;
     let going = -1; // seconds since it began to open
     let bumped = false;
-    const FLAT = -135; // so the words come out the right way up
+    let inked = false;
 
     function pose(q) {
       const f = clamp(q * D.count + (q > 0.985 ? flap.at * 7 : 0), 0, last);
       const i = Math.min(last - 1, Math.floor(f));
       const k = f - i;
       const roll = Math.PI * (1 - smooth(part(q, 0, 0.5)));
-      const yaw = (mix(FLAT, -30, smooth(part(q, 0.02, 0.95))) * Math.PI) / 180;
+      const yaw = (mix(45, -30, smooth(part(q, 0.02, 0.95))) * Math.PI) / 180;
       const pitch = (mix(90, 15, smooth(part(q, 0, 0.55))) * Math.PI) / 180;
       const size = (W / 2) * mix(1, 1.18, smooth(part(q, 0.5, 1)));
       const [sr, cr, sy, cy, sp, cp] = [Math.sin(roll), Math.cos(roll), Math.sin(yaw), Math.cos(yaw), Math.sin(pitch), Math.cos(pitch)];
@@ -112,8 +113,8 @@
         let v = [0, 1, 2].map((c) => mix(all[o + c], all[o2 + c], k) / 10000);
         v = swivel(tip(v, sr, cr), sy, cy);
         v = tip([v[0], v[1] + down, v[2]], sp, cp);
-        spots[n][0] = (v[0] - 0.1 * flat) * size;
-        spots[n][1] = (v[1] - 0.1 * flat) * size + jump.at * 34;
+        spots[n][0] = (v[0] + 0.1 * flat) * size;
+        spots[n][1] = (v[1] + 0.1 * flat) * size + jump.at * 34;
         spots[n][2] = v[2] * size;
         low = Math.min(low, spots[n][1]);
       }
@@ -136,6 +137,10 @@
     function tick(dt) {
       if (open || !W) return false;
       bird.size(nest.clientWidth, nest.clientHeight);
+      if (!inked && strokes.length) {
+        ink(bird);
+        inked = true;
+      }
       const r = nest.getBoundingClientRect();
       const shown = r.top < innerHeight * 0.62 && r.bottom > 0;
       if (going < 0 && shown) {

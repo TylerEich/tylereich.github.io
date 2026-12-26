@@ -300,10 +300,10 @@
     const i = Math.min(Math.floor(h), spots.length - 2);
     const f = h - i;
     const [a, b] = [spots[i], spots[i + 1]];
-    const s = mix(a.s, b.s, smooth(clamp(f * 1.2)));
+    const s = mix(a.s, b.s, smooth(clamp(f * (i ? 1.2 : 2))));
     const float = mix(a.float, b.float, smooth(f));
     const up = (i ? b.s * 3.4 : 0) * 4 * f * (1 - f);
-    const x = mix(a.x, b.x, smooth(f));
+    const x = mix(a.x, b.x, smooth(clamp(f * (i ? 1 : 2)))); // out of the way of the words first
     const y = mix(a.y, b.y, mix(f, f * f, i ? 0.6 : 0.4)) - up + drift.at * float;
 
     const now = Math.round(h * 1000) / 1000;
