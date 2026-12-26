@@ -77,7 +77,7 @@ const inside = (opt) => {
   }, 700));
 };
 addEventListener("DOMContentLoaded", async () => {
-  let html = await (await fetch("index.html")).text();
+  let html = await (await fetch(new URLSearchParams(location.search).get("page") || "index.html")).text();
   if (q.has("dark")) html = html.replace('<html lang="en"', '<html lang="en" data-theme="dark"');
   const jobs = (q.get("do") || "").split(";").filter(Boolean).map((j) => { const [at, kind, sel, arg] = j.split(":"); return { at: +at, kind, sel, arg }; });
   const moments = (q.get("at") || "0").split(",").map(Number);
