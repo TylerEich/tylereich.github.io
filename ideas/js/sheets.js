@@ -4,7 +4,8 @@
    corner, with everything in the same place, so you watch the same thing get
    better. The last one stays put and leaves with the page, and its corner
    curls back on the way out. */
-const Sheets = { lip: () => -1e4 }; // how far down the last sheet reaches at x
+// How far down the screen the last sheet reaches at x.
+const Sheets = { lip: () => $("#sheets").getBoundingClientRect().bottom };
 {
   const root = $("#sheets");
   const stage = $(".stage", root);

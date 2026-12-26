@@ -115,7 +115,7 @@
   let wide = 16;
   function step(h, hit) {
     const b = body;
-    b.v[1] -= FALL * h;
+    b.v[1] = Math.max(-80, b.v[1] - FALL * h);
     for (let i = 0; i < 3; i++) b.at[i] += b.v[i] * h;
     b.m = times(spun(b.w.map((n) => n * h)), b.m);
     b.down += h;
@@ -304,7 +304,7 @@
     if (state === "hid") {
       const x = middle - swing;
       const y = (base - Sheets.lip(x * s)) / s / Math.cos(PITCH) + 3.4;
-      Object.assign(body, { at: [x, Math.max(HALF, y), 0], v: [2, 0, 0], w: [1.6, 0.6, -5], down: 1, still: 0, asleep: false });
+      Object.assign(body, { at: [x, clamp(y, HALF, base / s + 4), 0], v: [2, 0, 0], w: [1.6, 0.6, -5], down: 1, still: 0, asleep: false });
       queue.length = gone = 0;
       partly = null;
       if (was !== "hid" || mixed.length !== PLAN.length) again();
