@@ -460,7 +460,10 @@
           show();
         }),
       );
-    } else scene(ride, tick);
+    } else {
+      scene(ride, tick);
+      new ResizeObserver(wake).observe(ride); // its line may have moved
+    }
     const nudge = hint(grip, () => body.asleep && knock(0.9, body.at[0]));
     // Up it goes, away from the finger.
     const jump = (way, hard = 1) => {
