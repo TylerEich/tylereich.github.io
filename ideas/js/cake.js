@@ -1,3 +1,4 @@
+"use strict";
 /* ---------- the cake ----------
    One order, shown three ways: a pencil sketch, a plain prototype and the real
    thing. Change it in one and it changes in all of them. */

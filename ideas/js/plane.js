@@ -1,3 +1,4 @@
+"use strict";
 /* ---------- the note, and the plane ----------
    It flies in, unfolds and turns out to be a note. Sending it folds the same
    sheet along the same creases. Then your own email app opens. Nothing here

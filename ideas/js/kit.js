@@ -1,3 +1,4 @@
+"use strict";
 /* Shared bits: the pen's tools, a few helpers, springs, and one loop that only
    runs while something on screen is moving. */
 const { el, letters, line, poly, curve, box, ring, shade, tick, arrow, draw } = Hand;

@@ -1,3 +1,4 @@
+"use strict";
 /* ---------- rough idea, prototype, finished ----------
    Three sheets the size of the screen. Each new one unrolls over the last, with
    everything in the same place, so you watch the same thing get better. Then

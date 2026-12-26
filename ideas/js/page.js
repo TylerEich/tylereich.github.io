@@ -1,3 +1,4 @@
+"use strict";
 /* ---------- headings, margins and the opening ---------- */
 
 // Pencil notes and body handwriting are simply there.

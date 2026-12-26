@@ -1,3 +1,4 @@
+"use strict";
 /* ---------- one square of paper ----------
    The folds are penciled in first. Then the sheet folds along them. How it moves
    was worked out ahead of time by a small physics model, so the paper never

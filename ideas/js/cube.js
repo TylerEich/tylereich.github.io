@@ -1,3 +1,4 @@
+"use strict";
 /* ---------- a pencil cube ----------
    Mixed up when you get here. It solves itself. Tap it and it goes again. */
 {

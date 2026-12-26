@@ -1,3 +1,4 @@
+"use strict";
 /* ---------- what's under it ----------
    The finished page lifts off, corner first, and the parts that make it work
    come up under it. An order goes down through them. */

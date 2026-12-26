@@ -1,3 +1,4 @@
+"use strict";
 /* ---------- paper in three dimensions ----------
    A very small renderer: flat sheets, two sides, one light, and a soft shadow.
    Everything it draws is a list of triangles worked out each frame. */
