@@ -275,9 +275,6 @@
   function run(ms, step, done) {
     const start = performance.now();
     document.body.classList.add("flying");
-    box = Math.ceil(W * 1.6);
-    sky.style.width = sky.style.height = `${box}px`;
-    paper.size(box, box);
     (function next(now) {
       const t = clamp((now - start) / ms);
       step(t);
@@ -285,13 +282,23 @@
       else done();
     })(start);
   }
+  // The slow part, done as the finger goes down, so the first fold isn't late.
+  let set = false;
+  function getReady() {
+    box = Math.ceil(W * 1.6);
+    sky.style.width = sky.style.height = `${box}px`;
+    paper.size(box, box);
+    ink(paper);
+    set = true;
+  }
   const near = (a) => Math.atan2(Math.sin(a), Math.cos(a));
   function goOut() {
     if (busy) return;
     busy = true;
     drop.at = drop.to = drop.v = sway.at = sway.v = 0;
     lie();
-    ink(paper);
+    if (!set) getReady();
+    set = false;
     let opened = false;
     let frame = 0;
     const trail = $(".trail", root);
@@ -386,6 +393,7 @@
       },
     );
   }
+  send.addEventListener("pointerdown", () => paper && !busy && getReady());
   send.addEventListener("click", (event) => {
     if (!paper || event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
