@@ -321,7 +321,7 @@
     placed = true;
     if ((state === "home") !== (was === "home")) {
       flyer.classList.toggle("home", state === "home");
-      flyer.style.top = state === "home" ? `${P.bottom - ride.getBoundingClientRect().top}px` : "";
+      flyer.style.top = "";
       // The line comes up under it and carries it along.
       if (!body.asleep || state === "home") {
         const d = ((base - P.bottom) / s) * (state === "home" ? -1 : 1);
@@ -331,6 +331,11 @@
       carry = 1e4;
     }
     floor = state === "home" ? P.bottom : base;
+    if (state === "home") {
+      // Checked every time, because the line moves if the words above it do.
+      const top = `${(P.bottom - ride.getBoundingClientRect().top).toFixed(1)}px`;
+      if (flyer.style.top !== top) flyer.style.top = top;
+    }
 
     /* what each bounce does */
     const want = state === "home" ? 0 : Math.max(1, Math.round(PLAN.length * (1 - p)));
