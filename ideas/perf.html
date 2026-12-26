@@ -24,6 +24,7 @@ f.onload=async()=>{const w=f.contentWindow,d=w.document;let js=0;const real=w.re
  line("curl",await run(S+Q-H,S+Q,2500));
  line("cube",await run(S+Q,top("#contact",-300),4000));
  line("note",await run(top("#contact",-H),top("#contact",300),2500));
+ w.scrollTo({top:top("#game",-200),behavior:"instant"});await sleep(1500);line("waiting",await run(top("#game",-200),top("#game",-199),3000));d.querySelector("#game").onkeydown({key:"Enter",preventDefault(){}});line("game",await run(top("#game",-200),top("#game",-199),2200));
  w.scrollTo({top:top("#contact",300),behavior:"instant"});await sleep(900);
  const a=d.querySelector("#send");
  const p=new Promise(done=>{const g=[],j=[];let st,l;const go=(t)=>{if(st===undefined){st=l=t;js=0;return real(go)}g.push(t-l);j.push(js);js=0;l=t;t-st<2600?real(go):done([g,j])};real(go)});

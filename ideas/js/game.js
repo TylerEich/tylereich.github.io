@@ -105,11 +105,13 @@
     pen.scale(1 + press * 0.7, 1 - press);
     pen.translate(0, -h);
     // The sides you can see, each with its own light.
+    const edges = [];
     for (let e = 0; e < 4; e++) {
       const a = (e * Math.PI) / 2;
       const [u, v] = [Math.cos(a), Math.sin(a)];
       const out = to(u, v);
       if (out[0] * BACK[0] + out[1] * BACK[1] <= 0.01) continue;
+      edges.push([u, v]);
       const at = (along, deep) => {
         const [i, j] = to(u * h - v * along * h, v * h + u * along * h);
         return [i + BACK[0] * deep, j + BACK[1] * deep];
@@ -137,6 +139,12 @@
       quad(-1, 1, 0, 1);
     }
     pen.rotate(turn);
+    // Its rounded corners would show black where two sides meet.
+    pen.fillStyle = "#9b9994";
+    if (edges.length === 2) {
+      const [i, j] = [0, 1].map((k) => (edges[0][k] + edges[1][k]) * (h - 0.6));
+      pen.fillRect(i - 0.6, j - 0.6, 1.2, 1.2);
+    }
     pen.fillStyle = PLASTIC;
     pen.beginPath();
     pen.roundRect(-h, -h, S, S, 1.1);
@@ -413,6 +421,7 @@
   }
   const count = () => {
     const bugs = score === 1 ? "One bug" : `${score} bugs`;
+    if (flats && flats === score) return `${bugs} squished.`;
     if (flats) return `${bugs}, ${flats} squished.`;
     if (!sides) return `${bugs}.`;
     return `${bugs}, ${sides === 1 ? "one side" : `${sides} sides`} solved.`;
