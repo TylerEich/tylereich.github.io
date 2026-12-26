@@ -150,7 +150,7 @@ function paintHouse(svg) {
     [106, 152],
     [150, 148],
     [284, 158],
-    [205, 92],
+    [284, 82],
   ].map(([x, y], i) => dot("a-snow winter", x, y, 1.1 + (i % 3) * 0.4));
   shape("a-far", "M0 158Q46 122 104 144T214 130T300 146V226H0Z");
   shape("a-near", "M0 178Q80 156 168 172T300 166V226H0Z");

@@ -531,7 +531,7 @@ h1 i {
 }
 .tell .margin {
   margin-top: calc(2 * var(--d));
-  max-width: 250px;
+  max-width: 320px;
   transform: rotate(-3deg);
 }
 /* the cards: a prototype, and what it turned into */
