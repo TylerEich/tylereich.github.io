@@ -254,9 +254,9 @@
       tall: 7,
       from: 12,
       color: "#7ddb6a",
-      y: (t) => Math.abs(Math.sin(t * 3.3)) * 13,
+      y: (t) => Math.abs(Math.sin(t * 3.3)) * high() * 0.32,
       draw(t) {
-        const up = this.y(t) / 13;
+        const up = this.y(t) / (high() * 0.32);
         const kick = mix(0, 3.4, up);
         line(
           1.2,
@@ -302,7 +302,7 @@
       tall: 8,
       from: 17,
       color: "#f3c24b",
-      y: (t) => 17 + Math.sin(t * 2.6) * 6,
+      y: (t) => high() * (0.42 + Math.sin(t * 2.6) * 0.15),
       draw(t) {
         const beat = Math.sin(t * 60) * 0.5;
         oval("#dbe6f2", 7.4, -8 + beat, 1.9, 3, 0.4 + beat);
@@ -453,7 +453,7 @@
     put(kind, x);
     made++;
     plain++;
-    next = KINDS[kind].wide + speed * (RISE + 0.75 + Math.random() * 0.9);
+    next = KINDS[kind].wide + speed * (RISE + 0.95 + Math.random() * 0.8);
   }
   /* A crowd too long to hop, and platforms over it. The first is low enough
      for one hop. Later there are two or three, with a gap to hop between. */
