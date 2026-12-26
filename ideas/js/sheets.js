@@ -49,6 +49,7 @@
   const pen = art.getContext?.("2d");
   const curl = new Spring(0, 240, 32);
   let clean = true;
+  let first = true;
   function wipe() {
     if (clean) return;
     pen.setTransform(1, 0, 0, 1, 0, 0);
@@ -157,6 +158,13 @@
     H = stage.clientHeight;
     const p = through(root, H);
     place.forEach((s, i) => (s.to = part(p, ...TIMES[i])));
+    const gone = clamp((H - root.getBoundingClientRect().bottom) / H);
+    if (first) {
+      // Coming in from further down the page: it's all in place already.
+      first = false;
+      place.forEach((s) => (s.at = s.to));
+      curl.at = gone;
+    }
     let moving = place.map((s) => s.tick(dt)).some(Boolean);
     const [a, b, c] = place.map((s) => clamp(s.at));
     lay(one, rolls[0], a);
@@ -169,7 +177,6 @@
       // Whatever is completely covered is gone, so nothing shows through the curl.
       if (i < 3) sheet.classList.toggle("under", place[i].at >= 0.999);
     });
-    const gone = clamp((H - root.getBoundingClientRect().bottom) / H);
     curl.to = c >= 0.999 ? smooth(part(p, 0.93, 1)) * 0.075 + gone * 0.925 : 0;
     moving = curl.tick(dt) || moving;
     if (c >= 0.999) bend(clamp(curl.at));

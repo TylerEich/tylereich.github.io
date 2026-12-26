@@ -142,7 +142,8 @@
     // Where we're looking from, in the cube's own terms, to know what covers what.
     const eye = [m[2][0] * EYE, m[2][1] * EYE, m[2][2] * EYE];
     const far = (b) => {
-      const q = b.at.map((v) => v * (1 + pop));
+      let q = b.at.map((v) => v * (1 + pop));
+      if (partly && b.at[partly.axis] === partly.layer) q = turn(q, partly.axis, partly.angle);
       return Math.hypot(q[0] - eye[0], q[1] - eye[1], q[2] - eye[2]);
     };
     const slab = (b) => {
