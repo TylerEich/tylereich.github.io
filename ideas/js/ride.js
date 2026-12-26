@@ -292,8 +292,9 @@
     /* how far along */
     const far = P.bottom - edge - base * 0.34;
     const p = clamp(1 - (P.bottom - base) / Math.max(1, far));
-    const swing = Math.min(W * 0.25, 250) / s;
-    const track = mix(wide * 0.5 - swing * Math.cos(p * 8.6), seat, smooth(part(p, 0.74, 1)));
+    const swing = Math.min(W * 0.2, 230) / s;
+    const middle = wide * 0.58;
+    const track = mix(middle - swing * Math.cos(p * 8.6), seat, smooth(part(p, 0.74, 1)));
 
     /* which floor it's on */
     const was = state;
@@ -301,7 +302,7 @@
     else if (P.bottom <= base) state = "home";
     else if (state !== "hid" || edge < base * 0.66) state = "road";
     if (state === "hid") {
-      const x = wide * 0.5 - swing;
+      const x = middle - swing;
       const y = (base - Sheets.lip(x * s)) / s / Math.cos(PITCH) + 3.4;
       Object.assign(body, { at: [x, Math.max(HALF, y), 0], v: [2, 0, 0], w: [1.6, 0.6, -5], down: 1, still: 0, asleep: false });
       queue.length = gone = 0;
