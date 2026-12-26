@@ -262,7 +262,7 @@
      hid: up under the last sheet. road: the floor is the bottom of the screen.
      home: the floor is the line at the top of the contact section. */
   const PITCH = 0.36;
-  const DEEP = (HALF * Math.cos(PITCH) + 2.05 * Math.sin(PITCH)) * 1.1; // from its middle to the floor, as it looks
+  const DEEP = (HALF * Math.cos(PITCH) + 2.05 * Math.sin(PITCH)) * 1.17; // from its middle to the floor, as it looks
   const pop = new Spring(0, 190, 11);
   let state = "hid";
   let base = 0; // where the bottom of the screen is

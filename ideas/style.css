@@ -1043,12 +1043,12 @@ h1 i {
     display: none;
   }
   .last {
-    grid-template-columns: minmax(0, 1fr) 96px;
+    grid-template-columns: minmax(0, 1fr) clamp(92px, 24.5vw, 152px);
     gap: 0;
     margin-bottom: calc(2 * var(--d));
   }
   .last .perch {
-    width: 96px;
+    width: 100%;
   }
   .crane {
     top: -60px;
