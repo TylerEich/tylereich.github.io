@@ -1,30 +1,23 @@
 # Repository guidelines
 
-One page, no framework and no build step.
+One page, no framework, no libraries and no build step.
 
-- `index.html`: the page. `style.css`: all styles. `js/site.js`: the working time clock and the one drawing.
-- `img/`: app screens. Use sample data or public store screenshots only, never a real person's details.
-- `scripts/og.html`: source of the share image, `og.png`. Run `node scripts/render-og.mjs` (needs Playwright), then update `?v=` on `og:image` in `index.html`.
-- After changing `style.css` or `js/site.js`, run `npm run stamp` so browsers skip cached copies.
-- Format with `npm run format` (Prettier).
+- `index.html`: the page. `style.css`: all styles.
+- `js/`: one file per piece. `kit.js` has the shared helpers, `hand.js` the pen, `sheets.js` the unrolling sheets, `ride.js` the cube, `note.js` the crane, note and plane, and `game.js` the game, which loads near the bottom.
+- `js/crane-data.js` is made by `node scripts/crane.mjs`. `js/letters.js` is a pen font under the SIL Open Font License, so keep its header.
+- `scripts/og.html`: source of the share image, `og.png`. Run `node scripts/render-og.mjs` (needs Playwright).
+- After any change: `npm run format`, then `npm run stamp`, so browsers skip cached copies.
 
 ## Voice
 
-Plain and short, the way one person talks to another. Say what a thing does,
-not how good it is. No testimonials or numbers that aren't real.
+Plain and short, the way one person talks to another, for people who run a
+small business. No jargon. No testimonials or numbers that aren't real.
 
-## Look
+## What the page has to do
 
-Quiet, so the work stands out. The page is ink on paper, and the only strong
-color comes from the projects: each sits on one ground color taken from its app.
-
-- Libre Franklin throughout. Colors and spacing are variables at the top of `style.css`.
-- Show working software before a picture, and a picture before a claim. No decoration that isn't one of these.
-- One animation: the drawing of a change in `#log`. Text never waits for it, and with reduced motion it is already drawn.
-
-## The time clock
-
-A small copy of Business Time Tracker's real screens. `people` in `js/site.js`
-is the only state, and both screens are drawn from it. `--k` in `style.css` is
-one pixel of the real app, so sizes match its screens at any width. If the real
-app's screens change, change these too.
+- It works for someone who only scrolls. Everything to poke at is extra.
+- Text never waits for an animation, and nothing holds the page in place after the sheets.
+- With reduced motion on, everything is already in its final state.
+- Up and down on the cube scrolls the page.
+- The cube is solved when it lands at contact, however it got there.
+- The game's alien and ship are original. Keep them that way.

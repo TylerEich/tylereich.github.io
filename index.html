@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tyler Eich · Software for small businesses</title>
+    <title>Tyler Eich · Websites and apps for small businesses</title>
     <meta
       name="description"
-      content="Tyler Eich builds apps and websites for small businesses, on his own, from the first sketch to looking after it."
+      content="Tyler Eich builds websites and apps for small businesses, from rough idea to finished product."
     />
     <meta name="color-scheme" content="light dark" />
     <meta
@@ -16,18 +16,18 @@
     />
     <meta
       name="theme-color"
-      content="#101317"
+      content="#0f1114"
       media="(prefers-color-scheme: dark)"
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://tylereich.com/" />
     <meta
       property="og:title"
-      content="Tyler Eich · Good software from one guy"
+      content="Tyler Eich · From rough idea to finished product"
     />
     <meta
       property="og:description"
-      content="Apps and websites for small businesses, built and looked after by one person."
+      content="Websites and apps for small businesses. Need a guy? I’m your guy."
     />
     <meta
       property="og:image"
@@ -35,7 +35,7 @@
     />
     <meta
       property="og:image:alt"
-      content="Tyler Eich. Good software from one guy."
+      content="Tyler Eich. From rough idea to finished product."
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -48,8 +48,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="style.css?v=4fe69848" />
-    <script src="js/site.js?v=562ec214" defer></script>
+    <link rel="stylesheet" href="style.css?v=845ac1fd" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -58,443 +57,283 @@
         "url": "https://tylereich.com/",
         "email": "mailto:me@tylereich.com",
         "jobTitle": "Freelance Developer",
-        "knowsAbout": [
-          "Websites",
-          "React Native",
-          "React",
-          "Angular",
-          "TypeScript",
-          "C#",
-          "ASP.NET",
-          "SQL",
-          "Azure"
-        ],
         "sameAs": ["https://github.com/TylerEich"]
       }
     </script>
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <script src="js/letters.js?v=99734b3b" defer></script>
+    <script src="js/hand.js?v=e8fb85d6" defer></script>
+    <script src="js/kit.js?v=c48bd37c" defer></script>
+    <script src="js/cake.js?v=ba7d4279" defer></script>
+    <script src="js/sheets.js?v=7973d826" defer></script>
+    <script src="js/ride.js?v=91be3358" defer></script>
+    <script src="js/paper.js?v=d13e3081" defer></script>
+    <script src="js/crane-data.js?v=9610908c" defer></script>
+    <script src="js/note.js?v=24780c24" defer></script>
+    <script src="js/page.js?v=713470cd" defer></script>
+    <noscript>
+      <style>
+        #sheets,
+        .stage {
+          height: auto;
+          position: relative;
+        }
+        .sheet {
+          position: relative;
+          min-height: 640px;
+        }
+        #details {
+          margin-top: 0;
+          padding-top: 96px;
+        }
+        .flyer {
+          display: none;
+        }
+      </style>
+    </noscript>
   </head>
-  <body>
-    <a class="skip" href="#work">Skip to my work</a>
-    <header class="wrap top">
-      <a class="name" href="#top">Tyler Eich</a>
-      <nav aria-label="Main">
-        <a href="#work">Work</a>
-        <a href="#how">How I work</a>
-        <a href="#contact">Contact</a>
-      </nav>
-    </header>
-
-    <main id="top">
-      <section class="wrap intro">
-        <h1>Good software from one guy.</h1>
-        <p class="lede">
-          I build apps and websites for small businesses. I design it, write it
-          and look after it, so you only ever have one person to call.
-        </p>
-      </section>
-
-      <article class="wrap project" id="work" aria-labelledby="h-clock">
-        <div class="about">
-          <h2 id="h-clock">Business Time Tracker</h2>
-          <div>
-            <p>
-              A time clock for small shops. People clock in on a tablet by the
-              door, and the office has their hours right away. This is a small
-              working copy. <b>Go ahead and clock&nbsp;in.</b>
-            </p>
-          </div>
-        </div>
-
-        <div class="ground blue clockdemo" id="clock">
-          <figure class="door">
-            <div class="tablet">
-              <div class="screen" id="kiosk" tabindex="-1" data-view="pad">
-                <div class="bar">
-                  <span class="mark"
-                    ><svg viewBox="0 0 34 34" aria-hidden="true">
-                      <rect width="34" height="34" rx="7" fill="#1d4ed8" />
-                      <circle
-                        cx="17"
-                        cy="17"
-                        r="9.5"
-                        fill="none"
-                        stroke="#fff"
-                        stroke-width="2.6"
-                      />
-                      <path
-                        d="M17 11.5V17l4 2.4"
-                        fill="none"
-                        stroke="#fff"
-                        stroke-width="2.6"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      /></svg
-                    >Time clock</span
-                  >
-                  <time data-now></time>
-                </div>
-
-                <div class="view pad">
-                  <p class="ask" id="ask">Enter your code</p>
-                  <div class="dots" aria-hidden="true">
-                    <i></i><i></i><i></i><i></i>
-                  </div>
-                  <div class="keys" role="group" aria-labelledby="ask">
-                    <button type="button">1</button
-                    ><button type="button">2</button
-                    ><button type="button">3</button>
-                    <button type="button">4</button
-                    ><button type="button">5</button
-                    ><button type="button">6</button>
-                    <button type="button">7</button
-                    ><button type="button">8</button
-                    ><button type="button">9</button>
-                    <button type="button" class="small" data-key="clear">
-                      Clear</button
-                    ><button type="button">0</button
-                    ><button
-                      type="button"
-                      class="small"
-                      data-key="back"
-                      aria-label="Delete"
-                    >
-                      <svg viewBox="0 0 26 18" aria-hidden="true">
-                        <path
-                          d="M8 1h15a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8L1 9zM12 5.5l7 7m0-7l-7 7"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2.2"
-                          stroke-linejoin="round"
-                        />
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-
-                <div class="view person">
-                  <p class="who">Marcus Bell</p>
-                  <p class="state"><b></b><span></span></p>
-                  <button type="button" class="go in" data-to="in">
-                    <b>Clock in</b><span>Start working</span>
-                  </button>
-                  <button type="button" class="go out" data-to="out">
-                    <b>Clock out</b><span>Done for the day</span>
-                  </button>
-                  <button type="button" class="go lunch" data-to="lunch">
-                    <b>Start lunch</b><span>Coming back later today</span>
-                  </button>
-                  <button type="button" class="quiet" data-to="cancel">
-                    Not you? Cancel
-                  </button>
-                </div>
-
-                <div class="view done">
-                  <p class="note">
-                    <span>Marcus, you are</span><b></b><span></span>
-                  </p>
-                </div>
-              </div>
-            </div>
-            <figcaption id="hint" aria-live="polite">
-              The code is 1234.
-            </figcaption>
-          </figure>
-
-          <figure class="office">
-            <div class="window">
-              <div class="bar">
-                <span class="mark"
-                  ><svg viewBox="0 0 34 34" aria-hidden="true">
-                    <rect width="34" height="34" rx="7" fill="#1d4ed8" />
-                    <circle
-                      cx="17"
-                      cy="17"
-                      r="9.5"
-                      fill="none"
-                      stroke="#fff"
-                      stroke-width="2.6"
-                    />
-                    <path
-                      d="M17 11.5V17l4 2.4"
-                      fill="none"
-                      stroke="#fff"
-                      stroke-width="2.6"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    /></svg
-                  >Timesheets</span
+  <body id="top">
+    <main>
+      <div id="sheets">
+        <div class="stage">
+          <section class="sheet s0" aria-labelledby="open">
+            <div class="page plan">
+              <header>
+                <a href="#top">Tyler Eich</a>
+                <a href="#contact">Say hi</a>
+              </header>
+              <h1 id="open">
+                <span class="row thin"><span>From rough idea</span></span>
+                <span class="row thick"
+                  ><span>to finished <i>product.</i></span></span
                 >
+              </h1>
+              <div class="foot">
+                <p>
+                  I’m Tyler. I build websites and apps for small businesses. If
+                  you’ve got a problem and a computer can solve it, I can help
+                  you get there.
+                </p>
+                <p class="cue">It starts with a sketch.</p>
               </div>
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Employee</th>
-                    <th scope="col">Today</th>
-                    <th scope="col">This week</th>
-                  </tr>
-                </thead>
-                <tbody id="sheet">
-                  <tr>
-                    <th scope="row">Jenna Ortiz<small></small></th>
-                    <td></td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Kevin Shaw<small></small></th>
-                    <td></td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Luis Romero<small></small></th>
-                    <td></td>
-                    <td></td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Marcus Bell<small></small></th>
-                    <td></td>
-                    <td></td>
-                  </tr>
-                </tbody>
-              </table>
             </div>
-            <figcaption>What the office sees</figcaption>
-          </figure>
+          </section>
+          <article class="sheet s1 paper">
+            <div class="page lay">
+              <div class="tell">
+                <h2 class="pen">You bring a rough idea.</h2>
+                <p>
+                  A sketch, a photo of a napkin, a complaint. Whatever you’ve
+                  got.
+                </p>
+              </div>
+              <div class="hold"></div>
+            </div>
+          </article>
+          <article class="sheet s2">
+            <div class="page lay">
+              <div class="tell">
+                <h2 class="pen">We try it out together.</h2>
+                <p>
+                  I’ll put together a plain version that works. You tap around
+                  and tell me if it’s what you want.
+                </p>
+                <p class="hand margin">
+                  nobody counts tiers. ask how many people!
+                </p>
+              </div>
+              <div class="hold"></div>
+            </div>
+          </article>
+          <article class="sheet s3">
+            <div class="page lay">
+              <div class="tell">
+                <h2>You get the finished thing.</h2>
+                <p>
+                  It’s clean, it’s simple, and it looks like your business. Your
+                  customers won’t need instructions.
+                </p>
+              </div>
+              <div class="hold"></div>
+            </div>
+          </article>
+          <canvas class="curl" aria-hidden="true"></canvas>
         </div>
+      </div>
 
-        <dl class="facts">
-          <div>
-            <dt>For the crew</dt>
-            <dd>
-              Punch in with a four-digit code. Ask for time off from your own
-              phone.
-            </dd>
+      <div id="ride">
+        <section id="details">
+          <div class="page duo">
+            <div>
+              <h2>
+                <span class="thin">I’ll handle the technical details.</span>
+                <span class="thick">You focus on your business.</span>
+              </h2>
+              <p>
+                Give me a messy problem and I’ll keep turning it until it works
+                out.
+              </p>
+              <p class="hand margin kid">
+                I was a Rubik’s Cube kid. go ahead, give it a tap.
+              </p>
+            </div>
+            <div class="mind">
+              <h3>What I care about</h3>
+              <ul>
+                <li>Checking the idea first</li>
+                <li>Getting there quickly</li>
+                <li>Letting the computer do the chores</li>
+                <li>Keeping it clean and simple</li>
+                <li>Making your business look good</li>
+              </ul>
+            </div>
           </div>
-          <div>
-            <dt>For the office</dt>
-            <dd>
-              Approve days off, fix a missed punch, close out the week and
-              download it as a spreadsheet.
-            </dd>
-          </div>
-          <div>
-            <dt>My part</dt>
-            <dd>
-              All of it.
-              <a
-                href="mailto:me@tylereich.com?subject=Business%20Time%20Tracker"
-                >Ask me about it</a
-              >
-            </dd>
-          </div>
-        </dl>
-      </article>
+        </section>
 
-      <article class="wrap project" aria-labelledby="h-trails">
-        <div class="ground green trails">
-          <div class="about">
-            <h2 id="h-trails">Fort Wayne Trails</h2>
-            <p>
-              A free map of the trails and bike routes around Fort Wayne. Tap a
-              trail to see its name, how long it is and how far away it starts.
-            </p>
-            <p>
-              I work on it with another developer. We build it for iPhone and
-              Android from the same code, and we look after it.
-            </p>
-            <p class="links">
-              <a
-                href="https://apps.apple.com/us/app/fort-wayne-trails/id6462937464"
-                >App Store</a
-              >
-              <a
-                href="https://play.google.com/store/apps/details?id=org.fwtrails.FortWayneTrails"
-                >Google Play</a
-              >
-            </p>
+        <section id="work">
+          <div class="page">
+            <h2>A few things I’ve built</h2>
+            <article class="ledge">
+              <div class="photo clock" aria-hidden="true">
+                <b>7:58</b><i>Clock in</i>
+              </div>
+              <div>
+                <h3>Business Time Tracker</h3>
+                <p>
+                  A time clock for small crews. They punch in on a tablet, and
+                  the office gets a timesheet that adds up.
+                </p>
+                <p>
+                  <a
+                    href="mailto:me@tylereich.com?subject=Business%20Time%20Tracker"
+                    >Ask me about it</a
+                  >
+                </p>
+              </div>
+            </article>
+            <article class="ledge">
+              <div class="photo">
+                <img
+                  src="img/trails-map.webp"
+                  width="720"
+                  height="1426"
+                  loading="lazy"
+                  alt="A map in the Fort Wayne Trails app with trails drawn in color."
+                />
+              </div>
+              <div>
+                <h3>Fort Wayne Trails</h3>
+                <p>
+                  A free map of the trails around Fort Wayne. Another developer
+                  and I build it and look after it.
+                </p>
+                <p>
+                  <a
+                    href="https://apps.apple.com/us/app/fort-wayne-trails/id6462937464"
+                    >App Store</a
+                  >
+                  <a
+                    href="https://play.google.com/store/apps/details?id=org.fwtrails.FortWayneTrails"
+                    >Google Play</a
+                  >
+                </p>
+              </div>
+            </article>
+            <article class="ledge">
+              <div class="photo sites" aria-hidden="true">
+                <i></i><i></i><i></i>
+              </div>
+              <div>
+                <h3>Plenty of websites</h3>
+                <p>
+                  I used to build them for a living, for small businesses like
+                  Peña Mechanical and Gasoline Equipment. Most of them run their
+                  own now.
+                </p>
+              </div>
+            </article>
+            <!-- What got Tyler into building things can go here, in his words. -->
           </div>
-          <div class="phone">
-            <img
-              src="img/trails-map.webp"
-              width="720"
-              height="1426"
-              loading="lazy"
-              alt="Fort Wayne Trails on a phone: a map with trails drawn in color, and a card for the Bass Trail from Hadley Road to Scott Road."
-            />
+        </section>
+
+        <section class="paper" id="contact">
+          <div class="page">
+            <div class="ledge last">
+              <h2 class="big">
+                <span>Need a guy?</span>
+                <span id="yours" class="pen">I’m your guy.</span>
+              </h2>
+              <div class="perch"></div>
+            </div>
+            <div class="duo">
+              <div>
+                <p>
+                  Tell me what’s bugging you. A few sentences is plenty. I’ll
+                  tell you if I can help, what it’ll take and when I can get to
+                  it.
+                </p>
+                <p class="mail">
+                  <a href="mailto:me@tylereich.com?subject=Need%20a%20guy"
+                    >me@tylereich.com</a
+                  >
+                </p>
+                <p class="after hand" aria-live="polite"></p>
+              </div>
+              <div class="post">
+                <div class="trail" aria-hidden="true"></div>
+                <div class="note paper">
+                  <p class="sr"></p>
+                  <div class="words"></div>
+                </div>
+                <div class="crane" aria-hidden="true">
+                  <canvas class="soft"></canvas><canvas class="face3"></canvas>
+                </div>
+                <div
+                  class="about"
+                  role="group"
+                  aria-label="What it’s about"
+                ></div>
+                <a
+                  id="send"
+                  href="mailto:me@tylereich.com?subject=Need%20a%20guy"
+                  >Fold it and send it</a
+                >
+                <p class="small">
+                  Opens your email app. Nothing goes out until you press send
+                  there.
+                </p>
+              </div>
+            </div>
           </div>
+        </section>
+
+        <div class="flyer">
+          <div class="shade" aria-hidden="true"></div>
+          <canvas aria-hidden="true"></canvas>
+          <button
+            type="button"
+            id="cube"
+            aria-label="A puzzle cube. Press it, or use the arrow keys, to make it jump."
+          ></button>
         </div>
-      </article>
-
-      <section class="wrap how" id="how" aria-labelledby="h-how">
-        <div class="say">
-          <h2 id="h-how">How one person gets this much done</h2>
-          <p>
-            I use AI agents. I plan the work, they each take a piece of it at
-            the same time, and I look it all over before it goes anywhere.
-          </p>
-          <p>
-            The rest is automated. Every change gets the same tests and goes out
-            the same way, so I can move fast and still catch my mistakes.
-          </p>
-        </div>
-        <figure>
-          <figcaption>What one change looks like</figcaption>
-          <div class="log" id="log">
-            <svg
-              width="64"
-              height="480"
-              viewBox="0 0 64 480"
-              fill="none"
-              aria-hidden="true"
-            >
-              <g class="lines">
-                <path
-                  class="a"
-                  style="--at: 0.1s; --for: 0.6s"
-                  pathLength="1"
-                  d="M8 24C8 48 24 48 24 72V168C24 196 8 192 8 216"
-                />
-                <path
-                  class="a"
-                  style="--at: 0.2s; --for: 0.7s"
-                  pathLength="1"
-                  d="M8 24C8 56 40 56 40 88V168C40 198 8 190 8 216"
-                />
-                <path
-                  class="a"
-                  style="--at: 0.3s; --for: 0.8s"
-                  pathLength="1"
-                  d="M8 24C8 64 56 64 56 104V168C56 200 8 188 8 216"
-                />
-                <path
-                  class="a"
-                  style="--at: 1.2s; --for: 0.5s"
-                  pathLength="1"
-                  d="M8 216C8 240 24 240 24 264C24 288 8 288 8 312"
-                />
-                <path
-                  class="m"
-                  style="--at: 0s; --for: 2.4s"
-                  pathLength="1"
-                  d="M8 24V456"
-                />
-              </g>
-              <g class="nodes">
-                <circle class="m" style="--at: 0s" cx="8" cy="24" r="5" />
-                <circle class="a" style="--at: 0.3s" cx="24" cy="72" r="5" />
-                <circle class="a" style="--at: 0.5s" cx="40" cy="120" r="5" />
-                <circle class="a" style="--at: 0.8s" cx="56" cy="168" r="5" />
-                <circle class="m" style="--at: 1.1s" cx="8" cy="216" r="5" />
-                <circle class="a" style="--at: 1.4s" cx="24" cy="264" r="5" />
-                <circle class="m" style="--at: 1.7s" cx="8" cy="312" r="5" />
-                <circle class="o" style="--at: 1.9s" cx="8" cy="360" r="4.5" />
-                <circle class="o" style="--at: 2.1s" cx="8" cy="408" r="4.5" />
-                <circle class="o" style="--at: 2.3s" cx="8" cy="456" r="4.5" />
-              </g>
-            </svg>
-            <ol>
-              <li>Plan time off by the hour<span>Me</span></li>
-              <li>Request form for phones<span>Agent</span></li>
-              <li>Approvals for the office<span>Agent</span></li>
-              <li>Tests for both<span>Agent</span></li>
-              <li>Send the form back<span>Me</span></li>
-              <li>Fix the form<span>Agent</span></li>
-              <li>Approve it<span>Me</span></li>
-              <li>Run every test<span>Automatic</span></li>
-              <li>Update the website<span>Automatic</span></li>
-              <li>Send it to the stores<span>Automatic</span></li>
-            </ol>
-          </div>
-        </figure>
-      </section>
-
-      <section class="wrap split" aria-labelledby="h-help">
-        <h2 id="h-help">What I can help with</h2>
-        <dl class="rows">
-          <div>
-            <dt>Websites</dt>
-            <dd>
-              I’ve built them for
-              <a href="https://penamechanical.com/">Peña Mechanical</a>,
-              <a href="https://gasolineequipment.com/">Gasoline Equipment</a>
-              and CR Carpet.
-            </dd>
-          </div>
-          <div>
-            <dt>Apps</dt>
-            <dd>
-              iPhone, Android and the web. I can get it into the stores, too.
-            </dd>
-          </div>
-          <div>
-            <dt>Projects that got stuck</dt>
-            <dd>
-              If your developer moved on, I’ll look at what’s there and tell you
-              what it needs.
-            </dd>
-          </div>
-          <div>
-            <dt>Something broken</dt>
-            <dd>
-              I’ll find it, fix it and tell you what happened in plain English.
-            </dd>
-          </div>
-          <div>
-            <dt>Busywork</dt>
-            <dd>
-              If somebody types the same numbers in twice every week, a computer
-              can probably do it.
-            </dd>
-          </div>
-        </dl>
-      </section>
-
-      <section class="wrap split" aria-labelledby="h-with">
-        <h2 id="h-with">What I work with</h2>
-        <dl class="rows">
-          <div>
-            <dt>Screens</dt>
-            <dd>React Native, React, Angular, TypeScript</dd>
-          </div>
-          <div>
-            <dt>Servers</dt>
-            <dd>C#, ASP.NET</dd>
-          </div>
-          <div>
-            <dt>Data</dt>
-            <dd>SQL, Azure</dd>
-          </div>
-          <div>
-            <dt>Automation</dt>
-            <dd>AI agents, automated tests, web and app store releases</dd>
-          </div>
-        </dl>
-      </section>
-
-      <section class="wrap contact" id="contact" aria-labelledby="h-contact">
-        <h2 id="h-contact">Need a guy? I’m your guy.</h2>
-        <p class="lede">
-          Tell me what’s going on. A few sentences is plenty. I’ll tell you if I
-          can help, what it’ll take and when I can get to it.
-        </p>
-        <a class="mail" href="mailto:me@tylereich.com?subject=Need%20a%20guy"
-          >me@tylereich.com</a
-        >
-        <p class="fine">
-          I’ve built software for a living for more than ten years. It’s still
-          my day job, so I take on a few projects at a time and see them
-          through.
-        </p>
-      </section>
+      </div>
     </main>
 
-    <footer class="wrap">
-      <p>© 2026 Tyler Eich LLC</p>
-      <p>
-        <span id="weight">No framework and no tracking on this page.</span>
-        <a href="https://github.com/TylerEich/tylereich.github.io"
-          >See the code</a
-        >
-      </p>
+    <footer id="last" data-game="js/game.js?v=75db3e8a">
+      <div class="page">
+        <p id="said" aria-live="polite">There’s always one more bug.</p>
+        <button type="button" id="quit" hidden>Done</button>
+      </div>
+      <canvas
+        id="game"
+        tabindex="0"
+        role="button"
+        aria-label="A small alien. Press Enter to play a short space game with the arrow keys."
+      ></canvas>
+      <p class="page fine">© 2026 Tyler Eich LLC</p>
     </footer>
+    <canvas id="sky" aria-hidden="true"></canvas>
   </body>
 </html>
