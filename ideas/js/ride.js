@@ -295,7 +295,7 @@
     const spots = [{ x: S.left + S.width / 2 - D.left, y: S.top + S.height / 2 - D.top, s: Math.min(S.width * 0.96, S.height) / 5.1, float: 1 }];
     R.forEach((r) => {
       const s = r.width / 4.3;
-      spots.push({ x: r.left + r.width / 2 - D.left, y: r.bottom - D.top - s * (1.5 * Math.cos(pitchNear) + 2.05 * Math.sin(pitchNear)) + s * 0.34, s, float: 0 });
+      spots.push({ x: r.left + r.width / 2 - D.left, y: r.bottom - D.top - s * (1.5 * Math.cos(pitchNear) + 2.05 * Math.sin(pitchNear)) * 1.1 + 5, s, float: 0 });
     });
     const i = Math.min(Math.floor(h), spots.length - 2);
     const f = h - i;
@@ -333,8 +333,10 @@
     // While it's being solved it slowly goes once around.
     m = times(m, about(...TILT, Math.PI * 2 * smooth(part(p, 0.12, 0.97))));
     m = times(handled(), times(about(0, 0, 1, rock.at * 0.09), m));
-    const high = clamp((spots[i + 1].y - y) / (b.s * 5));
-    render(m, s, Math.max(-0.05, pop.at), float > 0.5 ? { y: s * 2.75 - drift.at * 0.6, near: 0.36 * smooth(clamp(float * 2 - 1)), w: s * 2 } : { y: spots[i + 1].y - y + b.s * 1.95, near: 1 - high, w: s * mix(2.5, 3.2, high) });
+    // The shadow lies on whichever line it's closer to.
+    const under = i && f < 0.5 ? a : b;
+    const high = clamp(Math.abs(under.y - y) / (b.s * 4));
+    render(m, s, Math.max(-0.05, pop.at), float > 0.5 ? { y: s * 2.75 - drift.at * 0.6, near: 0.36 * smooth(clamp(float * 2 - 1)), w: s * 2 } : { y: under.y - y + under.s * 1.85, near: 1 - high, w: s * mix(2.3, 3, high) });
     grip.dataset.rest = "";
     return moving;
   }

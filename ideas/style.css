@@ -1119,12 +1119,12 @@ h1 i {
     width: 84px;
   }
   .last {
-    grid-template-columns: minmax(0, 1fr) 96px;
+    grid-template-columns: minmax(0, 1fr) 86px;
     gap: 0;
     margin-bottom: calc(2 * var(--d));
   }
   .last .perch {
-    width: 96px;
+    width: 86px;
   }
   .crane {
     top: -60px;
