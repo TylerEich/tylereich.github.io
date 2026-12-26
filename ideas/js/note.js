@@ -225,7 +225,9 @@
         p = swing(p, 0, keel);
         return move([s * p[0], p[1], p[2]]);
       });
-      corner3(plane, n * 27, ...at, ...corners.map(([px, py]) => [px / W + 0.5, -py / W]), 0);
+      // The writing is on the side we see. The color is underneath.
+      const uv = corners.map(([px, py]) => [px / W + 0.5, -py / W]);
+      corner3(plane, n * 27, at[0], at[2], at[1], uv[0], uv[2], uv[1], 0);
       n++;
     }
     // The canvas is a square that goes along with it.
