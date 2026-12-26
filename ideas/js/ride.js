@@ -121,14 +121,10 @@
   matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => ((paint = null), wake()));
   let K = 2;
   let room = 0;
-  let before = 0;
   function render(m, s, pop, ground) {
     paint ??= { faces: FACES.map((n) => rgb(token(n))), edge: rgb(token("--c-edge")), dot: rgb(token("--c-dot")) };
-    const reach = Math.min(room / 2, s * (4 + 4.5 * Math.max(0, pop)) + 40);
     pen.setTransform(K, 0, 0, K, (room / 2) * K, (room / 2) * K);
-    const wide = Math.max(reach, before);
-    pen.clearRect(-wide, -wide, wide * 2, wide * 2);
-    before = reach;
+    pen.clearRect(-room, -room, room * 2, room * 2);
     if (ground) {
       // The shadow under it, darker the closer it is.
       const { y, near, w } = ground;
@@ -322,7 +318,6 @@
       K = Math.min(devicePixelRatio || 1, 2);
       node.width = node.height = Math.round(room * K);
       flyer.style.width = flyer.style.height = `${room}px`;
-      before = room;
     }
     flyer.style.transform = `translate3d(${(x - room / 2).toFixed(2)}px, ${(y - room / 2).toFixed(2)}px, 0)`;
     grip.style.width = grip.style.height = `${(s * 4.4).toFixed(1)}px`;
