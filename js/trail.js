@@ -116,12 +116,11 @@ function height(trail, t) {
   return mix(trail.hills[i], trail.hills[i + 1], smooth(x - i));
 }
 // The hills from the side, w wide and h tall.
-const PEAK = 340;
+const level = (trail, t, h) =>
+  h -
+  (height(trail, t) / Math.max(150, ...trail.hills.map((n) => n * 1.06))) * h;
 const profile = (trail, w, h) =>
-  Array.from({ length: 41 }, (_, i) => [
-    (i / 40) * w,
-    h - (height(trail, i / 40) / PEAK) * h,
-  ]);
+  Array.from({ length: 41 }, (_, i) => [(i / 40) * w, level(trail, i / 40, h)]);
 
 const watchers = [];
 const watch = (then) => (watchers.push(then), then());
@@ -380,7 +379,7 @@ function trailCard(finished) {
       : clockTime(minutes());
     const points = profile(trail, 264, 46);
     const cut = trip.at * 264;
-    const y = 46 - (height(trail, trip.at) / PEAK) * 46;
+    const y = level(trail, trip.at, 46);
     const path = (list) =>
       `M0 46L${list.map((p) => p.map((v) => v.toFixed(1)).join(" ")).join("L")}`;
     land.setAttribute("d", `${path(points)}V46Z`);
@@ -445,11 +444,12 @@ function trailCard(finished) {
 function sketchCard(parent) {
   const [SW, SH, GAP] = [300, 440, 30];
   const all = [];
-  const go = (strokes, alpha = 1, width = 1.35) =>
+  const go = (strokes, alpha = 1, width = 1.35, dash = []) =>
     all.push({
       path: strokes.map((s) => new Path2D(s.d)),
       alpha,
       width,
+      dash,
     });
   const word = (text, x, y, size = 21) =>
     letters(text, { x, y, size, loose: 1.9 });
@@ -501,8 +501,9 @@ function sketchCard(parent) {
   TRAILS.forEach((t, i) =>
     go(
       [curve([...t.way, t.way[0]].map(down))],
-      i === 1 ? 1 : 0.55,
+      i === 1 ? 1 : 0.8,
       i === 1 ? 2.3 : 1.35,
+      i === 1 ? [] : [6, 5],
     ),
   );
   for (const [x, y] of [
@@ -594,7 +595,8 @@ function sketchCard(parent) {
     ink.setTransform(K, 0, 0, K, GAP * K, GAP * K);
     ink.lineCap = ink.lineJoin = "round";
     ink.strokeStyle = token("--pencil");
-    for (const { path, alpha, width } of all) {
+    for (const { path, alpha, width, dash } of all) {
+      ink.setLineDash(dash);
       ink.globalAlpha = alpha;
       ink.lineWidth = width;
       path.forEach((p) => ink.stroke(p));
@@ -725,10 +727,10 @@ function markup(card, sheet) {
         ring(150, 261, 143, 26),
         ...arrow(
           [
-            [262, 288],
-            [282, 330],
-            [276, 398],
-            [246, 446],
+            [287, 280],
+            [297, 340],
+            [287, 402],
+            [252, 446],
           ],
           12,
         ),
@@ -766,7 +768,8 @@ function markup(card, sheet) {
   });
   card.addEventListener("pointermove", (event) => {
     if (!now || event.pointerId !== now.id) return;
-    for (const e of event.getCoalescedEvents?.() ?? [event]) now.p.push(at(e));
+    const all = event.getCoalescedEvents?.() ?? [];
+    for (const e of all.length ? all : [event]) now.p.push(at(e));
     const [a, b] = [now.p[0], now.p.at(-1)];
     if (!now.node) {
       if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 7) return;
