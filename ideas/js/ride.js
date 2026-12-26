@@ -272,6 +272,7 @@
   let carry = 0;
   let since = 9;
   let told = false;
+  let placed = false;
   let played = 0;
 
   function tick(dt, fresh) {
@@ -301,15 +302,15 @@
     if (edge > base * 0.96) state = "hid";
     else if (P.bottom <= base) state = "home";
     else if (state !== "hid" || edge < base * 0.66) state = "road";
-    if (state === "hid") {
+    const jumped = was === "hid" && fresh && edge < 0; // somebody jumped down the page
+    if (state === "hid" || (!placed && !jumped)) {
       const x = middle - swing;
       const y = (base - Sheets.lip(x * s)) / s / Math.cos(PITCH) + 3.4;
       Object.assign(body, { at: [x, clamp(y, HALF, base / s + 4), 0], v: [2, 0, 0], w: [1.6, 0.6, -5], down: 1, still: 0, asleep: false });
       queue.length = gone = 0;
       partly = null;
       if (was !== "hid" || mixed.length !== PLAN.length) again();
-    } else if (fresh && was === "hid" && edge < 0) {
-      // Somebody jumped down the page.
+    } else if (jumped) {
       rest(state === "home" ? seat : track);
       again();
       while (mixed.length > (state === "home" ? 0 : Math.ceil(PLAN.length * (1 - p)))) {
@@ -317,6 +318,7 @@
         apply([a, l, -w]);
       }
     }
+    placed = true;
     if ((state === "home") !== (was === "home")) {
       flyer.classList.toggle("home", state === "home");
       flyer.style.top = state === "home" ? `${P.bottom - ride.getBoundingClientRect().top}px` : "";

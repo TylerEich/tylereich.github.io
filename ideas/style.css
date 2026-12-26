@@ -1047,6 +1047,9 @@ h1 i {
     gap: 0;
     margin-bottom: calc(2 * var(--d));
   }
+  .big {
+    font-size: calc((var(--wide) - 24.5vw - 4px) / 6) !important;
+  }
   .last .perch {
     width: 100%;
   }
