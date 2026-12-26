@@ -13,12 +13,17 @@ function writeText() {
 // A heading is there in pencil first. When you reach it, the pen goes over it.
 function heading(node) {
   node.dataset.text ??= node.textContent.trim().replace(/\s+/g, " ");
-  const text = node.dataset.text;
+  const text = node.dataset.text.replace(/ ?\/ ?/g, " ");
   const size = sizeOf(node);
   const lh = parseFloat(getComputedStyle(node).lineHeight);
   const room = node.clientWidth;
   const lines = [""];
-  for (const word of text.split(" ")) {
+  for (const word of node.dataset.text.split(" ")) {
+    // A slash is a good place to break, if a break is needed at all.
+    if (word === "/") {
+      if (Hand.measure(text, size) > room) lines.push("");
+      continue;
+    }
     const next = `${lines.at(-1)} ${word}`.trim();
     if (lines.at(-1) && Hand.measure(next, size) > room) lines.push(word);
     else lines[lines.length - 1] = next;

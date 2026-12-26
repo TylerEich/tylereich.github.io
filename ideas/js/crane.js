@@ -89,7 +89,7 @@
       const roll = Math.PI * (1 - ease);
       const yaw = mix(45, -30, smooth(part(q, 0.02, 0.95))) * (Math.PI / 180) + spin.at;
       const pitch = mix(90, 15, smooth(part(q, 0, 0.55))) * (Math.PI / 180) + nod.at;
-      const size = Math.min(w, h * 0.92) * mix(0.33, 0.47, smooth(part(q, 0.45, 1)));
+      const size = Math.min(w, h * 0.92) * (mix(0.33, 0.42, smooth(part(q, 0.3, 0.6))) + 0.2 * smooth(part(q, 0.66, 0.96)));
       if (q < 1 || !S) plan(part(u, 0.02, 0.2), Math.min(w, h * 0.92) * 0.33);
       const [sr, cr, sy, cy, sp, cp] = [Math.sin(roll), Math.cos(roll), Math.sin(yaw), Math.cos(yaw), Math.sin(pitch), Math.cos(pitch)];
       const down = mix(0, -0.12, smooth(part(q, 0.5, 1)));
@@ -111,17 +111,17 @@
       for (let t = 0; t < count; t++) {
         const [A, B, C] = [D.tris[t * 3], D.tris[t * 3 + 1], D.tris[t * 3 + 2]];
         const o = D.order[t];
-        const off = (share[0] * o[0] + share[1] * o[1] + share[2] * o[2] + share[3] * o[3]) * size * 0.0022;
+        const off = (share[0] * o[0] + share[1] * o[1] + share[2] * o[2] + share[3] * o[3]) * size * 0.005;
         corner3(list, t * 27, spots[A], spots[B], spots[C], uv[A], uv[B], uv[C], D.white[t] * nar, off);
       }
       const lean = Math.sin(pitch);
       paper.draw(list, {
         outside: token("--accent-paper"),
         distance: 1500,
-        tone: [0.5, 1.08],
+        tone: [0.6, 1.2],
         floor: { y: low - size * 0.05 * (1 - ease), lean },
       });
-      steps.forEach((li, n) => li.classList.toggle("on", u > [0, 0.2, 0.8][n]));
+      steps.forEach((li, n) => li.classList.toggle("on", u > [0, 0.05, 0.8][n]));
       if (q >= 1) root.dataset.rest = "";
       else delete root.dataset.rest;
       return moving;

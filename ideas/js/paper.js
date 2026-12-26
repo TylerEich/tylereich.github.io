@@ -72,7 +72,8 @@ function Paper(face, ground) {
         const cover = facing > 0 ? 1 : list[i + 8];
         const p = [0, 9, 18].map((o) => {
           const m = distance / (distance - list[i + o + 2]);
-          return [(list[i + o] * m + w / 2) * ratio, (h / 2 - list[i + o + 1] * m) * ratio, m, list[i + o + 6] * S, list[i + o + 7] * S];
+          const near = distance / (distance - list[i + o + 2] - list[i + 17]);
+          return [(list[i + o] * m + w / 2) * ratio, (h / 2 - list[i + o + 1] * m) * ratio, near, list[i + o + 6] * S, list[i + o + 7] * S];
         });
         const [a, b, c] = p;
         const area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
@@ -160,7 +161,8 @@ function Paper(face, ground) {
     },
   };
 }
-// Turns three corners into the numbers draw() wants, pushed along by `off`.
+// Turns three corners into the numbers draw() wants. `off` says how far up the
+// pile this layer lies. It decides what covers what, and moves nothing.
 function corner3(out, i, a, b, c, ua, ub, uc, colored, off = 0) {
   const ex = b[0] - a[0], ey = b[1] - a[1], ez = b[2] - a[2];
   const fx = c[0] - a[0], fy = c[1] - a[1], fz = c[2] - a[2];
@@ -168,6 +170,6 @@ function corner3(out, i, a, b, c, ua, ub, uc, colored, off = 0) {
   const l = Math.hypot(nx, ny, nz) || 1;
   nx /= l; ny /= l; nz /= l;
   [[a, ua], [b, ub], [c, uc]].forEach(([p, u], k) => {
-    out.set([p[0] + nx * off, p[1] + ny * off, p[2] + nz * off, nx, ny, nz, u[0], u[1], colored], i + k * 9);
+    out.set([p[0], p[1], p[2], nx, ny, nz, u[0], u[1], k === 1 ? nz * off : colored], i + k * 9);
   });
 }
