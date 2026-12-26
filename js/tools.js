@@ -227,7 +227,7 @@ function sketchCard(parent) {
     ),
     line(29, 32, 29, 25),
   ]);
-  go(word("heat / cool", 206, 42, 17));
+  go(word("heat / cool", 201, 42, 17));
   go(word("cold house?", 18, 76, 29), 1, 1.7);
   go(word("we fix it!", 20, 106, 26), 1, 1.5);
   go([line(20, 113, 112, 110)]);
