@@ -1,8 +1,6 @@
 The fonts here are cut down to the letters this site uses.
 
-Allo: Copyright 2026 Josh Puckett (https://joshpuckett.me)
-Allo: Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
-Geist Mono and Geist Pixel: Copyright (c) 2023 Vercel, in collaboration with basement.studio
+Geist and Geist Mono: Copyright (c) 2023 Vercel, in collaboration with basement.studio
 Mynerve (also traced in js/letters.js): Copyright 2022 The Mynerve Project Authors (https://github.com/carolinashort/MyNerve)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

@@ -3,7 +3,7 @@
 One page, no framework, no libraries and no build step.
 
 - `index.html`: the page. `style.css`: all styles.
-- `js/`: one file per piece. `kit.js` has the shared helpers, `hand.js` the pen, `sheets.js` the unrolling sheets, `ride.js` the cube, `note.js` the note and the plane it folds into, and `game.js` the game, which loads near the bottom.
+- `js/`: one file per piece. `kit.js` has the shared helpers, `hand.js` the pen, `work.js` the ring of old sites and its viewer, `sheets.js` the unrolling sheets, `trail.js` the trail map in its three stages, `care.js` the small drawings, `ride.js` the cube, `note.js` the note and the plane it folds into, and `game.js` the game, which loads near the bottom.
 - `js/letters.js` is Mynerve traced into pen strokes. The note also loads the font itself, so change both together.
 - The fonts are under the SIL Open Font License, so keep `fonts/OFL.txt`.
 - `scripts/og.html`: source of the share image, `og.png`. Run `node scripts/render-og.mjs` (needs Playwright).
@@ -19,6 +19,7 @@ small business. No jargon. No testimonials or numbers that aren't real.
 - It works for someone who only scrolls. Everything to poke at is extra.
 - Text never waits for an animation, and nothing holds the page in place after the sheets.
 - With reduced motion on, everything is already in its final state.
-- Up and down on the cube scrolls the page.
+- Swiping up and down scrolls the page everywhere, also over the sketch, the prototype, the ring and the cube.
+- Only finished pictures of client sites go in `img/work/`, never their code.
 - The cube is solved when it lands at contact, however it got there.
-- The game's alien and ship are original. Keep them that way.
+- The game's art is original. Keep it that way.
