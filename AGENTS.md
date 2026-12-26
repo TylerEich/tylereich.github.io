@@ -22,4 +22,4 @@ small business. No jargon. No testimonials or numbers that aren't real.
 - Swiping up and down scrolls the page everywhere, also over the sketch, the prototype, the ring and the cube.
 - Only finished pictures of client sites go in `img/work/`, never their code.
 - The cube is solved when it lands at contact, however it got there.
-- The game's art is original. Keep it that way.
+- The game's cube and bugs are original art. Keep it that way.
