@@ -370,6 +370,7 @@
           const tidy = level(body.m);
           body.m = times(spun(tidy.map((t) => t * k)), body.m);
           body.at[1] = mix(body.at[1], HALF, k);
+          if (state === "home" && off < 1) body.at[0] = mix(body.at[0], seat, k);
           if (body.still > 0.5) {
             body.asleep = true;
             body.v = [0, 0, 0];
