@@ -445,7 +445,7 @@
     // On a phone it keeps to the right, away from most of the words.
     const slim = W <= 720;
     const swing = Math.min(W * (slim ? 0.09 : 0.2), 230) / s;
-    const middle = wide * (slim ? 0.76 : 0.58);
+    const middle = wide * (slim ? 0.76 : 0.66);
     const track = mix(
       middle + swing * Math.cos(p * 8.6),
       seat,
