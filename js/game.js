@@ -1,7 +1,8 @@
 "use strict";
-/* ---------- one more fold ----------
-   A very small game in two colors. A paper crane, a row of pencils, and one
-   thumb: every tap is a flap. Everything in it is drawn below. */
+/* ---------- the cube and the bugs ----------
+   A very small game in two colors and one thumb: the cube rolls along, a tap
+   makes it hop, and every bug it clears turns one more tile the right way up.
+   Everything in it is drawn below. */
 {
   const node = $("#game");
   const pen = node.getContext("2d");
@@ -13,43 +14,57 @@
       .trim()
       .split("\n")
       .map((row) => row.trim());
-  // Wings up, level and down. o is a fold: it's black, so it shows on white.
-  const CRANE = [
-    art(`..........##.....
-         .........###.....
-         ........####.....
-         .......##o#.....#
-         ......##o##....##
-         .#...##o###...##.
-         ###..#o####..##..
-         ..##.o#####.##...
-         ...##o#######....
-         ....########.....
-         ......####.......`),
-    art(`.................
-         .................
-         .................
-         ................#
-         ...............##
-         .#............##.
-         ###.#######..##..
-         ..###oooooo###...
-         ...##########....
-         ....########.....
-         ......####.......`),
-    art(`.................
-         .................
-         .................
-         ................#
-         ...............##
-         .#............##.
-         ###..........##..
-         ..##.######.##...
-         ...##o#######....
-         ....##oo####.....
-         ......##o##......
-         ......####.......
-         ........##.......`),
+  // They walk to the left, two pictures each. o is black.
+  const BEETLE = [
+    art(`#..............
+         .#...######....
+         ..#.###o####...
+         .##o###o#####..
+         ##oo###o######.
+         ######o#######.
+         ..##########...
+         ..#...#...#....`),
+    art(`.#.............
+         .#...######....
+         ..#.###o####...
+         .##o###o#####..
+         ##oo###o######.
+         ######o#######.
+         ..##########...
+         ...#...#...#...`),
+  ];
+  const WORM = [
+    art(`#.#...................
+         .#...##..........##...
+         .##.####.........####.
+         #o######.........#####
+         ####..###.......###.##
+         .##....###########...#
+         .#......#.#.#.#.#....#`),
+    art(`#.#...................
+         .#....................
+         .##....###..###.......
+         #o##..#####o#####..##.
+         #########oo##oo#######
+         .#####.###..###..####.
+         .#..#..#.#..#.#..#..#.`),
+  ];
+  const FLY = [
+    art(`.....##...##
+         .....###.##.
+         ......####..
+         .########...
+         #o#########.
+         ##########..
+         .#######....`),
+    art(`............
+         ............
+         .########...
+         #o#########.
+         ##########..
+         .######.#...
+         .....###.##.
+         .....##...##`),
   ];
   const NUMBERS = [
     "111101101101111",
@@ -63,28 +78,37 @@
     "111101111101111",
     "111101111001111",
   ];
+  const S = 17; // the cube: three tiles of five and the lines between
+  const RISE = 0.72; // seconds in the air
   let W = 0;
   let H = 0;
-  let on = false; // flying
+  let G = 0; // the ground
+  let on = false;
   let clock = 0;
-  let bird = { y: 0, v: 0, flap: 9 };
-  let pencils = [];
+  let cube = { up: 0, turn: 0, air: -1, from: 0 };
+  let tiles = []; // the side you see: 1 is the right way up
+  let shine = -9;
+  let bugs = [];
   let bits = [];
-  let dots = 0; // how far the paper behind has slid
+  let next = 0; // how far until another bug
+  let gone = 0; // how far it has rolled
   let score = 0;
+  let sides = 0;
   let best = 0;
   let speed = 0;
-  let fell = -9; // when it hit something
+  let wish = -9; // a tap just before it lands still counts
+  let fell = -9;
   let ended = -9;
   const still = Hand.still;
-  const X = () => Math.round(Math.min(W * 0.3, W / 2 - 40));
+  const X = () => Math.round(clamp(W * 0.24, 24, 90));
+  const high = () => Math.min(40, G - 40);
 
   const put = (picture, x, y) => {
-    x = Math.round(x - 8);
-    y = Math.round(y - 6);
+    x = Math.round(x);
+    y = Math.round(y);
     for (const [mark, color] of [
-      ["#", "#fff"],
       ["o", "#000"],
+      ["#", "#fff"],
     ]) {
       pen.fillStyle = color;
       picture.forEach((row, j) =>
@@ -93,7 +117,6 @@
         ),
       );
     }
-    pen.fillStyle = "#fff";
   };
   const number = (n, x, y, k = 2) =>
     [...String(n)].forEach((c, at) =>
@@ -103,79 +126,100 @@
           pen.fillRect(x + (at * 4 + (i % 3)) * k, y + ((i / 3) | 0) * k, k, k),
       ),
     );
-  // A pencil with its point at `tip`, coming in from the top or the bottom.
-  const WIDE = 13;
-  function pencil(x, tip, way) {
-    x = Math.round(x);
-    tip = Math.round(tip);
-    const end = way > 0 ? H : 0;
-    const row = (d, a, b, color) => {
-      pen.fillStyle = color;
-      pen.fillRect(x + a, tip + d * way - (way < 0 ? 1 : 0), b - a, 1);
-    };
-    for (let d = 0; d < 13; d++) {
-      const half = Math.min(6.5, 0.5 + d / 2);
-      const [a, b] = [Math.round(6.5 - half), Math.round(6.5 + half)];
-      row(d, a, b, "#fff");
-      // the wood, between the lead and the paint
-      if (d > 4 && b - a > 2) row(d, a + 1, b - 1, "#000");
-    }
-    const from = tip + 13 * way;
-    const [y, tall] = [Math.min(from, end), Math.abs(end - from)];
-    pen.fillStyle = "#fff";
-    pen.fillRect(x, y, WIDE, tall);
-    pen.fillStyle = "#000";
-    pen.fillRect(x + 3, y, 1, tall);
-    pen.fillRect(x + 9, y, 1, tall);
-    pen.fillStyle = "#fff";
+  // White or black at one spot on the cube's face, or null outside of it.
+  const face = (u, v) => {
+    if (u < 0 || v < 0 || u >= S || v >= S) return null;
+    const [i, j] = [(u / 6) | 0, (v / 6) | 0];
+    const [a, b] = [(u % 6) | 0, (v % 6) | 0];
+    if (a > 4 || b > 4) return 0;
+    if (tiles[j * 3 + i]) return 1;
+    return a === 0 || b === 0 || a === 4 || b === 4 || (a === 2 && b === 2)
+      ? 1
+      : 0;
+  };
+  // Turned a little at a time, so it keeps its corners at this size.
+  function block(x, y, turn) {
+    const step = Math.PI / 12;
+    const a = Math.round(turn / step) * step;
+    const [c, s] = [Math.cos(a), Math.sin(a)];
+    for (let j = -13; j <= 13; j++)
+      for (let i = -13; i <= 13; i++) {
+        const f = face(i * c + j * s + S / 2, j * c - i * s + S / 2);
+        if (f === null) continue;
+        pen.fillStyle = f ? "#fff" : "#000";
+        pen.fillRect(Math.round(x) + i, Math.round(y) + j, 1, 1);
+      }
   }
-  const scraps = (x, y, n) => {
+  // How high the middle rides while it tips over its corner.
+  const ride = (turn) => {
+    const q = Math.PI / 2;
+    const a = ((turn % q) + q) % q;
+    return (S / Math.SQRT2) * Math.sin(Math.PI / 4 + a);
+  };
+  function mix9(right) {
+    tiles = Array(9).fill(0);
+    while (right-- > 0) tiles[(Math.random() * 9) | 0] = 1;
+  }
+  const scraps = (x, y, n, big = 0) => {
     for (let i = 0; i < n; i++) {
-      const a = Math.random() * 6.3;
-      const v = 14 + Math.random() * 44;
+      const a = Math.PI * (1.1 + Math.random() * 0.8);
+      const v = (big ? 40 : 16) + Math.random() * (big ? 70 : 34);
       bits.push({
-        x,
-        y,
+        x: x + (big ? ((i % 3) - 1) * 6 : 0),
+        y: y + (big ? (((i / 3) | 0) - 1) * 6 : 0),
         vx: Math.cos(a) * v,
-        vy: Math.sin(a) * v - 18,
-        t: 0.5 + Math.random() * 0.6,
+        vy: Math.sin(a) * v,
+        size: big || 1,
+        t: big ? 1.5 : 0.25 + Math.random() * 0.3,
       });
     }
   };
-  // The gap gets a little tighter, and never moves further than you can fly.
-  function add(x) {
-    const room = Math.max(42, 64 - score * 0.8);
-    const last = pencils.at(-1)?.mid ?? H / 2;
-    const [low, high] = [room / 2 + 15, H - room / 2 - 15];
-    const mid = clamp(last + (Math.random() * 2 - 1) * H * 0.36, low, high);
-    pencils.push({ x, mid, room, past: false });
+  // Single beetles first. The rest show up once you have the hang of it.
+  function add() {
+    const pick = Math.random();
+    let kind = "beetle";
+    if (score > 4 && pick < 0.25) kind = "worm";
+    else if (score > 7 && pick < 0.45) kind = "two";
+    else if (score > 9 && pick < 0.62) kind = "fly";
+    const wide = { beetle: 14, worm: 22, two: 30, fly: 12 }[kind];
+    bugs.push({ kind, wide, x: W + 4, past: false });
+    next = wide + speed * (RISE + 0.45 + Math.random() * 0.8);
   }
-  function flap() {
-    bird.v = -86;
-    bird.flap = 0;
+  function hop() {
+    if (cube.air >= 0) {
+      wish = clock;
+      return;
+    }
+    cube.air = 0;
+    cube.from = cube.turn;
+    scraps(X() - 6, G - 1, still ? 0 : 3);
   }
   function start() {
     // Not in the same moment as falling, or you'd never see your score.
     if (on || clock - ended < 0.6) return;
     on = true;
-    score = 0;
-    speed = 46;
-    pencils = [];
+    score = sides = 0;
+    speed = 66;
+    bugs = [];
     bits = [];
-    fell = -9;
-    bird.y = H * 0.42;
-    add(W + 30);
-    flap();
+    fell = wish = shine = -9;
+    cube = { up: 0, turn: 0, air: -1, from: 0 };
+    mix9(2);
+    next = 30;
     node.classList.add("on");
     node.setAttribute(
       "aria-label",
-      "Flying. Space bar flaps. Escape stops it.",
+      "Rolling. Space bar hops. Escape stops it.",
     );
     quit.hidden = false;
-    said.textContent = "Tap to flap.";
+    said.textContent = "Tap to hop.";
     wake();
   }
-  const count = () => (score === 1 ? "One pencil." : `${score} pencils.`);
+  const count = () => {
+    const bugs = score === 1 ? "One bug" : `${score} bugs`;
+    if (!sides) return `${bugs}.`;
+    return `${bugs}, ${sides === 1 ? "one side" : `${sides} sides`} solved.`;
+  };
   function stop(words) {
     if (!on) return;
     on = false;
@@ -183,7 +227,7 @@
     node.classList.remove("on");
     node.setAttribute(
       "aria-label",
-      "A paper crane. Press the space bar to fly again.",
+      "A puzzle cube. Press the space bar to hop over bugs again.",
     );
     quit.hidden = true;
     best = Math.max(best, score);
@@ -192,11 +236,7 @@
   }
   function play(dt) {
     if (fell > 0) {
-      // It comes down like paper does.
-      const t = clock - fell;
-      bird.v = Math.min(60, bird.v + 220 * dt);
-      bird.y += bird.v * dt;
-      if (t > 0.75 || bird.y > H + 8)
+      if (clock - fell > 0.95)
         stop(
           score > best && best > 0
             ? `${count()} That’s your best.`
@@ -204,32 +244,97 @@
         );
       return;
     }
-    bird.flap += dt;
-    bird.v = Math.min(120, bird.v + 265 * dt);
-    bird.y += bird.v * dt;
-    speed = Math.min(74, 46 + score * 1.1);
-    dots = (dots + speed * dt * 0.35) % 12;
-    const x = X();
-    for (const p of pencils) {
-      p.x -= speed * dt;
-      if (!p.past && p.x + WIDE < x - 5) {
-        p.past = true;
-        score++;
+    speed = Math.min(116, 66 + score * 1.2);
+    gone += speed * dt;
+    const q = Math.PI / 2;
+    if (cube.air >= 0) {
+      cube.air += dt;
+      const k = cube.air / RISE;
+      cube.up = Math.max(0, 4 * k * (1 - k) * high());
+      // It always comes down flat.
+      const to = (Math.ceil(cube.from / q - 0.01) + 1) * q;
+      cube.turn = cube.from + (to - cube.from) * Math.min(1, k);
+      if (k >= 1) {
+        cube.air = -1;
+        cube.turn = to % (4 * q);
+        scraps(X() + 4, G - 1, still ? 0 : 4);
+        if (clock - wish < 0.13) hop();
       }
-      const near = p.x < x + 6 && p.x + WIDE > x - 5;
-      // Its body counts. The tips of its wings and tail don't.
-      const off = Math.abs(bird.y - p.mid) + 3.5;
-      if (near && off > p.room / 2) {
+    } else cube.turn = (cube.turn + (speed * dt * q) / S) % (4 * q);
+    const x = X();
+    const middle = G - ride(cube.turn) - cube.up;
+    for (const b of bugs) {
+      b.x -= speed * dt;
+      const [top, low] = b.kind === "fly" ? [G - 41, G - 34] : [G - 6, G];
+      // The middle of each counts. Corners, legs and feelers don't.
+      if (
+        b.x + 3 < x + 6 &&
+        b.x + b.wide - 3 > x - 6 &&
+        middle + 7 > top &&
+        middle - 7 < low
+      ) {
         fell = clock;
-        bird.v = -30;
-        scraps(x, bird.y, 22);
+        scraps(x, middle, 9, 4);
+        return;
+      }
+      if (!b.past && b.x + b.wide < x - 7) {
+        b.past = true;
+        score++;
+        const wrong = tiles.map((t, i) => (t ? -1 : i)).filter((i) => i >= 0);
+        tiles[wrong[(Math.random() * wrong.length) | 0]] = 1;
+        if (wrong.length === 1) ((sides += 1), (shine = clock));
       }
     }
-    pencils = pencils.filter((p) => p.x > -WIDE - 2);
-    const apart = clamp(W * 0.42, 62, 84);
-    if (pencils.at(-1).x < W + 14 - apart) add(W + 14);
-    if (bird.y > H - 4) ((fell = clock), scraps(x, H - 5, 22));
-    if (bird.y < 5) ((bird.y = 5), (bird.v = Math.max(0, bird.v)));
+    // A solved side shines for a moment, then there's another one.
+    if (shine > 0 && clock - shine > 1.1) (mix9(1), (shine = -9));
+    bugs = bugs.filter((b) => b.x > -34);
+    if ((next -= speed * dt) < 0) add();
+  }
+  function ground() {
+    pen.fillStyle = "#4a4d55";
+    const far = (gone * 0.3) % 12;
+    for (let x = 6 - far; x < W; x += 12)
+      for (let y = 6; y < G - 4; y += 12) pen.fillRect(Math.round(x), y, 1, 1);
+    // The ground is a circuit: one long line with a few running off below.
+    pen.fillStyle = "#fff";
+    pen.fillRect(0, G, W, 1);
+    pen.fillStyle = "#8a8e98";
+    for (let n = Math.floor(gone / 46); n * 46 - gone < W; n++) {
+      const x = Math.round(n * 46 - gone);
+      const deep = 6 + ((n * 7) % 3) * 4;
+      const long = 14 + ((n * 5) % 4) * 7;
+      pen.fillRect(x, G + 1, 1, deep);
+      pen.fillRect(x, G + deep, long, 1);
+      pen.fillRect(x + long, G + deep - 1, 3, 3);
+      pen.fillStyle = "#000";
+      pen.fillRect(x + long + 1, G + deep, 1, 1);
+      pen.fillStyle = "#8a8e98";
+    }
+  }
+  function crawl(b) {
+    const beat = still && !on ? 0 : ((clock * 7) | 0) % 2;
+    if (b.kind === "fly")
+      put(FLY[((clock * 14) | 0) % 2], b.x, G - 42 + Math.sin(clock * 5));
+    else if (b.kind === "worm") put(WORM[((clock * 4) | 0) % 2], b.x, G - 7);
+    else {
+      put(BEETLE[beat], b.x, G - 8);
+      if (b.kind === "two") put(BEETLE[1 - beat], b.x + 16, G - 8);
+    }
+  }
+  // Waiting: a bug walks by, and the cube hops over it to show you how.
+  function wait() {
+    const t = still ? 0 : (clock * 0.3) % 1;
+    const far = Math.round(W / 4);
+    const k = clamp((t - 0.36) / 0.28, 0, 1);
+    pen.save();
+    pen.translate(Math.round(W / 2), G);
+    pen.scale(2, 2);
+    const x = still ? 15 : mix(far + 6, -far - 22, t);
+    put(BEETLE[still ? 0 : ((clock * 6) | 0) % 2], x, -8);
+    const up = 4 * k * (1 - k) * Math.min(21, G / 2 - 26);
+    const turn = (smooth(k) * Math.PI) / 2;
+    block(0, -Math.max(S / 2, up + S / 2), turn);
+    pen.restore();
   }
 
   function tick(dt) {
@@ -237,56 +342,53 @@
     clock += dt;
     pen.fillStyle = "#000";
     pen.fillRect(0, 0, W, H);
-    // dot grid paper, sliding by
-    pen.fillStyle = "#4a4d55";
-    for (let x = 6 - dots; x < W; x += 12)
-      for (let y = 6; y < H; y += 12) pen.fillRect(Math.round(x), y, 1, 1);
-    pen.fillStyle = "#fff";
     if (on) play(dt);
-    for (const p of pencils) {
-      pencil(p.x, p.mid - p.room / 2, -1);
-      pencil(p.x, p.mid + p.room / 2, 1);
+    ground();
+    const resting = !on && (ended < 0 || clock - ended > 1.8);
+    if (resting) {
+      if (bugs.length || !tiles.length) {
+        bugs = [];
+        mix9(5);
+      }
+      wait();
+    } else {
+      bugs.forEach(crawl);
+      // Blinks as it's solved, and comes apart when it hits something.
+      if (fell < 0 && (shine < 0 || ((clock - shine) * 9) % 2 < 1.4))
+        block(X(), G - ride(cube.turn) - cube.up, cube.turn);
     }
+    pen.fillStyle = "#fff";
     if (on) {
-      const wing =
-        fell > 0 ? 0 : bird.flap < 0.09 ? 2 : bird.flap < 0.2 ? 1 : 0;
-      put(CRANE[wing], X(), bird.y);
       const wide = `${score}`.length * 8 - 2;
       pen.fillStyle = "#000";
       pen.fillRect(Math.round(W / 2 - wide / 2) - 3, 5, wide + 6, 16);
       pen.fillStyle = "#fff";
       number(score, Math.round(W / 2 - wide / 2), 8);
-    } else if (clock - ended > 0.6 || ended < 0) {
-      // Waiting. It hangs there and beats its wings now and then.
-      if (pencils.length && clock - ended > 2.4) pencils = [];
-      const beat = still ? 9 : (clock * 1.1) % 1;
-      const y = H * 0.46 + (still ? 0 : Math.sin(clock * 2.1) * 3);
-      if (!pencils.length) {
-        pen.save();
-        pen.translate(Math.round(W / 2), Math.round(y));
-        pen.scale(2, 2);
-        put(CRANE[beat < 0.14 ? 2 : beat < 0.28 ? 1 : 0], 0, 0);
-        pen.restore();
-      }
     }
     for (const b of bits) {
       b.t -= dt;
-      b.vy += 70 * dt;
+      b.vy += 260 * dt;
       b.x += b.vx * dt;
       b.y += b.vy * dt;
-      if (b.t > 0) pen.fillRect(b.x | 0, b.y | 0, 1, 1);
+      if (b.y > G - b.size) {
+        b.y = G - b.size;
+        b.vy *= -0.45;
+        b.vx *= 0.7;
+      }
+      if (b.t > 0 && (b.t > 0.4 || b.size < 2 || (b.t * 20) % 2 < 1))
+        pen.fillRect(b.x | 0, b.y | 0, b.size, b.size);
     }
     bits = bits.filter((b) => b.t > 0);
-    return on || bits.length > 0 || !still;
+    return on || bits.length > 0 || !still || clock - ended < 2;
   }
 
-  /* While you're flying, any touch is a flap, right when it lands. Before that
+  /* While it's rolling, any touch is a hop, right when it lands. Before that
      it takes a real tap, so scrolling past doesn't start it. */
   let down = null;
   node.onpointerdown = (event) => {
     if (event.button) return;
     down = [event.clientX, event.clientY];
-    if (on && fell < 0) flap();
+    if (on && fell < 0) hop();
   };
   node.onpointerup = (event) => {
     if (
@@ -301,7 +403,7 @@
     const { key } = event;
     const go = key === " " || key === "Enter" || key === "ArrowUp";
     if (on && key === "Escape") stop(count());
-    else if (go && !event.repeat) on ? fell < 0 && flap() : start();
+    else if (go && !event.repeat) on ? fell < 0 && hop() : start();
     else if (!go) return;
     event.preventDefault();
   };
@@ -320,7 +422,7 @@
     W = node.width = Math.round(node.clientWidth / PX);
     H = node.height = Math.round(node.clientHeight / PX);
     pen.imageSmoothingEnabled = false;
-    bird.y = H / 2;
+    G = H - 24;
     if (on) stop(count());
   });
   scene(node, tick);
