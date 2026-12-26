@@ -639,13 +639,13 @@ h1 i {
   border: 1.5px solid #9aa1ad;
 }
 .proto .h-hero {
-  background: #f4f6f8;
+  background: light-dark(#f4f6f8, #eceef1);
   border-bottom: 1.5px solid #9aa1ad;
 }
 .proto .h-nav b {
   padding: 3px 8px;
   border: 1.5px dashed #9aa1ad;
-  background: #f4f6f8;
+  background: light-dark(#f4f6f8, #eceef1);
   font-weight: 400;
 }
 .proto .h-title {
