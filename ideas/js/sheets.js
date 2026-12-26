@@ -104,6 +104,14 @@
     trace(cut(page, ([x, y]) => x * ux + y * uy - front));
     pen.fillStyle = across(front - 2, front + r * 2.6, [[0, "#0000006b"], [0.22, "#0000003d"], [0.6, "#00000014"], [1, "#0000"]]);
     pen.fill();
+    // It fades out before the edge of the screen, so it never ends in a line.
+    pen.globalCompositeOperation = "destination-out";
+    const fade = pen.createLinearGradient(0, H - H * 0.22, 0, H);
+    fade.addColorStop(0, "#0000");
+    fade.addColorStop(1, "#000");
+    pen.fillStyle = fade;
+    pen.fillRect(0, H * 0.78, W, H * 0.22);
+    pen.globalCompositeOperation = "source-over";
     // The front gets darker as it bends away from the light.
     const lit = cut(cut(page, ([x, y]) => front - x * ux - y * uy), ([x, y]) => x * ux + y * uy - line + r * 0.9);
     if (lit.length > 2) {
