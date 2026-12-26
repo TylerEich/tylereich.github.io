@@ -1,32 +1,41 @@
 <!doctype html>
-<html lang="en" class="motion-safe:scroll-smooth">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tyler Eich · Need a guy? I'm your guy.</title>
+    <title>Tyler Eich · Websites and apps for small businesses</title>
     <meta
       name="description"
-      content="Tyler Eich is a freelance developer who builds websites and apps, fixes what's broken and finishes projects that got stuck. Evenings and weekends, a few projects at a time."
+      content="Tyler Eich builds websites and apps for small businesses, from rough idea to finished product."
     />
-    <meta name="theme-color" content="#0f2a4a" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="theme-color"
+      content="#ffffff"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#0f1114"
+      media="(prefers-color-scheme: dark)"
+    />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://tylereich.com/" />
     <meta
       property="og:title"
-      content="Tyler Eich · Need a guy? I'm your guy."
+      content="Tyler Eich · From rough idea to finished product"
     />
     <meta
       property="og:description"
-      content="Websites, apps and fixes. Built, finished or fixed by a freelance developer with 10+ years of experience."
+      content="Websites and apps for small businesses. Take a look at my work."
     />
     <meta
       property="og:image"
-      content="https://tylereich.com/og.png?v=fa99cd22"
+      content="https://tylereich.com/og.png?v=0876ec5a"
     />
     <meta
       property="og:image:alt"
-      content="Tyler Eich, freelance developer. Need a guy? I'm your guy."
+      content="Tyler Eich. From rough idea to finished product."
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -34,27 +43,12 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link
       rel="preload"
-      href="fonts/space-grotesk-latin-wght.woff2"
+      href="fonts/geist-latin.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
-    <link
-      rel="preload"
-      href="fonts/caveat-latin-600.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <script>
-      // Sections below the hero start as linework and refine on scroll
-      // (js/site.js). Skipped when the visitor asks for reduced motion.
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-        document.documentElement.classList.add("sketchy");
-    </script>
-    <link rel="stylesheet" href="style.css?v=d7af8324" />
-    <script src="js/sections.js?v=157fe576" defer></script>
-    <script src="js/site.js?v=f61b406b" defer></script>
+    <link rel="stylesheet" href="style.css?v=2a355cf8" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -63,1102 +57,415 @@
         "url": "https://tylereich.com/",
         "email": "mailto:me@tylereich.com",
         "jobTitle": "Freelance Developer",
-        "knowsAbout": [
-          "Websites",
-          "React Native",
-          "React",
-          "Angular",
-          "TypeScript",
-          "C#",
-          "ASP.NET",
-          "SQL",
-          "Azure"
-        ],
         "sameAs": ["https://github.com/TylerEich"]
       }
     </script>
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <script src="js/letters.js?v=c3fb4a48" defer></script>
+    <script src="js/hand.js?v=9c14cf44" defer></script>
+    <script src="js/kit.js?v=21fbc76c" defer></script>
+    <script src="js/trail.js?v=754cf0b8" defer></script>
+    <script src="js/sheets.js?v=b6ccf956" defer></script>
+    <script src="js/ride.js?v=94678a39" defer></script>
+    <script src="js/work.js?v=e10421f8" defer></script>
+    <script src="js/care.js?v=d5334103" defer></script>
+    <script src="js/paper.js?v=a65b1a87" defer></script>
+    <script src="js/note.js?v=609e69db" defer></script>
+    <script src="js/page.js?v=968a50ba" defer></script>
+    <noscript>
+      <style>
+        #sheets,
+        .stage {
+          height: auto;
+          position: relative;
+        }
+        .sheet {
+          position: relative;
+          min-height: 640px;
+        }
+        #details {
+          margin-top: 0;
+          padding-top: 96px;
+        }
+        .flyer {
+          display: none;
+        }
+      </style>
+    </noscript>
   </head>
-  <body class="bg-page text-body antialiased">
-    <!-- Progress strip: which stage of the build this part of the page is -->
-    <nav class="stages" aria-label="Page sections">
-      <div class="stages-in">
-        <a class="brand" href="#top">TE</a>
-        <ol>
-          <li class="now">
-            <a href="#top" aria-current="step"><i></i><span>Sketch</span></a>
-          </li>
-          <li>
-            <a href="#help"><i></i><span>Framing</span></a>
-          </li>
-          <li>
-            <a href="#deploy"><i></i><span>Wiring</span></a>
-          </li>
-          <li>
-            <a href="#work"><i></i><span>Polish</span></a>
-          </li>
-          <li>
-            <a href="#process"><i></i><span>Shipped</span></a>
-          </li>
-        </ol>
-        <button
-          class="bp-toggle"
-          type="button"
-          id="bp-toggle"
-          aria-pressed="false"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M3 3h18v18H3z" stroke-dasharray="3 3" />
-            <path d="M3 9h18M9 21V9" />
-          </svg>
-          <span class="long">Show the blueprint</span
-          ><span class="short">Plan</span>
-        </button>
-      </div>
-      <span class="bar" aria-hidden="true"><span></span></span>
-    </nav>
-    <p class="bp-banner" aria-live="polite">
-      This is the plan under the finished site. Tap the button again to put the
-      finish back.
-    </p>
-
-    <!-- Hero: finished from the start, with a few construction marks left -->
-    <header
-      id="top"
-      class="ink inked relative overflow-hidden"
-      data-stage="sketch"
-    >
-      <div class="hero-glow pointer-events-none absolute inset-0"></div>
-      <span
-        class="smudge"
-        style="top: 30%; right: 8%"
-        aria-hidden="true"
-      ></span>
-      <div
-        class="relative mx-auto grid max-w-5xl items-center gap-12 px-6 pt-32 pb-20 sm:px-8 sm:pt-40 sm:pb-28 lg:grid-cols-[minmax(0,1fr)_320px]"
-      >
-        <div>
-          <p class="eyebrow">Tyler Eich · Freelance developer</p>
-          <h1
-            class="trace font-display text-head mt-5 text-5xl font-semibold tracking-tight text-balance sm:text-7xl"
-          >
-            Need a guy?
-            <span class="scribble text-marker"
-              >I'm your guy.<svg
-                viewBox="0 0 300 20"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              >
-                <path
-                  pathLength="1"
-                  d="M4 13 C 60 5, 120 17, 180 9 S 268 5, 296 11"
-                /></svg
-            ></span>
+  <body id="top">
+    <main>
+      <section class="s0" aria-labelledby="open">
+        <div class="page plan">
+          <header>
+            <a href="#top">Tyler Eich</a>
+            <a href="#contact">Say hi</a>
+          </header>
+          <h1 id="open">
+            <span class="row thin"><span>From rough idea</span></span>
+            <span class="row thick"
+              ><span>to finished <i>product.</i></span></span
+            >
           </h1>
-          <p class="text-body mt-6 max-w-2xl text-lg text-pretty sm:text-xl">
-            I build websites and apps, fix what's broken, and finish the
-            projects that got stuck. If there's something on your list you'd
-            rather not deal with, hand it to me.
-          </p>
-          <div class="mt-10 flex flex-wrap items-center gap-4">
-            <a
-              href="#contact"
-              class="pencil-ring btn-fill bg-marker text-page border-marker hover:bg-marker/90 focus-visible:outline-marker inline-flex items-center gap-2 rounded-[2px] border px-6 py-3 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2"
-            >
-              Tell me what you need
-              <svg
-                viewBox="0 0 100 40"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              >
-                <path d="M6 22 C 4 6, 92 2, 96 18 S 30 40, 8 26" />
-              </svg>
-            </a>
-            <a
-              href="#work"
-              class="border-edge hover:border-marker/60 focus-visible:outline-marker text-head inline-flex items-center gap-2 rounded-[2px] border px-6 py-3 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2"
-            >
-              See what I've built
-              <svg
-                class="h-4 w-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M12 5v14" />
-                <path d="m19 12-7 7-7-7" />
-              </svg>
-            </a>
-          </div>
-          <p class="text-muted mt-6 text-sm">
-            I take on a few focused projects at a time, on evenings and
-            weekends.
-          </p>
-        </div>
-
-        <div
-          id="todo"
-          class="todo bp-card border-edge bg-panel rounded-[3px] border p-6"
-        >
-          <p class="eyebrow">Your list</p>
-          <ul class="mt-5">
-            <li>
-              <span class="box"
-                ><svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path pathLength="1" d="M4 13l5 5L22 4" /></svg></span
-              ><span class="txt">A website that works on phones</span>
-            </li>
-            <li>
-              <span class="box"
-                ><svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path pathLength="1" d="M4 13l5 5L22 4" /></svg></span
-              ><span class="txt">Fix the form that stopped sending</span>
-            </li>
-            <li>
-              <span class="box"
-                ><svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path pathLength="1" d="M4 13l5 5L22 4" /></svg></span
-              ><span class="txt">Finish the app that's almost done</span>
-            </li>
-            <li>
-              <span class="box"
-                ><svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path pathLength="1" d="M4 13l5 5L22 4" /></svg></span
-              ><span class="txt">Updates that go live on their own</span>
-            </li>
-          </ul>
-          <p class="after hand r mt-6">handled. what's next?</p>
-        </div>
-      </div>
-    </header>
-
-    <!-- Fig. 01: what I can help with -->
-    <section
-      id="help"
-      class="ink border-edge/60 border-t"
-      data-stage="framing"
-      aria-labelledby="help-h"
-    >
-      <div class="guides mx-auto max-w-5xl px-6 py-16 sm:px-8 sm:py-24">
-        <h2 id="help-h" class="eyebrow">Fig. 01 · What I can help with</h2>
-        <p
-          class="font-display text-head mt-4 text-2xl font-semibold text-balance sm:text-3xl"
-        >
-          Hand me the thing you've been putting off.
-        </p>
-        <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div
-            class="bp-card border-edge bg-panel hover:border-marker/50 rounded-[3px] border p-6 transition duration-300 hover:-translate-y-0.5"
-          >
-            <svg
-              class="text-marker h-7 w-7"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.75"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="2" y="4" width="20" height="14" rx="1" />
-              <path d="M2 8h20M8 21h8M12 18v3" />
-            </svg>
-            <h3 class="font-display text-head mt-4 text-xl font-semibold">
-              A website for your business
-            </h3>
-            <p class="text-muted mt-1 text-sm font-medium">
-              Phone · Tablet · Desktop
+          <div class="foot">
+            <p>
+              I’m Tyler, a one-man shop. I build websites and apps for small
+              businesses. If you’ve got a problem and a computer can solve it, I
+              can help.
             </p>
-            <p class="text-body mt-3">
-              A clean, fast site that looks right on every screen, with updates
-              when you need them.
-            </p>
-          </div>
-          <div
-            class="bp-card border-edge bg-panel hover:border-marker/50 rounded-[3px] border p-6 transition duration-300 hover:-translate-y-0.5"
-          >
-            <svg
-              class="text-marker h-7 w-7"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.75"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M4 22V4" />
-              <path d="M4 4h13l-2 4 2 4H4" />
-            </svg>
-            <h3 class="font-display text-head mt-4 text-xl font-semibold">
-              Finish what got stuck
-            </h3>
-            <p class="text-muted mt-1 text-sm font-medium">
-              Half-built · Stalled · Almost there
-            </p>
-            <p class="text-body mt-3">
-              Developer moved on? Project stuck at 80%? I'll figure out where it
-              stands and get it over the line.
-            </p>
-          </div>
-          <div
-            class="bp-card border-edge bg-panel hover:border-marker/50 rounded-[3px] border p-6 transition duration-300 hover:-translate-y-0.5"
-          >
-            <svg
-              class="text-marker h-7 w-7"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.75"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path
-                d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"
-              />
-            </svg>
-            <h3 class="font-display text-head mt-4 text-xl font-semibold">
-              Fix what's broken
-            </h3>
-            <p class="text-muted mt-1 text-sm font-medium">
-              Bugs · Slow pages · Odd errors
-            </p>
-            <p class="text-body mt-3">
-              Something stopped working, or never quite did. I'll track it down,
-              fix it, and tell you plainly what happened.
-            </p>
-          </div>
-          <div
-            class="bp-card border-edge bg-panel hover:border-marker/50 rounded-[3px] border p-6 transition duration-300 hover:-translate-y-0.5"
-          >
-            <svg
-              class="text-marker h-7 w-7"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.75"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="6" y="2" width="12" height="20" rx="2" />
-              <path d="M11 18h2" />
-            </svg>
-            <h3 class="font-display text-head mt-4 text-xl font-semibold">
-              An app for iPhone and Android
-            </h3>
-            <p class="text-muted mt-1 text-sm font-medium">
-              React Native · Both stores
-            </p>
-            <p class="text-body mt-3">
-              Got a focused app idea? I've shipped to both app stores and can
-              take it from sketch to download.
-            </p>
+            <p class="cue" aria-hidden="true"></p>
           </div>
         </div>
-        <p class="hand mt-6">don't see yours? ask anyway.</p>
-        <p class="text-muted mt-4 text-sm">
-          Comfortable with: React Native · React · Angular · TypeScript · C# ·
-          ASP.NET · SQL · Azure
-        </p>
-      </div>
-    </section>
+      </section>
 
-    <!-- Fig. 02: the honest part -->
-    <section
-      id="about"
-      class="ink border-edge/60 border-t"
-      data-stage="framing"
-      aria-labelledby="about-h"
-    >
-      <div class="guides mx-auto max-w-5xl px-6 py-16 sm:px-8 sm:py-24">
-        <h2 id="about-h" class="eyebrow">Fig. 02 · The honest part</h2>
-        <p
-          class="font-display text-head mt-4 text-2xl font-semibold text-balance sm:text-3xl"
-        >
-          One guy, evenings and weekends, done right.
-        </p>
-        <p class="text-body mt-4 max-w-2xl text-lg text-pretty">
-          I've built software for a living for over 10 years, and I still do it
-          full-time by day. Freelance work happens on evenings and weekends, so
-          I keep it to a few projects at a time. You won't get an agency. You'll
-          get someone experienced who actually finishes the job.
-        </p>
-        <dl class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div class="bp-card border-edge bg-panel rounded-[3px] border p-6">
-            <dt class="font-display text-head text-3xl font-semibold">
-              10+ years
-            </dt>
-            <dd class="text-muted mt-2 text-sm">
-              building software professionally.
-            </dd>
-          </div>
-          <div class="bp-card border-edge bg-panel rounded-[3px] border p-6">
-            <dt class="font-display text-head text-3xl font-semibold">
-              Web and native
-            </dt>
-            <dd class="text-muted mt-2 text-sm">
-              Websites, iPhone and Android apps, and the servers behind them.
-            </dd>
-          </div>
-          <div class="bp-card border-edge bg-panel rounded-[3px] border p-6">
-            <dt class="font-display text-head text-3xl font-semibold">
-              Repeat clients
-            </dt>
-            <dd class="text-muted mt-2 text-sm">
-              People I've worked with for years keep coming back with the next
-              thing.
-            </dd>
-          </div>
-          <div class="bp-card border-edge bg-panel rounded-[3px] border p-6">
-            <dt class="font-display text-head text-3xl font-semibold">
-              Seen through
-            </dt>
-            <dd class="text-muted mt-2 text-sm">
-              I like finishing things. When I take one on, I get it done.
-            </dd>
-          </div>
-        </dl>
-      </div>
-    </section>
-
-    <!-- Fig. 03: press Play to run the animation (js/sections.js) -->
-    <section
-      id="deploy"
-      class="ink bp-anim border-edge/60 border-t"
-      data-stage="wiring"
-      aria-labelledby="deploy-h"
-    >
-      <div class="guides mx-auto max-w-5xl px-6 py-16 sm:px-8 sm:py-24">
-        <div class="flex flex-wrap items-end justify-between gap-6">
-          <div class="max-w-2xl min-w-0">
-            <h2 id="deploy-h" class="eyebrow">Fig. 03 · How changes go live</h2>
-            <p
-              class="font-display text-head mt-4 text-2xl font-semibold text-balance sm:text-3xl"
-            >
-              Small changes, checked every time.
-            </p>
-            <p class="text-body mt-4 text-lg text-pretty">
-              When I make a change, it runs through automatic checks before it
-              goes live on the web or in the app stores. Nothing gets copied
-              around by hand, and problems get caught while they're small.
-            </p>
-            <p class="hand mt-4">press play to watch one go through &darr;</p>
-          </div>
-          <button class="play" type="button" id="play-deploy">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path
-                d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"
-              />
-            </svg>
-            <span>Play</span>
-          </button>
-        </div>
-        <div
-          class="bp-card border-edge bg-panel mt-10 rounded-[3px] border p-4 sm:p-6"
-        >
-          <div>
-            <ol class="pipe" aria-label="Deployment pipeline">
-              <li class="scene">
-                <div class="scene-top">
-                  <span class="step">1</span>
-                  <h3>Change</h3>
-                </div>
-                <div class="viz">
-                  <div class="editor" aria-hidden="true">
-                    <div class="editor-bar">
-                      <i></i><i></i><i></i><span>TrailCard.tsx</span>
-                    </div>
-                    <div class="code">
-                      <div class="ln del" data-text="<Text>{len}</Text>">
-                        <span class="g">-</span><span class="t"></span>
-                      </div>
-                      <div class="ln add" data-text="const mi = len.toFixed(1)">
-                        <span class="g">+</span><span class="t"></span>
-                      </div>
-                      <div class="ln add" data-text="<Badge>{mi} mi</Badge>">
-                        <span class="g">+</span><span class="t"></span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </li>
-              <li class="link" aria-hidden="true"></li>
-              <li class="scene">
-                <div class="scene-top">
-                  <span class="step">2</span>
-                  <h3>Push</h3>
-                </div>
-                <div class="viz">
-                  <div class="stream" id="stream" aria-hidden="true">
-                    <span class="commit">a1f3c9e</span>
-                    <span class="track">
-                      <span class="pk" style="--i: 0"></span
-                      ><span class="pk" style="--i: 1"></span
-                      ><span class="pk" style="--i: 2"></span
-                      ><span class="pk" style="--i: 3"></span
-                      ><span class="pk" style="--i: 4"></span>
-                    </span>
-                    <span class="repo" id="repo">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      >
-                        <path
-                          d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"
-                        />
-                        <path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" />
-                        <path d="M9 8h6" />
-                      </svg>
-                    </span>
-                  </div>
-                  <p class="viz-note" id="push-note">Waiting for a push</p>
-                </div>
-              </li>
-              <li class="link" aria-hidden="true"></li>
-              <li class="scene">
-                <div class="scene-top">
-                  <span class="step">3</span>
-                  <h3>Test</h3>
-                </div>
-                <div class="viz">
-                  <div class="tests" aria-hidden="true">
-                    <div class="battery" id="battery"></div>
-                    <svg class="ci-ring" viewBox="0 0 60 60">
-                      <circle class="bg" cx="30" cy="30" r="25" />
-                      <circle class="fg" id="ring-fg" cx="30" cy="30" r="25" />
-                      <path class="ck" id="ring-ck" d="M20 31l7 7 13-14" />
-                    </svg>
-                  </div>
-                  <p class="viz-note" id="test-note">Waiting for code</p>
-                </div>
-              </li>
-              <li class="link" aria-hidden="true"></li>
-              <li class="scene">
-                <div class="scene-top">
-                  <span class="step">4</span>
-                  <h3>Deploy</h3>
-                </div>
-                <div class="viz">
-                  <div class="ship" aria-hidden="true">
-                    <div class="pkg" id="pkg">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      >
-                        <path
-                          d="M3.5 9h17v10a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"
-                        />
-                        <path d="M12 9v12" />
-                        <path class="lid" d="M2 6h20v3H2z" />
-                      </svg>
-                      <span class="ver">v2.4</span>
-                    </div>
-                    <div class="dests">
-                      <div class="dest">
-                        <span class="wire"></span
-                        ><span class="pill"><i></i>Web</span>
-                      </div>
-                      <div class="dest">
-                        <span class="wire"></span
-                        ><span class="pill"><i></i>TestFlight</span>
-                      </div>
-                      <div class="dest">
-                        <span class="wire"></span
-                        ><span class="pill"><i></i>Google Play</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </li>
-            </ol>
-            <div class="loop" id="loop">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M3 12a9 9 0 1 0 3-6.7" />
-                <path d="M3 4v5h5" />
-              </svg>
-              Then the next change starts.
+      <div id="sheets">
+        <div class="stage">
+          <section class="sheet built" id="work" aria-labelledby="long">
+            <div class="page">
+              <h2 id="long">I’ve been doing this for a while.</h2>
+              <p>Take a look at my work.</p>
             </div>
-          </div>
+            <div
+              class="ring"
+              role="group"
+              aria-label="Sites and apps I’ve built"
+            >
+              <button type="button" class="shot">
+                <img
+                  src="img/work/fort-wayne-trails-s.webp"
+                  srcset="
+                    img/work/fort-wayne-trails-s.webp  720w,
+                    img/work/fort-wayne-trails.webp   1600w
+                  "
+                  sizes="(max-width: 720px) 76vw, 540px"
+                  data-big="img/work/fort-wayne-trails.webp"
+                  data-wide="1600"
+                  data-links='[["App Store", "https://apps.apple.com/us/app/fort-wayne-trails/id6462937464"], ["Google Play", "https://play.google.com/store/apps/details?id=org.fwtrails.FortWayneTrails"]]'
+                  width="720"
+                  height="450"
+                  decoding="async"
+                  draggable="false"
+                  alt="Fort Wayne Trails"
+                /></button
+              ><button type="button" class="shot">
+                <img
+                  src="img/work/doolittle-enterprises-s.webp"
+                  srcset="
+                    img/work/doolittle-enterprises-s.webp  720w,
+                    img/work/doolittle-enterprises.webp   1600w
+                  "
+                  sizes="(max-width: 720px) 76vw, 540px"
+                  data-big="img/work/doolittle-enterprises.webp"
+                  data-wide="1600"
+                  width="720"
+                  height="450"
+                  decoding="async"
+                  draggable="false"
+                  alt="Doolittle Enterprises"
+                /></button
+              ><button type="button" class="shot">
+                <img
+                  src="img/work/penas-mechanical-s.webp"
+                  srcset="
+                    img/work/penas-mechanical-s.webp  720w,
+                    img/work/penas-mechanical.webp   1600w
+                  "
+                  sizes="(max-width: 720px) 76vw, 540px"
+                  data-big="img/work/penas-mechanical.webp"
+                  data-wide="1600"
+                  width="720"
+                  height="450"
+                  decoding="async"
+                  draggable="false"
+                  alt="Pena’s Mechanical"
+                /></button
+              ><button type="button" class="shot">
+                <img
+                  src="img/work/business-time-tracker-s.webp"
+                  srcset="
+                    img/work/business-time-tracker-s.webp  720w,
+                    img/work/business-time-tracker.webp   1600w
+                  "
+                  sizes="(max-width: 720px) 76vw, 540px"
+                  data-big="img/work/business-time-tracker.webp"
+                  data-wide="1600"
+                  width="720"
+                  height="450"
+                  decoding="async"
+                  draggable="false"
+                  alt="Business Time Tracker"
+                /></button
+              ><button type="button" class="shot">
+                <img
+                  src="img/work/childrens-hope-s.webp"
+                  srcset="
+                    img/work/childrens-hope-s.webp 720w,
+                    img/work/childrens-hope.webp   960w
+                  "
+                  sizes="(max-width: 720px) 76vw, 540px"
+                  data-big="img/work/childrens-hope.webp"
+                  data-wide="960"
+                  width="720"
+                  height="450"
+                  decoding="async"
+                  draggable="false"
+                  alt="Children’s Hope House"
+                /></button
+              ><button type="button" class="shot">
+                <img
+                  src="img/work/gasoline-equipment-s.webp"
+                  srcset="
+                    img/work/gasoline-equipment-s.webp  720w,
+                    img/work/gasoline-equipment.webp   1600w
+                  "
+                  sizes="(max-width: 720px) 76vw, 540px"
+                  data-big="img/work/gasoline-equipment.webp"
+                  data-wide="1600"
+                  width="720"
+                  height="450"
+                  decoding="async"
+                  draggable="false"
+                  alt="Gasoline Equipment"
+                /></button
+              ><button type="button" class="shot">
+                <img
+                  src="img/work/movement-matters-s.webp"
+                  srcset="
+                    img/work/movement-matters-s.webp  720w,
+                    img/work/movement-matters.webp   1600w
+                  "
+                  sizes="(max-width: 720px) 76vw, 540px"
+                  data-big="img/work/movement-matters.webp"
+                  data-wide="1600"
+                  width="720"
+                  height="450"
+                  decoding="async"
+                  draggable="false"
+                  alt="Movement Matters"
+                /></button
+              ><button type="button" class="shot">
+                <img
+                  src="img/work/ness-bros-s.webp"
+                  srcset="
+                    img/work/ness-bros-s.webp  720w,
+                    img/work/ness-bros.webp   1600w
+                  "
+                  sizes="(max-width: 720px) 76vw, 540px"
+                  data-big="img/work/ness-bros.webp"
+                  data-wide="1600"
+                  width="720"
+                  height="450"
+                  decoding="async"
+                  draggable="false"
+                  alt="Ness Bros."
+                /></button
+              ><button type="button" class="shot">
+                <img
+                  src="img/work/community-transportation-network-s.webp"
+                  srcset="
+                    img/work/community-transportation-network-s.webp  720w,
+                    img/work/community-transportation-network.webp   1600w
+                  "
+                  sizes="(max-width: 720px) 76vw, 540px"
+                  data-big="img/work/community-transportation-network.webp"
+                  data-wide="1600"
+                  width="720"
+                  height="450"
+                  decoding="async"
+                  draggable="false"
+                  alt="Community Transportation Network"
+                /></button
+              ><button type="button" class="shot">
+                <img
+                  src="img/work/city-of-woodburn-s.webp"
+                  srcset="
+                    img/work/city-of-woodburn-s.webp 720w,
+                    img/work/city-of-woodburn.webp   960w
+                  "
+                  sizes="(max-width: 720px) 76vw, 540px"
+                  data-big="img/work/city-of-woodburn.webp"
+                  data-wide="960"
+                  width="720"
+                  height="450"
+                  decoding="async"
+                  draggable="false"
+                  alt="City of Woodburn"
+                /></button
+              ><button type="button" class="shot">
+                <img
+                  src="img/work/seed-right-s.webp"
+                  srcset="
+                    img/work/seed-right-s.webp  720w,
+                    img/work/seed-right.webp   1600w
+                  "
+                  sizes="(max-width: 720px) 76vw, 540px"
+                  data-big="img/work/seed-right.webp"
+                  data-wide="1600"
+                  width="720"
+                  height="450"
+                  decoding="async"
+                  draggable="false"
+                  alt="SeedRight"
+                />
+              </button>
+            </div>
+            <p id="which" aria-live="polite"></p>
+          </section>
+          <article class="sheet s1 paper">
+            <div class="page lay">
+              <div class="tell"><h2 class="pen">Bring a rough idea.</h2></div>
+              <div class="hold"></div>
+            </div>
+          </article>
+          <article class="sheet s2">
+            <div class="page lay">
+              <div class="tell">
+                <h2 class="typed">We try it out together.</h2>
+                <p>I build a plain version. You tap around and mark it up.</p>
+                <p class="hand margin">nobody knows the names. ask how far!</p>
+              </div>
+              <div class="hold"></div>
+            </div>
+          </article>
+          <article class="sheet s3">
+            <div class="page lay">
+              <div class="tell">
+                <h2>You get the finished thing.</h2>
+                <p>
+                  It looks like your business, and it works. Go ahead, use it.
+                </p>
+              </div>
+              <div class="hold"></div>
+            </div>
+          </article>
+          <canvas class="curl" aria-hidden="true"></canvas>
         </div>
       </div>
-    </section>
 
-    <!-- Fig. 04: press Play to run the animation (js/sections.js) -->
-    <section
-      id="agents"
-      class="ink bp-anim border-edge/60 border-t"
-      data-stage="wiring"
-      aria-labelledby="agents-h"
-    >
-      <div class="guides mx-auto max-w-5xl px-6 py-16 sm:px-8 sm:py-24">
-        <div class="flex flex-wrap items-end justify-between gap-6">
-          <div class="max-w-2xl min-w-0">
-            <h2 id="agents-h" class="eyebrow">Fig. 04 · How I work fast</h2>
-            <p
-              class="font-display text-head mt-4 text-2xl font-semibold text-balance sm:text-3xl"
-            >
-              AI helpers do the legwork. I make the calls.
-            </p>
-            <p class="text-body mt-4 text-lg text-pretty">
-              I use AI tools to knock out the repetitive parts quickly, and I
-              review every piece myself before it ships. That's how one guy on
-              evenings and weekends gets real work done without cutting corners.
-            </p>
+      <div id="ride">
+        <section id="details">
+          <div class="page">
+            <div class="top">
+              <h2>
+                <span class="thin">I’ll handle the technical details.</span>
+                <span class="thick">You focus on your business.</span>
+              </h2>
+              <div class="perch"></div>
+            </div>
+            <h3 id="care">What I care about</h3>
+            <ul class="care" aria-labelledby="care">
+              <li data-draw="check">
+                <button type="button">Checking the idea first</button>
+              </li>
+              <li data-draw="early">
+                <button type="button">
+                  Getting you something to try early
+                </button>
+              </li>
+              <li class="gap" aria-hidden="true"><div class="perch"></div></li>
+              <li data-draw="chores">
+                <button type="button">
+                  Letting the computer do the chores
+                </button>
+              </li>
+              <li data-draw="simple">
+                <button type="button">Keeping it simple</button>
+              </li>
+              <li data-draw="good">
+                <button type="button">Making your business look good</button>
+              </li>
+            </ul>
           </div>
-          <button class="play" type="button" id="play-agents">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path
-                d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"
-              />
-            </svg>
-            <span>Play</span>
-          </button>
-        </div>
-        <div
-          class="bp-card border-edge bg-panel mt-10 rounded-[3px] border p-4 sm:p-6"
-        >
-          <div class="fleet-grid">
-            <div class="fleet" id="fleet" aria-hidden="true">
-              <div class="agent-box" id="agent-box">
-                <b>Agents</b>
-                <span class="slots"
-                  ><span class="slot"></span><span class="slot"></span
-                  ><span class="slot"></span
-                ></span>
+        </section>
+
+        <section class="paper" id="contact">
+          <div class="page">
+            <div class="last">
+              <h2 class="big">Want to reach out?</h2>
+              <div class="perch"></div>
+            </div>
+            <div class="duo">
+              <div>
+                <p class="pen say">
+                  Let me know what you need, and I’ll take a look.
+                </p>
+                <p class="mail">
+                  <a
+                    href="mailto:me@tylereich.com?subject=Can%20you%20take%20a%20look%3F"
+                    >me@tylereich.com</a
+                  >
+                </p>
               </div>
-              <div class="screen">
-                <div class="blk b-head" id="b-head">
-                  <span class="lbl">header</span><span class="ink"></span>
+              <div class="post">
+                <div class="trail" aria-hidden="true"></div>
+                <div class="under" aria-hidden="true"></div>
+                <div class="under wedge" aria-hidden="true"></div>
+                <div class="note paper">
+                  <div class="words" aria-hidden="true"></div>
+                  <textarea
+                    class="write"
+                    aria-label="Your note to Tyler"
+                    placeholder="What do you need?"
+                    maxlength="1200"
+                    spellcheck="false"
+                  >
+Hi Tyler,
+
+I’ve got a rough idea for a website.
+
+Can we talk it through?</textarea>
                 </div>
-                <div class="blk b-hero" id="b-hero">
-                  <span class="lbl">hero</span><span class="ink"></span>
-                </div>
-                <div class="b-cards">
-                  <div class="blk b-card" id="card1">
-                    <span class="lbl">card</span><span class="ink"></span>
-                  </div>
-                  <div class="blk b-card" id="card2">
-                    <span class="lbl">card</span><span class="ink"></span
-                    ><span class="tag">Spacing off</span
-                    ><span class="tick"></span>
-                  </div>
-                </div>
-                <div class="blk b-list" id="b-list">
-                  <span class="lbl">list</span><span class="ink"></span>
-                </div>
-                <div class="blk b-btn" id="b-btn">
-                  <span class="lbl">button</span
-                  ><span class="ink">Book now</span>
+                <p class="ask" id="ask">Write on it, or pick a start.</p>
+                <div class="about" role="group" aria-labelledby="ask"></div>
+                <a
+                  id="send"
+                  href="mailto:me@tylereich.com?subject=Can%20you%20take%20a%20look%3F"
+                  >Fold it and send it</a
+                >
+                <div class="next">
+                  <p class="small">
+                    Opens your email app. Nothing goes out until you press send
+                    there.
+                  </p>
+                  <p class="after hand" aria-live="polite"></p>
                 </div>
               </div>
-              <span class="agent" style="--c: var(--bp-gold)"></span>
-              <span class="agent" style="--c: var(--bp-indigo)"></span>
-              <span class="agent" style="--c: var(--bp-teal)"></span>
-              <svg
-                class="cursor"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                stroke="#0f2a4a"
-                stroke-width="1.2"
-                stroke-linejoin="round"
-              >
-                <path d="M4 2.5 19.5 12l-6.8 1.6L9.4 20z" />
-              </svg>
-            </div>
-
-            <div class="log-wrap">
-              <p class="log-title">Build log</p>
-              <ol class="log" id="log">
-                <li class="hint">Press Play to start the build.</li>
-              </ol>
-              <span class="shipped" id="shipped">Reviewed and shipped</span>
-              <p class="note">
-                The helpers build the screen at the same time. I catch the card
-                that's off and send it back before anything ships.
-              </p>
             </div>
           </div>
+        </section>
+
+        <div class="flyer">
+          <div class="shade" aria-hidden="true"></div>
+          <canvas aria-hidden="true"></canvas>
+          <button
+            type="button"
+            id="cube"
+            aria-label="A puzzle cube. Press it, or use the arrow keys, to make it jump."
+          ></button>
         </div>
       </div>
-    </section>
+    </main>
 
-    <!-- Fig. 05: website wall, real client screenshots (img/work/<project>-*.jpg) -->
-    <section
-      id="work"
-      class="ink border-edge/60 border-t"
-      data-stage="polish"
-      aria-labelledby="work-h"
-    >
-      <div class="guides mx-auto max-w-5xl px-6 py-16 sm:px-8 sm:py-24">
-        <h2 id="work-h" class="eyebrow">Fig. 05 · Stuff I've built</h2>
-        <p
-          class="font-display text-head mt-4 text-2xl font-semibold text-balance sm:text-3xl"
-        >
-          Websites for local businesses.
-        </p>
-        <p class="text-body mt-4 max-w-2xl text-lg text-pretty">
-          Real sites for real businesses, built to look right on a phone, an
-          iPad and a desktop.
-        </p>
-
-        <!-- Before and after: the same screenshot as a blueprint print and in color -->
-        <figure id="compare" class="compare mt-10">
-          <div class="cmp-stage">
-            <img
-              src="img/work/penamechanical-desktop.jpg"
-              width="1512"
-              height="982"
-              alt=""
-              class="cmp-plan"
-              style="filter: var(--bp-print)"
-              loading="lazy"
-              decoding="async"
-            />
-            <img
-              src="img/work/penamechanical-desktop.jpg"
-              width="1512"
-              height="982"
-              alt="A business website shown half as a blueprint and half finished"
-              class="cmp-built"
-              loading="lazy"
-              decoding="async"
-            />
-            <span class="cmp-line" aria-hidden="true"></span>
-            <span class="cmp-tag l" aria-hidden="true">the plan</span>
-            <span class="cmp-tag r" aria-hidden="true">the finished site</span>
-            <input
-              type="range"
-              min="0"
-              max="100"
-              value="50"
-              aria-label="Slide between the plan and the finished site"
-            />
-          </div>
-          <figcaption class="text-muted mt-3 text-sm">
-            Same page, plan and finish. Drag the line to compare.
-          </figcaption>
-        </figure>
-
-        <p class="hand r mt-10">tap any one for a closer look</p>
-        <div class="wall mt-4">
-          <button
-            type="button"
-            class="shot is-desktop"
-            data-src="img/work/crflooring-desktop.jpg"
-            data-cap="CR Carpet · Desktop"
-            aria-label="Open CR Carpet desktop screenshot"
-          >
-            <div class="frame">
-              <img
-                src="img/work/crflooring-desktop.jpg"
-                width="1512"
-                height="982"
-                alt="CR Carpet on desktop"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-            <div class="cap"><b>CR Carpet</b><span>Desktop</span></div>
-          </button>
-          <button
-            type="button"
-            class="shot is-phone"
-            data-src="img/work/fwtrails-mobile.jpg"
-            data-cap="Fort Wayne Trails · Phone"
-            aria-label="Open Fort Wayne Trails phone screenshot"
-          >
-            <div class="frame">
-              <img
-                src="img/work/fwtrails-mobile.jpg"
-                width="393"
-                height="659"
-                alt="Fort Wayne Trails on phone"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-            <div class="cap"><b>Fort Wayne Trails</b><span>Phone</span></div>
-          </button>
-          <button
-            type="button"
-            class="shot is-ipad"
-            data-src="img/work/gasolineequipment-ipad.jpg"
-            data-cap="Gasoline Equipment · iPad"
-            aria-label="Open Gasoline Equipment iPad screenshot"
-          >
-            <div class="frame">
-              <img
-                src="img/work/gasolineequipment-ipad.jpg"
-                width="656"
-                height="944"
-                alt="Gasoline Equipment on iPad"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-            <div class="cap"><b>Gasoline Equipment</b><span>iPad</span></div>
-          </button>
-          <button
-            type="button"
-            class="shot is-desktop"
-            data-src="img/work/penamechanical-desktop.jpg"
-            data-cap="Peña Mechanical · Desktop"
-            aria-label="Open Peña Mechanical desktop screenshot"
-          >
-            <div class="frame">
-              <img
-                src="img/work/penamechanical-desktop.jpg"
-                width="1512"
-                height="982"
-                alt="Peña Mechanical on desktop"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-            <div class="cap"><b>Peña Mechanical</b><span>Desktop</span></div>
-          </button>
-          <button
-            type="button"
-            class="shot is-phone"
-            data-src="img/work/crflooring-mobile.jpg"
-            data-cap="CR Carpet · Phone"
-            aria-label="Open CR Carpet phone screenshot"
-          >
-            <div class="frame">
-              <img
-                src="img/work/crflooring-mobile.jpg"
-                width="393"
-                height="659"
-                alt="CR Carpet on phone"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-            <div class="cap"><b>CR Carpet</b><span>Phone</span></div>
-          </button>
-          <button
-            type="button"
-            class="shot is-ipad"
-            data-src="img/work/fwtrails-ipad.jpg"
-            data-cap="Fort Wayne Trails · iPad"
-            aria-label="Open Fort Wayne Trails iPad screenshot"
-          >
-            <div class="frame">
-              <img
-                src="img/work/fwtrails-ipad.jpg"
-                width="656"
-                height="944"
-                alt="Fort Wayne Trails on iPad"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-            <div class="cap"><b>Fort Wayne Trails</b><span>iPad</span></div>
-          </button>
-          <button
-            type="button"
-            class="shot is-desktop"
-            data-src="img/work/gasolineequipment-desktop.jpg"
-            data-cap="Gasoline Equipment · Desktop"
-            aria-label="Open Gasoline Equipment desktop screenshot"
-          >
-            <div class="frame">
-              <img
-                src="img/work/gasolineequipment-desktop.jpg"
-                width="1512"
-                height="982"
-                alt="Gasoline Equipment on desktop"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-            <div class="cap"><b>Gasoline Equipment</b><span>Desktop</span></div>
-          </button>
-          <button
-            type="button"
-            class="shot is-phone"
-            data-src="img/work/penamechanical-mobile.jpg"
-            data-cap="Peña Mechanical · Phone"
-            aria-label="Open Peña Mechanical phone screenshot"
-          >
-            <div class="frame">
-              <img
-                src="img/work/penamechanical-mobile.jpg"
-                width="393"
-                height="659"
-                alt="Peña Mechanical on phone"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-            <div class="cap"><b>Peña Mechanical</b><span>Phone</span></div>
-          </button>
-          <button
-            type="button"
-            class="shot is-ipad"
-            data-src="img/work/crflooring-ipad.jpg"
-            data-cap="CR Carpet · iPad"
-            aria-label="Open CR Carpet iPad screenshot"
-          >
-            <div class="frame">
-              <img
-                src="img/work/crflooring-ipad.jpg"
-                width="656"
-                height="944"
-                alt="CR Carpet on iPad"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-            <div class="cap"><b>CR Carpet</b><span>iPad</span></div>
-          </button>
-          <button
-            type="button"
-            class="shot is-desktop"
-            data-src="img/work/fwtrails-desktop.jpg"
-            data-cap="Fort Wayne Trails · Desktop"
-            aria-label="Open Fort Wayne Trails desktop screenshot"
-          >
-            <div class="frame">
-              <img
-                src="img/work/fwtrails-desktop.jpg"
-                width="1512"
-                height="982"
-                alt="Fort Wayne Trails on desktop"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-            <div class="cap"><b>Fort Wayne Trails</b><span>Desktop</span></div>
-          </button>
-          <button
-            type="button"
-            class="shot is-phone"
-            data-src="img/work/gasolineequipment-mobile.jpg"
-            data-cap="Gasoline Equipment · Phone"
-            aria-label="Open Gasoline Equipment phone screenshot"
-          >
-            <div class="frame">
-              <img
-                src="img/work/gasolineequipment-mobile.jpg"
-                width="393"
-                height="659"
-                alt="Gasoline Equipment on phone"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-            <div class="cap"><b>Gasoline Equipment</b><span>Phone</span></div>
-          </button>
-          <button
-            type="button"
-            class="shot is-ipad"
-            data-src="img/work/penamechanical-ipad.jpg"
-            data-cap="Peña Mechanical · iPad"
-            aria-label="Open Peña Mechanical iPad screenshot"
-          >
-            <div class="frame">
-              <img
-                src="img/work/penamechanical-ipad.jpg"
-                width="656"
-                height="944"
-                alt="Peña Mechanical on iPad"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-            <div class="cap"><b>Peña Mechanical</b><span>iPad</span></div>
-          </button>
-        </div>
+    <footer id="last" data-game="js/game.js?v=9b59c39a">
+      <div class="page">
+        <p id="said" aria-live="polite">One more fold. Tap to fly.</p>
+        <button type="button" id="quit" hidden>Done</button>
       </div>
-    </section>
-
-    <!-- Native: store links for the Fort Wayne Trails app. Add real phone
-         screenshots (img/native/) here once captured. -->
-    <section
-      id="native"
-      class="ink border-edge/60 border-t"
-      data-stage="polish"
-      aria-labelledby="native-h"
-    >
-      <div class="guides mx-auto max-w-5xl px-6 py-16 sm:px-8 sm:py-24">
-        <h2 id="native-h" class="eyebrow">Also in the app stores</h2>
-        <div class="mt-8">
-          <h3 class="font-display text-head text-2xl font-semibold sm:text-3xl">
-            Fort Wayne Trails
-          </h3>
-          <p class="text-body mt-4 max-w-md">
-            Trail maps, live location and points of interest for Fort Wayne's
-            trail network. One codebase, live on iPhone and Android.
-          </p>
-          <div class="mt-6 flex flex-wrap gap-3">
-            <a
-              href="https://apps.apple.com/us/app/fort-wayne-trails/id6462937464"
-              class="bp-card border-edge hover:border-marker/50 focus-visible:outline-marker text-head inline-flex flex-col rounded-[3px] border px-4 py-2 leading-tight transition focus-visible:outline-2 focus-visible:outline-offset-2"
-            >
-              <span class="text-muted text-[0.65rem]">Download on the</span>
-              <span class="font-display font-semibold">App Store</span>
-            </a>
-            <a
-              href="https://play.google.com/store/apps/details?id=org.fwtrails.FortWayneTrails"
-              class="bp-card border-edge hover:border-marker/50 focus-visible:outline-marker text-head inline-flex flex-col rounded-[3px] border px-4 py-2 leading-tight transition focus-visible:outline-2 focus-visible:outline-offset-2"
-            >
-              <span class="text-muted text-[0.65rem]">Get it on</span>
-              <span class="font-display font-semibold">Google Play</span>
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Fig. 06: how it works -->
-    <section
-      id="process"
-      class="ink border-edge/60 border-t"
-      data-stage="shipped"
-      aria-labelledby="process-h"
-    >
-      <div class="guides mx-auto max-w-5xl px-6 py-16 sm:px-8 sm:py-24">
-        <h2 id="process-h" class="eyebrow">Fig. 06 · How it works</h2>
-        <ol class="mt-8 grid gap-4 sm:grid-cols-3">
-          <li class="bp-card border-edge bg-panel rounded-[3px] border p-6">
-            <span class="text-marker font-mono text-sm">01</span>
-            <h3 class="font-display text-head mt-3 text-xl font-semibold">
-              Tell me what you need
-            </h3>
-            <p class="text-body mt-3">
-              Send me an email about what's going on. A few sentences is plenty.
-            </p>
-          </li>
-          <li class="bp-card border-edge bg-panel rounded-[3px] border p-6">
-            <span class="text-marker font-mono text-sm">02</span>
-            <h3 class="font-display text-head mt-3 text-xl font-semibold">
-              I'll give it to you straight
-            </h3>
-            <p class="text-body mt-3">
-              I'll tell you if I'm the right guy, what it'll take, and when I
-              can get to it.
-            </p>
-          </li>
-          <li class="bp-card border-edge bg-panel rounded-[3px] border p-6">
-            <span class="text-marker font-mono text-sm">03</span>
-            <h3 class="font-display text-head mt-3 text-xl font-semibold">
-              I get it done
-            </h3>
-            <p class="text-body mt-3">
-              I'll keep you posted in plain English and see it through to
-              finished.
-            </p>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- Contact -->
-    <section
-      id="contact"
-      class="ink border-edge/60 border-t"
-      data-stage="shipped"
-      aria-labelledby="contact-h"
-    >
-      <div class="guides mx-auto max-w-5xl px-6 py-16 sm:px-8 sm:py-24">
-        <h2 id="contact-h" class="eyebrow">Fig. 07 · Your project next</h2>
-        <p
-          class="font-display text-head mt-4 text-2xl font-semibold text-balance sm:text-3xl"
-        >
-          Got something on your list?
-        </p>
-        <p class="text-body mt-4 max-w-xl text-lg">
-          Tell me what you need built, finished or fixed, and I'll let you know
-          if I can help.
-        </p>
-        <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-          <a
-            href="mailto:me@tylereich.com"
-            class="btn-fill bg-marker text-page border-marker hover:bg-marker/90 focus-visible:outline-marker inline-flex items-center gap-2 rounded-[2px] border px-6 py-3 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
-            <svg
-              class="h-5 w-5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.75"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <rect width="20" height="16" x="2" y="4" rx="2" />
-              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-            </svg>
-            me@tylereich.com
-          </a>
-          <p class="hand">no pitch, no pressure.</p>
-        </div>
-      </div>
-    </section>
-
-    <footer class="border-edge/60 border-t">
-      <div
-        class="text-muted mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-8 text-sm sm:px-8"
-      >
-        <p>© <span id="year">2026</span> Tyler Eich LLC</p>
-        <script>
-          document.getElementById("year").textContent =
-            new Date().getFullYear();
-        </script>
-        <a
-          href="https://github.com/TylerEich"
-          class="hover:text-marker focus-visible:outline-marker inline-flex items-center gap-2 transition focus-visible:outline-2 focus-visible:outline-offset-2"
-        >
-          <svg
-            class="h-4 w-4"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.75 2.69 1.25 3.34.95.1-.74.4-1.25.72-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.05 11.05 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.77 1.05.77 2.12 0 1.53-.01 2.76-.01 3.14 0 .3.2.66.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"
-            />
-          </svg>
-          GitHub
-        </a>
-      </div>
+      <canvas
+        id="game"
+        tabindex="0"
+        role="button"
+        aria-label="A paper crane. Press the space bar to fly it between the pencils."
+      ></canvas>
+      <p class="page fine">© 2026 Tyler Eich LLC</p>
     </footer>
-    <dialog id="lb" aria-label="Screenshot">
-      <img id="lb-img" alt="" />
-      <div class="lb-bar">
-        <p id="lb-cap"></p>
-        <button class="lb-close" type="button" id="lb-close">Close</button>
-      </div>
+    <dialog id="look" aria-label="A closer look">
+      <img alt="" />
+      <p></p>
+      <button type="button">Close</button>
     </dialog>
+    <canvas id="sky" aria-hidden="true"></canvas>
   </body>
 </html>
