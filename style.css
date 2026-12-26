@@ -1363,7 +1363,6 @@ h1 i {
   display: block;
   width: 100%;
   height: min(420px, 62svh);
-  image-rendering: pixelated;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
