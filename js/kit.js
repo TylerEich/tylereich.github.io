@@ -132,6 +132,8 @@ function go(now) {
   for (const node of places.keys())
     places.set(node, node.getBoundingClientRect());
   let moving = Math.abs(pace) > 0.01;
+  if (finger.side.tick(dt)) moving = true;
+  if (finger.known.tick(dt)) moving = true;
   for (const one of scenes) {
     if (!one.seen) continue;
     if (one.tick(dt, one.fresh)) moving = true;
@@ -142,6 +144,33 @@ function go(now) {
     looping = false;
     pace = 0;
   }
+}
+/* Where the finger is, side to side: -1 is the left edge and 1 is the right.
+   The paper lifts from there. Listening never holds up the scrolling. */
+const finger = {
+  x: 0,
+  y: 0,
+  down: false,
+  side: new Spring(0, 90, 17),
+  known: new Spring(0, 60, 15), // 0 until there has been a finger at all
+};
+function feel(x, y) {
+  Object.assign(finger, { x, y, down: true });
+  finger.side.to = clamp((x / innerWidth - 0.5) * 2.3, -1, 1);
+  finger.known.to = 1;
+  wake();
+}
+if (!Hand.still) {
+  const touch = ({ touches: [t] }) => t && feel(t.clientX, t.clientY);
+  const lift = () => ((finger.down = false), wake());
+  for (const name of ["touchstart", "touchmove"])
+    addEventListener(name, touch, { passive: true });
+  for (const name of ["touchend", "touchcancel"])
+    addEventListener(name, lift, { passive: true });
+  addEventListener("pointermove", (event) => {
+    if (event.pointerType === "mouse") feel(event.clientX, event.clientY);
+  });
+  document.documentElement.addEventListener("mouseleave", lift);
 }
 addEventListener("scroll", wake, { passive: true });
 addEventListener("resize", wake);
@@ -174,8 +203,8 @@ const clip = (points) =>
    Whatever is nearest the middle of the screen stirs once in a while. One thing
    at a time, three times at most, and never again once it's been touched. */
 const hints = [];
-function hint(node, stir) {
-  const one = { node, stir, left: 3, seen: false };
+function hint(node, stir, left = 3) {
+  const one = { node, stir, left, seen: false };
   hints.push(one);
   new IntersectionObserver(([e]) => (one.seen = e.isIntersecting), {
     threshold: 0.5,

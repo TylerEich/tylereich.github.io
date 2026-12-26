@@ -1,9 +1,9 @@
 "use strict";
 /* ---------- the cube ----------
    27 little paper boxes with a real body: weight, spin, eight corners and a
-   floor. It drops out from under the last sheet onto the bottom of the screen.
-   Scrolling keeps knocking it along a hidden track, and every bounce turns a
-   layer. By the time the contact line comes up under it, it's solved.
+   floor. It drops out from under the last sheet onto the bottom of the screen
+   and keeps to the side. Scrolling rolls it over now and then, and each time it
+   lands it turns a layer. By the time the contact line comes up under it, it's solved.
    Tap it and it jumps. */
 {
   const ride = $("#ride");
@@ -93,7 +93,7 @@
   }
   function layers(dt) {
     if (!queue.length) return false;
-    gone += (dt / 0.2) * (1 + (queue.length - 1) * 0.7);
+    gone += (dt / 0.32) * (1 + (queue.length - 1) * 0.7);
     while (gone >= 1 && queue.length) {
       apply(queue.shift());
       gone = queue.length ? gone - 1 : 0;
@@ -209,7 +209,7 @@
       if (v[1] < -7) hit(-v[1]);
       // Push it up, then let the floor drag on it.
       const push =
-        (-(1 + (v[1] < -4 ? 0.34 : 0)) * v[1]) /
+        (-(1 + (v[1] < -9 ? 0.26 : 0)) * v[1]) /
         (1 + (r[0] * r[0] + r[2] * r[2]) / INERTIA);
       const slide = Math.hypot(v[0], v[2]);
       const j = [0, push, 0];
@@ -427,7 +427,7 @@
     if (state !== "home") base = spot(flyer).bottom;
     const edge = spot(sheets).bottom;
     const P = spot(perch);
-    const size = clamp(W * 0.058, 22, 36);
+    const size = clamp(W * 0.04, 16, 25);
     if (size !== s) {
       body.at[0] *= s / size;
       s = size;
@@ -445,12 +445,11 @@
     const out = Math.max(base * 0.2, base * 0.84 - below);
     const far = P.bottom - edge + out - base;
     const p = clamp(1 - (P.bottom - base) / Math.max(1, far));
-    // On a phone it keeps to the right, away from most of the words.
-    const slim = W <= 720;
-    const swing = Math.min(W * (slim ? 0.09 : 0.2), 230) / s;
-    const middle = wide * (slim ? 0.76 : 0.66);
+    // It keeps to the right, away from most of the words.
+    const swing = Math.min(W * 0.05, 70) / s;
+    const middle = wide * (W <= 720 ? 0.84 : 0.88);
     const track = mix(
-      middle + swing * Math.cos(p * 8.6),
+      middle + swing * Math.cos(p * 9),
       seat,
       smooth(part(p, 0.74, 1)),
     );
@@ -516,8 +515,7 @@
       if (state === "home") {
         if (played > 0) (played--, mix1());
         else unmix(mixed.length);
-      } else if (over > 0) unmix(1 + Math.floor(over / 3));
-      else mix1();
+      } else if (over > 0) unmix(1 + Math.floor(over / 2));
     };
 
     /* scrolling knocks it along */
@@ -525,16 +523,16 @@
       carry += lost;
       const ready = body.down < 0.05 && Math.abs(body.v[1]) < 5;
       const off = Math.abs(body.at[0] - seat);
-      if (state === "road" && ready && carry > base * 0.1) {
+      if (state === "road" && ready && carry > base * 0.24) {
         carry = 0;
-        knock(clamp(1.5 + Math.abs(pace) * 1.5, 1.5, 4.6), track);
+        knock(clamp(0.8 + Math.abs(pace) * 0.5, 0.8, 2.2), track);
       } else if (
         state === "home" &&
         ready &&
         (carry > 9e3 || (off > 0.5 && body.still > 0.05))
       ) {
         carry = 0;
-        knock(off > 4 ? 3.4 : 2.2, seat, 0.97);
+        knock(off > 4 ? 2.2 : 1.3, seat, 0.97);
       }
       if (state === "home" && P.bottom < base * 0.3 && !body.asleep && !told)
         rest(seat);
@@ -635,7 +633,7 @@
         requestAnimationFrame(() => {
           const P = spot(perch);
           state = "home";
-          s = clamp(innerWidth * 0.058, 22, 36);
+          s = clamp(innerWidth * 0.04, 16, 25);
           floor = 0;
           flyer.classList.add("home");
           flyer.style.top = `${P.bottom - spot(ride).top}px`;
@@ -647,7 +645,7 @@
       scene(ride, tick);
       new ResizeObserver(wake).observe(ride); // its line may have moved
     }
-    const nudge = hint(grip, () => body.asleep && knock(0.9, body.at[0]));
+    const nudge = hint(grip, () => body.asleep && knock(0.9, body.at[0]), 1);
     // Up it goes, away from the finger.
     const jump = (way, hard = 1) => {
       nudge.used();

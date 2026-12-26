@@ -43,12 +43,12 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link
       rel="preload"
-      href="fonts/libre-franklin-latin-wght.woff2"
+      href="fonts/allo-latin.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="style.css?v=f82076f1" />
+    <link rel="stylesheet" href="style.css?v=2d5522fd" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -63,15 +63,15 @@
     <script>
       document.documentElement.classList.add("js");
     </script>
-    <script src="js/letters.js?v=99734b3b" defer></script>
+    <script src="js/letters.js?v=c3fb4a48" defer></script>
     <script src="js/hand.js?v=9c14cf44" defer></script>
-    <script src="js/kit.js?v=dc573796" defer></script>
+    <script src="js/kit.js?v=21fbc76c" defer></script>
     <script src="js/cake.js?v=ba7d4279" defer></script>
-    <script src="js/sheets.js?v=7eaf956d" defer></script>
-    <script src="js/ride.js?v=daefea54" defer></script>
+    <script src="js/sheets.js?v=7c43068d" defer></script>
+    <script src="js/ride.js?v=7fb4ff67" defer></script>
     <script src="js/paper.js?v=a65b1a87" defer></script>
-    <script src="js/note.js?v=540b646e" defer></script>
-    <script src="js/page.js?v=4f84e471" defer></script>
+    <script src="js/note.js?v=77283b70" defer></script>
+    <script src="js/page.js?v=e993b28f" defer></script>
     <noscript>
       <style>
         #sheets,
@@ -134,7 +134,7 @@
           <article class="sheet s2">
             <div class="page lay">
               <div class="tell">
-                <h2 class="pen">We try it out together.</h2>
+                <h2 class="typed">We try it out together.</h2>
                 <p>
                   I’ll put together a plain version that works. You tap around
                   and tell me if it’s what you want.
@@ -282,10 +282,21 @@
                 <div class="under" aria-hidden="true"></div>
                 <div class="under wedge" aria-hidden="true"></div>
                 <div class="note paper">
-                  <p class="sr"></p>
-                  <div class="words"></div>
+                  <div class="words" aria-hidden="true"></div>
+                  <textarea
+                    class="write"
+                    aria-label="Your note to Tyler"
+                    placeholder="Tell me what’s bugging you."
+                    maxlength="1200"
+                    spellcheck="false"
+                  >
+Hi Tyler,
+
+I’ve got a rough idea for a website.
+
+Can we talk it through?</textarea>
                 </div>
-                <p class="ask" id="ask">What’s it about?</p>
+                <p class="ask" id="ask">Write on it, or pick a start.</p>
                 <div class="about" role="group" aria-labelledby="ask"></div>
                 <a
                   id="send"

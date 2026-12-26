@@ -4,7 +4,8 @@ One page, no framework, no libraries and no build step.
 
 - `index.html`: the page. `style.css`: all styles.
 - `js/`: one file per piece. `kit.js` has the shared helpers, `hand.js` the pen, `sheets.js` the unrolling sheets, `ride.js` the cube, `note.js` the note and the plane it folds into, and `game.js` the game, which loads near the bottom.
-- `js/letters.js` is a pen font under the SIL Open Font License, so keep its header.
+- `js/letters.js` is Mynerve traced into pen strokes. The note also loads the font itself, so change both together.
+- The fonts are under the SIL Open Font License, so keep `fonts/OFL.txt`.
 - `scripts/og.html`: source of the share image, `og.png`. Run `node scripts/render-og.mjs` (needs Playwright).
 - After any change: `npm run format`, then `npm run stamp`, so browsers skip cached copies.
 

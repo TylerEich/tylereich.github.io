@@ -3,7 +3,8 @@
    Sheets the size of the screen. Each new one unrolls over the last from a
    corner, with everything in the same place, so you watch the same thing get
    better. The last one stays put and leaves with the page, and its corner
-   curls back on the way out. */
+   curls back on the way out. The side your finger is on lifts first, and
+   scrolling faster makes a bigger, looser roll. */
 // How far down the screen the last sheet reaches at x.
 const Sheets = { lip: () => $("#sheets").getBoundingClientRect().bottom };
 {
@@ -26,6 +27,13 @@ const Sheets = { lip: () => $("#sheets").getBoundingClientRect().bottom };
     [0.7, 0.92],
   ];
   const SIDES = [-1, 1, -1];
+  // How far it leans, and which way. Without a finger, each keeps its own corner.
+  const lean = (own, base) => {
+    const f = finger.side.at;
+    const led = f * 0.8 + own * 0.3 * (1 - Math.abs(f));
+    return mix(own * base, led, finger.known.at);
+  };
+  const rush = new Spring(0, 70, 15); // 1 when the page is flying by
   const place = TIMES.map(() => new Spring(0, 260, 32));
   const curl = new Spring(0, 120, 21);
 
@@ -75,6 +83,7 @@ const Sheets = { lip: () => $("#sheets").getBoundingClientRect().bottom };
   function strip(u, a) {
     let [lo, hi] = [-1e5, 1e5];
     const keep = (base, step, max) => {
+      step ||= 1e-9;
       const [p, q] = [-base / step, (max - base) / step];
       lo = Math.max(lo, Math.min(p, q));
       hi = Math.min(hi, Math.max(p, q));
@@ -184,12 +193,13 @@ const Sheets = { lip: () => $("#sheets").getBoundingClientRect().bottom };
       return void (sheet.style.clipPath = open
         ? "none"
         : "polygon(0 0,0 0,0 0)");
-    const slant = 0.62 + 0.05 * Math.sin(v * 4);
-    const u = [SIDES[i] * Math.sin(slant), -Math.cos(slant)];
+    const slant = lean(-SIDES[i], 0.62 + 0.05 * Math.sin(v * 4));
+    const u = [-Math.sin(slant), -Math.cos(slant)];
     const reach = page().map(([x, y]) => x * u[0] + y * u[1]);
     const [near, far] = [Math.min(...reach), Math.max(...reach)];
     // Less left on the roll as it goes, so it gets thinner.
-    const r = 9 + clamp(W * 0.08, 32, 64) * Math.sqrt(1 - v);
+    const r =
+      9 + clamp(W * 0.08, 32, 64) * Math.sqrt(1 - v) * (0.9 + 0.45 * rush.at);
     const line = mix(near - r * 1.4, far, v);
     const up = far - line;
     const front = line + (up > (Math.PI * r) / 2 ? r : r * Math.sin(up / r));
@@ -254,10 +264,10 @@ const Sheets = { lip: () => $("#sheets").getBoundingClientRect().bottom };
       return;
     }
     ready();
-    const slant = mix(0.74, 0.5, smooth(q));
+    const slant = lean(1, mix(0.74, 0.5, smooth(q)));
     const u = [Math.sin(slant), Math.cos(slant)];
-    const far = W * u[0] + H * u[1];
-    const up = q * Math.min(far * 0.42, H * 0.46);
+    const far = Math.max(0, W * u[0]) + H * u[1];
+    const up = q * Math.min(far * 0.42, H * 0.46) * (0.94 + 0.3 * rush.at);
     const r = clamp(W * 0.07, 26, 64) * mix(0.5, 1, smooth(q));
     const line = far - up;
     const front = line + (up > (Math.PI * r) / 2 ? r : r * Math.sin(up / r));
@@ -301,13 +311,14 @@ const Sheets = { lip: () => $("#sheets").getBoundingClientRect().bottom };
     place.forEach((s, i) => (s.to = part(p, ...TIMES[i])));
     const gone = clamp((H - spot(stage).bottom) / H);
     curl.to = smooth(part(gone, 0.02, 0.5));
+    rush.to = clamp(Math.abs(pace) / 2.4);
     if (fresh) {
       // Coming in from further down the page: it's all in place already.
       place.forEach((s) => (s.at = s.to));
       curl.at = curl.to;
     }
     let moving = place.map((s) => s.tick(dt)).some(Boolean);
-    moving = curl.tick(dt) || moving;
+    moving = [curl.tick(dt), rush.tick(dt)].some(Boolean) || moving;
     // It peels up from flat, however fast you got here.
     if (place[2].at < 0.999) curl.at = curl.v = 0;
     const v = place.map((s) => clamp(s.at));

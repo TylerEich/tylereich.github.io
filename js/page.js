@@ -69,6 +69,80 @@ function yours() {
   });
 }
 
+// Splits words into letters that can each do their own thing.
+function split(node) {
+  const text = node.textContent.trim().replace(/\s+/g, " ");
+  const out = [];
+  const pull = (parent) => {
+    for (const child of [...parent.childNodes]) {
+      if (child.nodeType !== 3) {
+        pull(child);
+        continue;
+      }
+      const bits = child.data.split(/(\s+)/).map((word) => {
+        if (!word.trim()) return word && " ";
+        const whole = make("span", "word");
+        for (const c of word) {
+          const l = make("span", "l", c);
+          l.style.setProperty("--i", out.length);
+          out.push(l);
+          whole.append(l);
+        }
+        return whole;
+      });
+      child.replaceWith(...bits);
+    }
+  };
+  pull(node);
+  const drawn = make("span");
+  drawn.setAttribute("aria-hidden", "true");
+  drawn.append(...node.childNodes);
+  node.append(make("span", "sr", text), drawn);
+  return out;
+}
+
+/* The big line leans into your finger. Thin letters get heavier near it, and
+   heavy ones get lighter. */
+function press(title) {
+  const near = new Spring(0, 70, 15);
+  const x = new Spring(0, 220, 28);
+  const y = new Spring(0, 220, 28);
+  const all = split(title).map((node) => ({
+    node,
+    own: node.closest(".thick") ? 780 : 250,
+    now: 0,
+  }));
+  let width = 0;
+  const lay = (box) => {
+    width = innerWidth;
+    for (const l of all) {
+      const r = l.node.getBoundingClientRect();
+      l.at = [r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top];
+    }
+  };
+  scene(title, (dt) => {
+    const box = spot(title);
+    if (width !== innerWidth && near.at < 0.001) lay(box);
+    const size = box.height / 3;
+    const [fx, fy] = [finger.x - box.left, finger.y - box.top];
+    const over = finger.down && fy > -size && fy < box.height + size ? 1 : 0;
+    near.to = over;
+    if (over) ((x.to = fx), (y.to = fy));
+    if (near.at < 0.02) ((x.at = x.to), (y.at = y.to));
+    const moving = [near, x, y].map((s) => s.tick(dt)).some(Boolean);
+    for (const l of all) {
+      if (!l.at) continue;
+      const d = Math.hypot(l.at[0] - x.at, l.at[1] - y.at) / (size * 1.35);
+      const k = near.at * Math.exp(-d * d);
+      const now = Math.round((l.own < 500 ? 470 : -430) * k * 0.2) * 5;
+      if (now === l.now) continue;
+      l.now = now;
+      l.node.style.fontWeight = now ? l.own + now : "";
+    }
+    return moving;
+  });
+}
+
 // The game only loads for people who get all the way down.
 new IntersectionObserver(
   ([e], watch) => {
@@ -87,6 +161,8 @@ if (Hand.still) $(".kid").textContent = "I was a Rubik’s Cube kid.";
 document.fonts.ready.then(() => {
   writeText();
   yours();
+  $$(".typed").forEach(split);
+  if (!Hand.still) press($("#open"));
   let width = 0;
   const lay = () => {
     if (innerWidth === width) return;

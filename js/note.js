@@ -13,32 +13,122 @@
   const post = $(".post", root);
   const sky = $("#sky");
   const base = "mailto:me@tylereich.com?subject=Need%20a%20guy";
-  const IDEAS = {
-    "a website": ["I’ve got a rough idea for", "a website."],
-    "an app": ["I’ve got a rough idea for", "an app."],
-    "something broken": ["Something’s broken and", "I could use a hand."],
-    "not sure yet": ["I’ve got a problem and", "I’m not sure what I need."],
+  const write = $(".write", note);
+  const STARTS = {
+    "a website": "I’ve got a rough idea for a website.",
+    "an app": "I’ve got a rough idea for an app.",
+    "something broken": "Something’s broken and I could use a hand.",
+    "not sure yet": "I’ve got a problem and I’m not sure what I need.",
   };
-  let pick = "a website";
   let W = 320; // it's square
-  let strokes = [];
+  let marks = []; // each letter: what it is, where it goes and its strokes
+  let layer = null;
   let busy = false;
 
-  /* the words, as strokes. The page and the folding sheet share them. */
-  function words() {
-    const size = W / 13.6;
-    const row = 32;
-    const x = 30;
-    const y = 58;
-    const [start, end] = IDEAS[pick];
-    const wide = Hand.measure(end, size);
-    const lines = ["Hi Tyler,", "", start, end, "", "Can we talk it through?"];
-    strokes = lines.flatMap((text, i) =>
-      text ? letters(text, { x, y: y + i * row, size, loose: 0.9 }) : [],
-    );
-    strokes.push(
-      line(x, y + 3 * row + 8, Math.min(W - 24, x + wide), y + 3 * row + 6),
-    );
+  /* ---------- the words ----------
+     You type into a real text box with clear letters. The browser says where
+     each one goes, and the pen draws it there. */
+  const mirror = make("div", "mirror");
+  mirror.setAttribute("aria-hidden", "true");
+  note.append(mirror);
+  // Writes smaller once there's more to say. Never under 16, or phones zoom in.
+  const SIZES = [
+    [13.6, 32],
+    [16.6, 24],
+    [20, 20],
+  ];
+  let size = 24;
+  const setSize = ([by, row]) => {
+    size = Math.max(16, W / by);
+    note.style.setProperty("--s", `${size}px`);
+    note.style.setProperty("--l", `${row}px`);
+    note.style.setProperty("--top", `${row === 32 ? 31 : 28}px`);
+  };
+  const known = (c) => (PEN_FONT[c] ? c : c.normalize("NFD")[0]);
+  function letter(c) {
+    const pen = known(c);
+    return PEN_FONT[pen]
+      ? { c, size, strokes: letters(pen, { size, loose: 0.9 }) }
+      : { c, size, strokes: null };
+  }
+  function words(live = false) {
+    const text = write.value;
+    mirror.textContent = `${text}\u200b`;
+    for (const one of SIZES) {
+      setSize(one);
+      if (mirror.scrollHeight <= W) break;
+    }
+    // Keep every letter that was already there, so only new ones are drawn.
+    const now = [...text];
+    let head = 0;
+    while (head < marks.length && marks[head].c === now[head]) head++;
+    let tail = 0;
+    while (
+      tail < marks.length - head &&
+      tail < now.length - head &&
+      marks.at(-1 - tail).c === now.at(-1 - tail)
+    )
+      tail++;
+    const old = marks;
+    marks = now.map((c, i) => {
+      const kept =
+        i < head
+          ? old[i]
+          : i >= now.length - tail
+            ? old[old.length - now.length + i]
+            : null;
+      return kept?.size === size ? kept : { ...letter(c), fresh: !kept };
+    });
+    const range = document.createRange();
+    const from = mirror.firstChild;
+    const pose = note.style.transform; // measured lying flat
+    note.style.transform = "none";
+    const box = mirror.getBoundingClientRect();
+    let at = 0;
+    const kept = new Set(marks);
+    for (const m of old) if (!kept.has(m)) m.node?.remove();
+    let late = 0;
+    for (const m of marks) {
+      const start = at;
+      at += m.c.length;
+      if (!m.c.trim()) continue;
+      range.setStart(from, start);
+      range.setEnd(from, at);
+      const r = range.getBoundingClientRect();
+      m.x = r.left - box.left;
+      m.y = r.top + r.height / 2 - box.top + size * 0.32;
+      if (!m.node || m.node.parentNode !== layer) {
+        if (m.strokes)
+          m.node = draw(
+            layer,
+            m.strokes,
+            live && m.fresh && late < 900
+              ? { at: late, speed: size * 38, pause: 6, least: 24 }
+              : {},
+          ).g;
+        else {
+          m.node = el("text", { class: "odd", "font-size": size * 0.8 }, layer);
+          m.node.textContent = m.c;
+        }
+        if (m.fresh) late += live ? 26 : 0;
+      }
+      m.fresh = false;
+      m.node.setAttribute(
+        "transform",
+        `translate(${m.x.toFixed(1)} ${m.y.toFixed(1)})`,
+      );
+    }
+    note.style.transform = pose;
+    slide();
+    const said = text.trim();
+    send.href = said ? `${base}&body=${encodeURIComponent(said)}` : base;
+    for (const [name, chip] of chips)
+      chip.setAttribute("aria-pressed", text.includes(STARTS[name]));
+  }
+  // A very long note scrolls, and the writing goes with it.
+  const slide = () =>
+    layer?.setAttribute("transform", `translate(0 ${-write.scrollTop})`);
+  function sheet() {
     const svg = canvas(holder, W, W);
     for (const { p, k } of folds.sides)
       el("path", { d: `M${p.join("L")}Z`, fill: "#000", opacity: k }, svg);
@@ -51,23 +141,31 @@
         svg,
       );
     }
-    draw(svg, strokes);
-    $(".sr", note).textContent = lines.filter(Boolean).join(" ");
-    const body = `Hi Tyler,\n\n${start} ${end}\n\n\n\nCan we talk it through?`;
-    send.href = `${base}&body=${encodeURIComponent(body)}`;
+    layer = el("g", {}, svg);
+    marks = [];
+    words();
   }
-  const chips = Object.keys(IDEAS).map((name) => {
+  // Picking one swaps the opening line and leaves your own words alone.
+  function begin(name) {
+    const now = Object.values(STARTS).find((s) => write.value.includes(s));
+    const text = write.value;
+    if (now) write.value = text.replace(now, STARTS[name]);
+    else
+      write.value = text.trim()
+        ? `${text.trimEnd()}\n\n${STARTS[name]}`
+        : `Hi Tyler,\n\n${STARTS[name]}`;
+    words(true);
+  }
+  const chips = Object.keys(STARTS).map((name) => {
     const b = make("button", "", name);
     b.type = "button";
-    b.onclick = () => {
-      pick = name;
-      chips.forEach((c) => c.setAttribute("aria-pressed", c === b));
-      words();
-    };
-    b.setAttribute("aria-pressed", name === pick);
+    b.onclick = () => begin(name);
     about.append(b);
-    return b;
+    return [name, b];
   });
+  write.addEventListener("input", () => words(true));
+  write.addEventListener("scroll", slide, { passive: true });
+  addEventListener("pen", sheet); // a different hand to write in
   // What's on the white side, as a picture for the folding sheet.
   function ink(paper) {
     const S = Math.round(W * paper.detail());
@@ -94,9 +192,18 @@
       c.stroke(crease);
     }
     c.strokeStyle = token("--sheet-ink");
+    c.fillStyle = token("--sheet-ink");
     c.lineWidth = 1.6;
     c.lineCap = c.lineJoin = "round";
-    strokes.forEach((s) => c.stroke(new Path2D(s.d)));
+    c.translate(0, -write.scrollTop);
+    for (const m of marks) {
+      if (!m.node) continue;
+      c.save();
+      c.translate(m.x, m.y);
+      if (m.strokes) m.strokes.forEach((s) => c.stroke(new Path2D(s.d)));
+      else ((c.font = `${m.size * 0.8}px sans-serif`), c.fillText(m.c, 0, 0));
+      c.restore();
+    }
     paper.skin(picture);
   }
 
@@ -109,10 +216,14 @@
   const sway = new Spring(0, 15, 2.6);
   function lie() {
     const up = Math.max(-0.06, drop.at);
-    note.style.transform = `perspective(900px) translate3d(${(sway.at * 9).toFixed(2)}px, ${(-22 * up).toFixed(2)}px, ${(46 * up).toFixed(2)}px) rotateX(${(7 * up).toFixed(2)}deg) rotateY(${(sway.at * -7).toFixed(2)}deg) rotate(${(sway.at * 1.6 - up * 1.2).toFixed(2)}deg)`;
+    if (!up && !sway.at)
+      note.style.transform = "none"; // flat, so typing is easy
+    else
+      note.style.transform = `perspective(900px) translate3d(${(sway.at * 9).toFixed(2)}px, ${(-22 * up).toFixed(2)}px, ${(46 * up).toFixed(2)}px) rotateX(${(7 * up).toFixed(2)}deg) rotateY(${(sway.at * -7).toFixed(2)}deg) rotate(${(sway.at * 1.6 - up * 1.2).toFixed(2)}deg)`;
     shade.style.transform = `translate3d(${(sway.at * 6).toFixed(2)}px, ${(10 + 17 * up).toFixed(2)}px, 0) scale(${(0.93 + 0.05 * up).toFixed(3)})`;
     shade.style.opacity = mix(0.3, 0.13, clamp(up)).toFixed(3);
   }
+  const writing = () => document.activeElement === write;
   function float(dt, fresh) {
     const r = spot(post);
     const seen = part(
@@ -122,8 +233,13 @@
     );
     if (fresh && r.top < 0) drop.at = drop.to = sway.at = 0; // came up from below
     const before = drop.to;
-    if (!busy) drop.to = 1 - smooth(seen);
-    sway.v += (before - drop.to) * 7 * (Math.sin(seen * 7) >= 0 ? 1 : -1);
+    if (!busy) drop.to = writing() ? 0 : 1 - smooth(seen);
+    // It rocks away from the finger that's bringing it in.
+    const way = Math.sin(seen * 7) >= 0 ? 1 : -1;
+    sway.v +=
+      (before - drop.to) *
+      7 *
+      mix(way, finger.side.at > 0 ? -way : way, finger.known.at);
     const moving = [drop.tick(dt), sway.tick(dt)].some(Boolean);
     lie();
     return moving;
@@ -296,6 +412,7 @@
   function goOut() {
     if (busy) return;
     busy = true;
+    write.blur();
     drop.at = drop.to = drop.v = sway.at = sway.v = 0;
     lie();
     if (!set) getReady();
@@ -406,7 +523,7 @@
     W = note.clientWidth;
     shape();
     crease();
-    words();
+    sheet();
     if (Hand.still) shade.style.opacity = 0.3;
   });
 }
