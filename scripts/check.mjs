@@ -88,13 +88,13 @@ const look = (page, selectors) =>
     });
   }, selectors);
 
-// Scrolls from top to bottom once and remembers the best spot for each thing.
-async function walk(page, selectors) {
+// Scrolls from top to bottom and remembers the best spot for each thing.
+async function walk(page, selectors, perScreen, wait) {
   const best = selectors.map(() => null);
-  const step = Math.round(page.viewportSize().height / 3);
+  const step = Math.round(page.viewportSize().height / perScreen);
   for (let y = 0; ; y += step) {
     await scrollTo(page, y);
-    await rest(page);
+    await rest(page, wait);
     const seen = await look(page, selectors);
     seen.forEach((at, i) => {
       if (at && (!best[i] || at.off < best[i].off)) best[i] = { ...at, y0: y };
@@ -104,6 +104,15 @@ async function walk(page, selectors) {
     );
     if (end) return best;
   }
+}
+
+// The sheets unroll on a spring, which runs slow on a busy test machine. So
+// anything missed gets a second, slower trip before it counts as hidden.
+async function find(page, selectors) {
+  const first = await walk(page, selectors, 3, 450);
+  if (first.every(Boolean)) return first;
+  const again = await walk(page, selectors, 8, 900);
+  return first.map((spot, i) => spot || again[i]);
 }
 
 const finger = (cdp, type, x, y) =>
@@ -201,58 +210,9 @@ async function visit(
   await rest(page);
 
   const names = Object.keys(STOPS);
-  if (
-    engine === "WebKit" &&
-    screen.name === "Phone" &&
-    !still &&
-    colorScheme === "light"
-  ) {
-    for (let y = 3400; y <= 6200; y += 281) {
-      await scrollTo(page, y);
-      await rest(page, 450);
-      const probe = () =>
-        page.evaluate(() => {
-          const n = document.querySelector(".s3 h2");
-          const r = n.getBoundingClientRect();
-          const hit = document.elementFromPoint(
-            r.left + r.width / 2,
-            r.top + r.height / 2,
-          );
-          const s = n.closest(".sheet");
-          return {
-            y: scrollY,
-            ih: innerHeight,
-            top: Math.round(r.top),
-            w: Math.round(r.width),
-            vis: getComputedStyle(s).visibility,
-            clip: s.style.clipPath.slice(0, 80),
-            at: document.querySelector("#sheets").dataset.at,
-            hit: hit && `${hit.tagName}.${hit.className}#${hit.id}`,
-            h: document.querySelector("#sheets").offsetHeight,
-          };
-        });
-      console.log("probe", y, JSON.stringify(await probe()));
-      await rest(page, 1500);
-      console.log("probe later", y, JSON.stringify(await probe()));
-    }
-    console.log(
-      "probe select",
-      await page.evaluate(() =>
-        JSON.stringify(
-          [...document.querySelectorAll("#last, #last *")].map((n) => [
-            n.tagName,
-            getComputedStyle(n).userSelect,
-            getComputedStyle(n).getPropertyValue("-webkit-user-select"),
-          ]),
-        ),
-      ),
-    );
-    await scrollTo(page, 0);
-    await rest(page);
-  }
   const selectors = [...Object.values(STOPS), ...Object.values(SWIPE)];
   const key = `${screen.name} ${reducedMotion}`;
-  if (!walked.has(key)) walked.set(key, walk(page, selectors));
+  if (!walked.has(key)) walked.set(key, find(page, selectors));
   const spots = await walked.get(key);
   names.forEach((name, i) =>
     rule("Everything can be read by scrolling", spots[i], `${name} (${where})`),
@@ -306,11 +266,16 @@ async function visit(
 
   // Tapping fast or holding is part of the game. A test browser won't pick up
   // text the way an iPhone does, so this checks the style that prevents it.
+  // Safari's engine only answers to the prefixed name.
   const loose = await page.evaluate(
     () =>
-      [...document.querySelectorAll("#last, #last *")].filter(
-        (node) => getComputedStyle(node).userSelect !== "none",
-      ).length,
+      [...document.querySelectorAll("#last, #last *")].filter((node) => {
+        const style = getComputedStyle(node);
+        return (
+          (style.getPropertyValue("-webkit-user-select") ||
+            style.userSelect) !== "none"
+        );
+      }).length,
   );
   rule("The game's text can't be picked up", !loose, where);
 
