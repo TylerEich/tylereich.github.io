@@ -88,7 +88,7 @@
     }));
   }
   const holes = (p, w, h) => {
-    p.fillStyle = token("--desk");
+    p.fillStyle = dark.matches ? token("--desk") : "#dfdbd0";
     const each = w / 14;
     for (let k = 0; k < 14; k++)
       for (const y of [0.032, h - 0.032 - 0.03]) {
@@ -136,21 +136,29 @@
   }
   const print_frame = (o, a, b, w, h) =>
     pen.setTransform((a[0] * sharp) / w, (a[1] * sharp) / w, (b[0] * sharp) / h, (b[1] * sharp) / h, o[0] * sharp, o[1] * sharp);
-  // One slice of a strip: a, b along the top, c, d along the bottom.
-  function slice(sizes, u0, u1, a, b, c, d, shade) {
+  // One slice of a strip, from edge a to edge b, cut across where it twists.
+  const between = (p, q, t) => see([mix(p[0], q[0], t), mix(p[1], q[1], t), mix(p[2], q[2], t)]);
+  function slice(sizes, u0, u1, a, b, shade) {
     const n = 1 / (u1 - u0);
-    const along = [((b[0] - a[0] + d[0] - c[0]) / 2) * n, ((b[1] - a[1] + d[1] - c[1]) / 2) * n];
-    const down = [(c[0] - a[0] + d[0] - b[0]) / 2, (c[1] - a[1] + d[1] - b[1]) / 2];
     const m = (u0 + u1) / 2;
-    const o = [0, 1].map((k) => (a[k] + b[k] + c[k] + d[k]) / 4 - along[k] * m - down[k] / 2);
-    if (Math.abs(along[0] * down[1] - along[1] * down[0]) < 1) return;
-    // A hair wider than it is, so no light comes through between slices.
-    const g = (p, q, by) => {
-      const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
-      return [p[0] - ((q[0] - p[0]) / l) * by, p[1] - ((q[1] - p[1]) / l) * by];
+    const skew = Math.hypot(b.t[0] - a.t[0] - b.b[0] + a.b[0], b.t[1] - a.t[1] - b.b[1] + a.b[1]);
+    const rows = clamp(Math.ceil(skew / 1.6), 1, 7);
+    // A hair bigger than it is, so no light comes through between pieces.
+    const grow = (p, q, r) => {
+      const [x, y] = [q, r].map((o) => [p[0] - o[0], p[1] - o[1], Math.hypot(p[0] - o[0], p[1] - o[1]) || 1]);
+      const down = rows > 1 ? 0.5 : 0;
+      return [p[0] + (x[0] / x[2]) * 0.5 + (y[0] / y[2]) * down, p[1] + (x[1] / x[2]) * 0.5 + (y[1] / y[2]) * down];
     };
-    patch([g(a, b, 0.5), g(b, a, 0.5), g(d, c, 0.5), g(c, d, 0.5)], sizes, o, along, down);
-    dusk(shade);
+    for (let k = 0; k < rows; k++) {
+      const [v0, v1] = [k / rows, (k + 1) / rows];
+      const [p, q, c, d] = [between(a.top, a.low, v0), between(b.top, b.low, v0), between(a.top, a.low, v1), between(b.top, b.low, v1)];
+      const along = [0, 1].map((x) => ((q[x] - p[x] + d[x] - c[x]) / 2) * n);
+      const down = [0, 1].map((x) => ((c[x] - p[x] + d[x] - q[x]) / 2) * rows);
+      if (Math.abs(along[0] * down[1] - along[1] * down[0]) < 1) continue;
+      const o = [0, 1].map((x) => (p[x] + q[x] + c[x] + d[x]) / 4 - along[x] * m - (down[x] * (v0 + v1)) / 2);
+      patch([grow(p, q, c), grow(q, p, d), grow(d, c, q), grow(c, d, p)], sizes, o, along, down);
+      dusk(shade);
+    }
   }
   const ground = (x, y, rx, ry, strong) => {
     pen.setTransform(sharp * rx, 0, 0, sharp * ry, x * sharp, y * sharp);
@@ -169,6 +177,8 @@
     s.zIndex = Math.round(z);
     s.transform = `translate(${(x - area[0] / 2).toFixed(1)}px, ${(y - area[1] * (0.5 + OVER)).toFixed(1)}px) scale(${Math.max(0.05, k).toFixed(3)})`;
   };
+  // Where the front of it may come down to, clear of the name.
+  const floor = (h) => h * (1 + OVER) - Math.min(30, h * 0.06);
   const near = (i) => {
     const off = wrap(i - pos.at);
     return off > N / 2 ? off - N : off;
@@ -184,10 +194,11 @@
     const [w, h] = area;
     const R = (wide / 2 / Math.tan(Math.PI / N)) * 1.1;
     far = wide * 3.5;
-    mid = [w / 2, h * (0.5 + OVER) + Math.min(h * 0.15, R * 0.27)];
     const P = PRINT.Curl;
     const [W, H] = [P.w * wide, P.h * wide];
-    ground(w / 2, mid[1] + H * 0.62, wide * 0.85, wide * 0.09, 0.16);
+    const deep = w < 700 ? 0.27 : 0.19;
+    mid = [w / 2, Math.min(h * (0.5 + OVER) + R * deep, floor(h) - H / 2)];
+    ground(w / 2, mid[1] + H * 0.55, wide * 0.8, wide * 0.055, 0.17);
     const order = shots.map((_, i) => [i, near(i)]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
     for (const [i, off] of order) {
       const a = off * STEP;
@@ -195,7 +206,7 @@
       const back = (1 - cos) * R;
       const t = cos < 0 ? a - Math.PI * Math.sign(a) : a;
       const [ct, st] = [Math.cos(t), Math.sin(t)];
-      const at = (x, y, z) => see([Math.sin(a) * R + x * ct + z * st, y - back * 0.27, -back - x * st + z * ct]);
+      const at = (x, y, z) => see([Math.sin(a) * R + x * ct + z * st, y - back * deep, -back - x * st + z * ct]);
       const [mx, my] = at(0, 0, 0);
       under(i, mx, my, far / (far + back), cos * 50 + 50);
       const sizes = print("Curl", i);
@@ -261,7 +272,7 @@
       const bands = cos > 0.3 ? 16 : 8;
       const light = (d) => {
         const q = d / tight;
-        return Math.cos(q) < 0.02 ? 0.3 - 0.27 * clamp((q - 1.5) * 1.3) : 0.32 * Math.sin(q) ** 2 * open;
+        return Math.cos(q) < 0.02 ? 0.3 - 0.27 * clamp((q - 1.5) * 1.3) : 0.23 * Math.sin(q) ** 2 * open;
       };
       for (let k = 0; k < bands; k++) {
         const [from, to] = [(k / bands) * lift, ((k + 1) / bands) * lift];
@@ -312,9 +323,12 @@
       for (let j = 0; j <= slices; j++) {
         const u = off - 0.5 + j / slices;
         const { at, up, out } = path(u);
+        const [top, low] = [1, -1].map((k) => at.map((n, x) => n + up[x] * half * k));
         const edge = {
-          t: see([at[0] + up[0] * half, at[1] + up[1] * half, at[2] + up[2] * half]),
-          b: see([at[0] - up[0] * half, at[1] - up[1] * half, at[2] - up[2] * half]),
+          top,
+          low,
+          t: see(top),
+          b: see(low),
           z: at[2],
           out,
           u,
@@ -327,7 +341,7 @@
     for (const [z, sizes, j, a, b] of todo) {
       const light = tone(z / 2, a.out, (a.u + b.u) / 2);
       if (turns(a.t, b.t, a.b) + turns(b.t, b.b, a.b) <= 0) continue;
-      slice(sizes, (j - 1) / slices, j / slices, a.t, b.t, a.b, b.b, clamp(light));
+      slice(sizes, (j - 1) / slices, j / slices, a, b, clamp(light));
     }
   }
 
@@ -344,7 +358,7 @@
     far = wide * 4;
     mid = [w / 2, h * (0.5 + OVER) - h * 0.02];
     const half = (P.h * wide) / 2;
-    ground(w / 2, mid[1] + half * 1.12, flat + r * 1.6, r * 0.55, 0.17);
+    ground(w / 2, mid[1] + half * 1.08, flat + r * 1.5, r * 0.4, 0.17);
     // The rolls' tops: paper wound round a core, turning as it feeds.
     const end = (side) => {
       const x = side * flat;
@@ -434,9 +448,9 @@
       return ((lo + (want - run[lo]) / (run[hi] - run[lo])) / LOOP) * Math.PI * 2;
     };
     far = wide * 3.6;
-    const rise = wide * (w < 700 ? 0.86 : 0.66);
-    mid = [w / 2, h * (0.5 + OVER) + rise * (w < 700 ? 0.24 : 0.3)];
-    ground(w / 2, mid[1] + P.h * wide * 0.6, wide * 0.9, wide * 0.1, 0.16);
+    const rise = wide * (w < 700 ? 0.86 : 0.5);
+    mid = [w / 2, Math.min(h * (0.5 + OVER) + rise * 0.24, floor(h) - (P.h * wide) / 2)];
+    ground(w / 2, mid[1] + P.h * wide * 0.56, wide * 0.85, wide * 0.055, 0.17);
     strip(
       "Strip",
       (u) => {
@@ -480,6 +494,7 @@
   }
 
   let way = "Curl";
+  const EACH = { Curl: 0.98, Reel: 1.06, Möbius: 1.05, Ring: 0.92 }; // how far a swipe is
   const FROM = { Curl: 3.4, Reel: 1.6, Möbius: 3.4, Ring: 3.4 };
   function place() {
     area = [ring.clientWidth, ring.clientHeight];
@@ -556,7 +571,7 @@
       }
       hold.moves.push([event.timeStamp, event.clientX]);
       hold.moves = hold.moves.slice(-5);
-      pos.at = hold.from - dx / (wide * 0.92);
+      pos.at = hold.from - dx / (wide * EACH[way]);
       place();
     });
     const let_go = () => {
@@ -564,7 +579,7 @@
       const [a, b] = [hold.moves[0], hold.moves.at(-1)];
       // A flick keeps going, by how fast you let go.
       const v = slid
-        ? -((b[1] - a[1]) / Math.max(12, b[0] - a[0]) / (wide * 0.92)) * 1000
+        ? -((b[1] - a[1]) / Math.max(12, b[0] - a[0]) / (wide * EACH[way])) * 1000
         : 0;
       hold = null;
       if (!slid) return;
