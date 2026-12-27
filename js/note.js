@@ -73,8 +73,8 @@
     sheet.width = sheet.height = Math.round(W * k);
     const c = sheet.getContext("2d");
     c.scale(k, k);
-    const { font } = getComputedStyle(mirror);
-    c.font = font;
+    const { fontSize, fontFamily } = getComputedStyle(mirror);
+    c.font = `${fontSize} ${fontFamily}`;
     c.textBaseline = "alphabetic";
     // The middle of a row is this far above the line its letters stand on.
     const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } =
@@ -202,7 +202,7 @@
     set = true;
   }
   const near = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-  const [LET_GO, GONE] = [2.52, 3.75]; // in seconds
+  const [LET_GO, GONE] = [2.5, 4.05]; // in seconds
   function goOut() {
     if (busy) return;
     write.blur();
@@ -236,8 +236,8 @@
         const fly = away * (0.34 + 0.66 * away) * mix(0.4, 1, smooth(away));
         const path = [
           [home[0], home[1], 80],
-          [home[0] + w * 0.03, home[1] + h * 0.3, 130],
-          [home[0] - w * 0.34, home[1] + h * 0.56, 220],
+          [home[0] - w * 0.12, home[1] + h * 0.26, 130],
+          [home[0] - w * 0.5, home[1] + h * 0.62, 210],
           [w * 0.6 + W, h * 0.62 + W * 0.5, 330],
         ];
         const [x, y, z] = bezier(path, fly);
