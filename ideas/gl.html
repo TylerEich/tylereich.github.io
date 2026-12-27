@@ -1,3 +1,0 @@
-<!doctype html><title>gl</title><pre id=o></pre><script>
-const out=[];for(const k of ["webgl2","webgl"]){const c=document.createElement("canvas");let why="";c.addEventListener("webglcontextcreationerror",e=>why=e.statusMessage);const g=c.getContext(k);out.push(k+": "+!!g+" "+why+(g?" "+g.getParameter(g.VERSION):""))}
-const s=[];const ow=console.error;o.textContent=out.join("\n")+"\nDONE";</script>

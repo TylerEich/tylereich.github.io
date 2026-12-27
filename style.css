@@ -1552,7 +1552,8 @@ h1 i {
 .trail.fade {
   opacity: 0;
 }
-#sky {
+#sky,
+.cast {
   position: fixed;
   z-index: 50;
   left: 0;
@@ -1560,7 +1561,7 @@ h1 i {
   pointer-events: none;
   visibility: hidden;
 }
-.flying #sky {
+.flying :is(#sky, .cast) {
   visibility: visible;
 }
 

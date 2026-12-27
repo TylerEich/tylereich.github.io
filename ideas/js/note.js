@@ -66,16 +66,13 @@
     return [name, b];
   });
   write.addEventListener("input", words);
-  // The sheet as a picture, so the words fold along with it.
+  // The words as a picture, so they fold along with the sheet.
   function picture() {
     const k = Math.min(devicePixelRatio || 1, 3);
-    const sheet = document.createElement("canvas");
+    const sheet = make("canvas");
     sheet.width = sheet.height = Math.round(W * k);
     const c = sheet.getContext("2d");
     c.scale(k, k);
-    c.fillStyle = token("--sheet-paper");
-    c.fillRect(0, 0, W, W);
-    c.fillStyle = token("--sheet-ink");
     const { font } = getComputedStyle(mirror);
     c.font = font;
     c.textBaseline = "alphabetic";
@@ -186,7 +183,24 @@
   }
   // The slow part, done as the finger goes down, so the first fold isn't late.
   let set = false;
-  const getReady = () => (set = paper.ready(picture()));
+  function getReady() {
+    const rgb = (name) =>
+      token(name)
+        .match(/[\d.]+/g)
+        .slice(0, 3)
+        .map(Number);
+    paper.ready(Math.ceil(W * 1.6), picture(), {
+      sheet: rgb("--sheet-paper"),
+      ink: rgb("--sheet-ink"),
+      outside: rgb("--accent-paper"),
+    });
+    // The first drawings are the slowest, so a few go by before anyone looks.
+    const pose = { x: 0, y: 0, z: 0, head: 0, tilt: 0, bank: 0, scale: 1 };
+    for (const t of [0.5, 1.1, 1.6, 2.3, 0])
+      paper.draw(creases(t), pose, { size: W, strength: 0, soft: 9 });
+    paper.rested();
+    set = true;
+  }
   const near = (a) => Math.atan2(Math.sin(a), Math.cos(a));
   const [LET_GO, GONE] = [2.52, 3.75]; // in seconds
   function goOut() {
@@ -194,7 +208,7 @@
     write.blur();
     drop.at = drop.to = drop.v = sway.at = sway.v = 0;
     lie();
-    if (!set && !getReady()) return void (location.href = send.href);
+    if (!set) getReady();
     busy = true;
     set = false;
     let opened = false;
@@ -203,10 +217,6 @@
     const origin = trail.getBoundingClientRect();
     const top = scrollY;
     const svg = canvas(trail, trail.clientWidth, trail.clientHeight);
-    const outside = token("--accent-paper")
-      .match(/[\d.]+/g)
-      .slice(0, 3)
-      .map((n) => n / 255);
     let mark = null;
     run(
       GONE,
@@ -253,8 +263,7 @@
           },
           {
             size: W,
-            outside,
-            shadow: 0.34 * smooth(part(t, 0, 0.12)) * mix(1, 0.45, fly),
+            strength: 0.34 * smooth(part(t, 0, 0.12)) * mix(1, 0.45, fly),
             soft: mix(13, 9, up),
           },
         );
