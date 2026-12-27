@@ -1,9 +1,12 @@
 {
   "scripts": {
     "stamp": "node scripts/stamp-assets.mjs",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "check": "prettier --check . && node scripts/stamp-assets.mjs --check && node scripts/check.mjs",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "devDependencies": {
+    "playwright": "1.65.2",
     "prettier": "^3.9.10"
   }
 }

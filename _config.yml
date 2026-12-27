@@ -2,6 +2,7 @@ title: "Tyler Eich"
 # Keep repo tooling and docs off the published site.
 exclude:
   - AGENTS.md
+  - REVIEW.md
   - README.md
   - package.json
   - package-lock.json
