@@ -50,9 +50,9 @@
         const tall = w / h < 1.25;
         const big = Math.min(tall ? 0.94 : 0.86, (h * 0.62) / (wide * 0.625));
         const small = Math.min(0.46, (h * (tall ? 0.19 : 0.27)) / (wide * 0.625));
-        const k = mix(small, big, front ** 2.6);
+        const k = mix(small, big, front ** (tall ? 5.5 : 2.6));
         const half = Math.min(w, 1240) / 2;
-        const x = Math.sin(a) * (tall ? half * 0.78 : half - wide * 0.26) * (1 + 0.16 * Math.sin(a) ** 2);
+        const x = Math.sin(a) * (tall ? half * 0.66 : half - wide * 0.26) * (1 + 0.16 * Math.sin(a) ** 2);
         const top = -h / 2 + small * wide * 0.36;
         const low = h / 2 - big * wide * 0.325;
         const y = mix(top, low, front ** 0.86);
@@ -84,7 +84,7 @@
         const big = Math.min(tall ? 0.94 : 0.92, (h * (tall ? 0.4 : 0.74)) / (wide * 0.625));
         const small = tall ? Math.min(0.42, (h * 0.165) / (wide * 0.625)) : Math.min(0.42, (half * 0.37) / wide);
         const k = mix(small, big, mid);
-        set(shot, mid > 0.5 ? 80 : 40 - Math.round(Math.abs(off) * 3), `translate3d(${px(x * half)}, ${px((y * h) / 2)}, 0) rotate(${(odd(i, 7) * mix(5, 1.4, mid)).toFixed(2)}deg) scale(${k.toFixed(4)})`, 0);
+        set(shot, mid > 0.5 ? 80 : 40 - Math.round(Math.abs(off) * 3), `translate3d(${px(x * half)}, ${px((y * h) / 2 - (tall ? h * 0.025 : 0))}, 0) rotate(${(odd(i, 7) * mix(5, 1.4, mid)).toFixed(2)}deg) scale(${k.toFixed(4)})`, 0);
       },
     },
     // Two loose piles, and the prints slide from one to the other.
@@ -102,8 +102,8 @@
         const loose = 1 - mid;
         const big = Math.min(tall ? 0.94 : 0.94, (h * (tall ? 0.4 : 0.76)) / (wide * 0.625));
         const k = mix(mix(tall ? 0.5 : 0.5, 0.34, clamp(o / 5)), big, mid) * clamp((5.5 - o) * 2);
-        const x = tall ? odd(i, 5) * half * 0.42 * loose : out * (half - wide * 0.2) + odd(i, 5) * wide * 0.05 * loose;
-        const y = tall ? out * (h / 2 - wide * 0.1) : odd(i, 6) * h * 0.24 * loose;
+        const x = tall ? ((i % 2 ? 0.34 : -0.34) + odd(i, 5) * 0.14) * half * loose : out * (half - wide * 0.2) + odd(i, 5) * wide * 0.05 * loose;
+        const y = tall ? out * (h / 2 - wide * 0.13) : odd(i, 6) * h * 0.24 * loose;
         set(shot, 60 - Math.round(o * 4), `translate3d(${px(x)}, ${px(y)}, 0) rotate(${(odd(i, 7) * mix(1.4, 9, clamp(o / 3))).toFixed(2)}deg) scale(${k.toFixed(4)})`, 0);
       },
     },

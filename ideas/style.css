@@ -1806,7 +1806,7 @@ h1 i {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  gap: 1px;
   margin-top: 12px;
   font: 500 13px/1 var(--mono);
   letter-spacing: -0.03em;
@@ -1814,11 +1814,11 @@ h1 i {
   z-index: 200;
 }
 .ways span {
-  margin-right: 4px;
+  margin-right: 3px;
   color: var(--soft);
 }
 .ways button {
-  padding: 8px 9px;
+  padding: 8px 7px;
   border-radius: 7px;
 }
 .ways button[aria-pressed="true"] {
