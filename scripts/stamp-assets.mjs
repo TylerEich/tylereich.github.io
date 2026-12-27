@@ -1,6 +1,6 @@
 // Add a content hash to the stylesheet, script and share image links in
 // index.html so browsers fetch fresh copies after each deploy instead of
-// cached ones.
+// cached ones. With --check it changes nothing and fails if a stamp is stale.
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 
@@ -18,4 +18,6 @@ for (const file of ["style.css", "og.png", ...scripts]) {
   html = html.replace(pattern, `$1${file}?v=${hash}"`);
 }
 
-writeFileSync("index.html", html);
+if (!process.argv.includes("--check")) writeFileSync("index.html", html);
+else if (html !== readFileSync("index.html", "utf8"))
+  throw new Error("Cache stamps are stale. Run `npm run stamp`.");
