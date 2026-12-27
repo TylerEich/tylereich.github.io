@@ -1,0 +1,39 @@
+name: Check
+
+# Opens the page at phone, iPad and desktop sizes and fails if it breaks a rule
+# in AGENTS.md. The report, with pictures, is at the bottom of the run's page.
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Formatting
+        # On a failure the log shows exactly what to change.
+        run: npx prettier --check . || { npx prettier --write . && git diff; exit 1; }
+      - name: Cache stamps are current
+        run: npm run stamp && git diff --exit-code
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run check
+      # One plain HTML file, so it opens in the browser instead of as a zip.
+      - uses: actions/upload-artifact@v7
+        if: "!cancelled()"
+        with:
+          path: shots/report.html
+          archive: false

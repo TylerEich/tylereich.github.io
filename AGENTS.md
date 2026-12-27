@@ -8,6 +8,7 @@ One page, no framework, no libraries and no build step.
 - The fonts are under the SIL Open Font License, so keep `fonts/OFL.txt`.
 - `scripts/og.html`: source of the share image, `og.png`. Run `node scripts/render-og.mjs` (needs Playwright).
 - After any change: `npm run format`, then `npm run stamp`, so browsers skip cached copies.
+  `npm run check` opens the page and tests the rules below; every push runs it.
 
 ## Voice
 
