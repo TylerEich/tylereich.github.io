@@ -1222,14 +1222,15 @@ h1 i {
   object-fit: cover;
   -webkit-user-drag: none;
 }
-/* With motion, it's a real ring and it turns. */
+/* With motion, it's a real ring and it turns. The sheets are drawn, and the
+   buttons lie under them. */
 .ring.round {
+  position: relative;
   display: grid;
   place-items: center;
   padding: 0;
   overflow: visible;
   scroll-snap-type: none;
-  perspective-origin: 50% 50%;
   touch-action: pan-y;
   cursor: grab;
 }
@@ -1238,34 +1239,16 @@ h1 i {
 }
 .round .shot {
   grid-area: 1 / 1;
-  overflow: visible;
   background: none;
-  top: 15%;
-  will-change: transform;
   cursor: inherit;
 }
 .round .shot img {
-  border-radius: 12px;
-  box-shadow: 0 0 0 1px light-dark(#0000001f, #ffffff1f);
+  opacity: 0;
 }
-/* It gets darker as it turns away. */
-.round .shot::after {
-  content: "";
+.curls {
   position: absolute;
-  inset: 0;
-  border-radius: 12px;
-  background: var(--desk);
-  opacity: var(--dim, 0);
-}
-.round .shot::before {
-  content: "";
-  position: absolute;
-  left: 4%;
-  right: 4%;
-  top: calc(100% + 10px);
-  height: 26px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, #0000003d, #0000);
+  left: 0;
+  pointer-events: none;
 }
 #which {
   min-height: 1.6em;
