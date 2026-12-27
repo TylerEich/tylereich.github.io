@@ -234,10 +234,13 @@
         const back = Math.sin(smooth(part(t, 2.2, LET_GO + 0.2)) * Math.PI);
         const away = part(t, LET_GO, GONE);
         const fly = away * (0.34 + 0.66 * away) * mix(0.4, 1, smooth(away));
+        // It veers left first, about as far as there's room above it.
+        const room = Math.max(200, h / 2 - home[1]);
+        const wide = Math.min(w, room * 1.5);
         const path = [
           [home[0], home[1], 80],
-          [home[0] - w * 0.12, home[1] + h * 0.26, 130],
-          [home[0] - w * 0.5, home[1] + h * 0.62, 210],
+          [home[0] - wide * 0.12, home[1] + room * 0.6, 130],
+          [home[0] - wide * 0.5, home[1] + room * 1.44, 210],
           [w * 0.6 + W, h * 0.62 + W * 0.5, 330],
         ];
         const [x, y, z] = bezier(path, fly);
