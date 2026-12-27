@@ -1225,6 +1225,7 @@ h1 i {
 /* With motion, it's a real ring and it turns. Each picture is drawn on a sheet
    of paper that lies over it. */
 .ring.round {
+  position: relative;
   display: grid;
   place-items: center;
   padding: 0;
@@ -1265,7 +1266,9 @@ h1 i {
   will-change: opacity;
 }
 .floor {
-  grid-area: 1 / 1;
+  position: absolute;
+  left: calc(50% - var(--w) * 0.8);
+  top: calc(50% - var(--w) * 0.055);
   width: calc(var(--w) * 1.6);
   height: calc(var(--w) * 0.11);
   background: radial-gradient(
