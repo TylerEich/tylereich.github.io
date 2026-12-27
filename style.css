@@ -1243,6 +1243,9 @@ h1 i {
   border-radius: 2px;
   cursor: inherit;
 }
+.round .shot:focus-visible {
+  outline-offset: calc(var(--w) * 0.03 + 3px);
+}
 .round .shot img {
   opacity: 0;
 }

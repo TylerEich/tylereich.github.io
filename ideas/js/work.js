@@ -293,9 +293,12 @@
     const tilt = w < 700 ? 0.27 : 0.19;
     const half = (TALL * wide) / 2;
     const cx = w / 2;
-    // The front sheet stays clear of the name under it.
+    // In the middle, from the far side's top to the front one's bottom, and
+    // always clear of the name under it.
+    const small = far / (far + 2 * R);
+    const high = (2 * R * tilt + half) * small;
     const floor = h * (1 + OVER) - Math.min(30, h * 0.06);
-    const cy = Math.min(h * (0.5 + OVER) + R * tilt, floor - half);
+    const cy = Math.min(h * (0.5 + OVER) + (high - half) / 2, floor - half);
 
     lay([cx, cy + half * 1.1], [wide * 0.8, 0], [0, wide * 0.055]);
     const shadow = pen.createRadialGradient(0, 0, 0, 0, 0, 1);
