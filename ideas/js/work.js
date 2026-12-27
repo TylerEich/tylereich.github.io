@@ -117,10 +117,11 @@
     points.forEach((p, k) => (k ? pen.lineTo(p[0], p[1]) : pen.moveTo(p[0], p[1])));
     pen.closePath();
   };
+  const INK = (n) => `rgb(38 34 26 / ${clamp(n, 0, 0.85).toFixed(3)})`;
   const dusk = (shade) => {
     if (shade < 0.012) return;
     pen.setTransform(1, 0, 0, 1, 0, 0);
-    pen.fillStyle = `rgb(38 34 26 / ${Math.min(0.85, shade).toFixed(3)})`;
+    pen.fillStyle = INK(shade);
     pen.fill();
   };
   /* Fills a shape with part of a print. o is where the print's corner lands, a
@@ -129,10 +130,12 @@
     const across = Math.hypot(a[0], a[1]) * sharp;
     const { w, h, ink } = sizes[across < sizes[2].w * 1.2 ? 2 : across < sizes[1].w * 1.2 ? 1 : 0];
     shape(points);
-    pen.setTransform((a[0] * sharp) / w, (a[1] * sharp) / w, (b[0] * sharp) / h, (b[1] * sharp) / h, o[0] * sharp, o[1] * sharp);
+    print_frame(o, a, b, w, h);
     pen.fillStyle = ink;
     pen.fill();
   }
+  const print_frame = (o, a, b, w, h) =>
+    pen.setTransform((a[0] * sharp) / w, (a[1] * sharp) / w, (b[0] * sharp) / h, (b[1] * sharp) / h, o[0] * sharp, o[1] * sharp);
   // One slice of a strip: a, b along the top, c, d along the bottom.
   function slice(sizes, u0, u1, a, b, c, d, shade) {
     const n = 1 / (u1 - u0);
@@ -147,10 +150,7 @@
       return [p[0] - ((q[0] - p[0]) / l) * by, p[1] - ((q[1] - p[1]) / l) * by];
     };
     patch([g(a, b, 0.5), g(b, a, 0.5), g(d, c, 0.5), g(c, d, 0.5)], sizes, o, along, down);
-    if (shade > 0.012) {
-      shape([a, b, d, c]);
-      dusk(shade);
-    }
+    dusk(shade);
   }
   const ground = (x, y, rx, ry, strong) => {
     pen.setTransform(sharp * rx, 0, 0, sharp * ry, x * sharp, y * sharp);
@@ -203,7 +203,7 @@
       const lean = 0.62 + odd(i, 1) * 0.36; // which way the corner rolls
       const [dx, dy] = [Math.cos(lean), Math.sin(lean)];
       const open = smooth(clamp(Math.abs(ct) * 1.6));
-      const lift = (0.2 + odd(i, 2) * 0.09 + flow.at * 0.16) * wide * open;
+      const lift = (0.24 + odd(i, 2) * 0.1 + flow.at * 0.16) * wide * open;
       const tight = wide * (0.1 + odd(i, 3) * 0.035);
       const most = (W / 2) * dx + (H / 2) * dy;
       // Flat up to the fold, then round a roll. Each band of it is flat enough.
@@ -216,51 +216,75 @@
       };
       const page = [[-W / 2, -H / 2], [W / 2, -H / 2], [W / 2, H / 2], [-W / 2, H / 2]];
       const depth = (p) => p[0] * dx + p[1] * dy - (most - lift);
-      const dim = (1 - cos) * 0.2;
-      const lay = (flat_piece, seam, shade, turned_over) => {
-        if (flat_piece.length < 3) return;
-        const pts = flat_piece.map(([x, y]) => bend(x, y));
-        // Where three points of the print land says where all of it does.
-        const [x, y] = [0, 1].map((k) => flat_piece.reduce((n, p) => n + p[k], 0) / flat_piece.length);
-        const [m, r0, d0] = [bend(x, y), bend(x + 2 * dx * 0.5, y + 2 * dy * 0.5), bend(x - dy, y + dx)];
-        const [ex, ey] = [
-          [(r0[0] - m[0]) * dx - (d0[0] - m[0]) * dy, (r0[1] - m[1]) * dx - (d0[1] - m[1]) * dy],
-          [(r0[0] - m[0]) * dy + (d0[0] - m[0]) * dx, (r0[1] - m[1]) * dy + (d0[1] - m[1]) * dx],
-        ];
+      // Where three points of the print land says where all of a piece does.
+      const frame = (some) => {
+        const [x, y] = [0, 1].map((k) => some.reduce((n, p) => n + p[k], 0) / some.length);
+        const [m, r0, d0] = [bend(x, y), bend(x + dx, y + dy), bend(x - dy, y + dx)];
+        const ex = [0, 1].map((k) => (r0[k] - m[k]) * dx - (d0[k] - m[k]) * dy);
+        const ey = [0, 1].map((k) => (r0[k] - m[k]) * dy + (d0[k] - m[k]) * dx);
+        return { o: [0, 1].map((k) => m[k] - ex[k] * x - ey[k] * y), ex, ey };
+      };
+      const draw_part = (some, f, turned_over) => {
+        const pts = some.map(([x, y]) => bend(x, y));
         if (turned_over) {
           shape(pts);
-          pen.fillStyle = pen.strokeStyle = BACK();
-          pen.lineWidth = seam;
-          pen.fill();
-          pen.stroke();
-        } else {
-          const o = [0, 1].map((k) => m[k] - ex[k] * (x + W / 2) - ey[k] * (y + H / 2));
-          patch(pts, sizes, o, [ex[0] * W, ex[1] * W], [ey[0] * H, ey[1] * H]);
+          pen.fillStyle = BACK();
+          return pen.fill();
         }
-        shape(pts);
-        dusk(shade);
+        const o = [0, 1].map((k) => f.o[k] - (f.ex[k] * W) / 2 - (f.ey[k] * H) / 2);
+        patch(pts, sizes, o, [f.ex[0] * W, f.ex[1] * W], [f.ey[0] * H, f.ey[1] * H]);
+      };
+      // Shade from one depth to the next, over whatever was just drawn.
+      const shade_part = (f, from, to, a, b) => {
+        print_frame(f.o, f.ex, f.ey, 1, 1);
+        const base = most - lift;
+        const g = pen.createLinearGradient(dx * (base + from), dy * (base + from), dx * (base + to), dy * (base + to));
+        g.addColorStop(0, INK(a));
+        g.addColorStop(1, INK(b));
+        pen.fillStyle = g;
+        pen.fill();
       };
       const flat_part = cut(page, (p) => -depth(p));
       const parts = Math.abs(st) < 0.03 ? 1 : 7;
       for (let k = 0; k < parts; k++) {
-        const [l, q] = [(k / parts - 0.5) * W - (k ? 0.6 : 0), ((k + 1) / parts - 0.5) * W];
-        lay(cut(cut(flat_part, (p) => p[0] - l), (p) => q - p[0]), 0, dim, false);
+        const [l, q] = [(k / parts - 0.5) * W - (k ? 0.8 : 0), ((k + 1) / parts - 0.5) * W];
+        const some = cut(cut(flat_part, (p) => p[0] - l), (p) => q - p[0]);
+        if (some.length > 2) draw_part(some, frame(some), false);
       }
       // The roll keeps the light off the paper just in front of it.
-      const shy = wide * 0.16;
-      for (let k = 0; k < 8; k++)
-        lay_dusk(cut(cut(flat_part, (p) => depth(p) + shy * (1 - k / 8)), (p) => -(depth(p) + shy * (1 - (k + 1) / 8))), 0.15 * ((k + 1) / 8) ** 2 * open);
-      const bands = cos > 0.3 ? 18 : 9;
+      const shy = wide * 0.17;
+      const shy_part = cut(flat_part, (p) => depth(p) + shy);
+      if (shy_part.length > 2) {
+        shape(shy_part.map(([x, y]) => bend(x, y)));
+        shade_part(frame(shy_part), -shy, 0, 0, 0.17 * open);
+      }
+      const bands = cos > 0.3 ? 16 : 8;
+      const light = (d) => {
+        const q = d / tight;
+        return Math.cos(q) < 0.02 ? 0.3 - 0.27 * clamp((q - 1.5) * 1.3) : 0.32 * Math.sin(q) ** 2 * open;
+      };
       for (let k = 0; k < bands; k++) {
         const [from, to] = [(k / bands) * lift, ((k + 1) / bands) * lift];
-        const q = (from + to) / 2 / tight;
-        const over = Math.cos(q) * ct - 0 < 0.02;
-        lay(cut(cut(page, (p) => depth(p) - from + 0.7), (p) => to - depth(p)), 0.8, over ? dim + 0.3 - 0.26 * clamp(q - 1.5) : dim + 0.34 * Math.sin(q) ** 2 * open, over);
+        const some = cut(cut(page, (p) => depth(p) - from + (k ? 1 : 0.8)), (p) => to - depth(p));
+        if (some.length < 3) continue;
+        const f = frame(some);
+        draw_part(some, f, Math.cos((from + to) / 2 / tight) < 0.02);
+        shade_part(f, from, to, light(from), light(to));
       }
-      function lay_dusk(points, shade) {
-        if (points.length < 3) return;
-        shape(points.map(([x, y]) => bend(x, y)));
-        dusk(shade);
+      // Further round, it fades into the page.
+      const fade = (1 - cos) * 0.27;
+      if (fade > 0.01) {
+        const rim = [];
+        page.forEach((p, k) => {
+          const q = page[(k + 1) % 4];
+          for (let n = 0; n < 6; n++) rim.push([mix(p[0], q[0], n / 6), mix(p[1], q[1], n / 6)]);
+        });
+        shape(rim.map(([x, y]) => bend(x, y)));
+        pen.setTransform(1, 0, 0, 1, 0, 0);
+        pen.globalAlpha = fade;
+        pen.fillStyle = token("--desk");
+        pen.fill();
+        pen.globalAlpha = 1;
       }
     }
   }
@@ -411,8 +435,8 @@
     };
     far = wide * 3.6;
     const rise = wide * (w < 700 ? 0.86 : 0.66);
-    mid = [w / 2, h * (0.5 + OVER) + rise * 0.36];
-    ground(w / 2, mid[1] + P.h * wide * 0.66, wide * 0.95, wide * 0.1, 0.16);
+    mid = [w / 2, h * (0.5 + OVER) + rise * (w < 700 ? 0.24 : 0.3)];
+    ground(w / 2, mid[1] + P.h * wide * 0.6, wide * 0.9, wide * 0.1, 0.16);
     strip(
       "Strip",
       (u) => {
@@ -435,7 +459,7 @@
       },
       26,
       N / 2,
-      (z, tw) => clamp(-z / (2 * size)) * 0.2 + 0.22 * Math.sin(tw) ** 2,
+      (z, tw) => clamp(-z / (2 * size)) * 0.12 + 0.2 * Math.sin(tw) ** 2,
     );
   }
   const DRAW = { Curl: curl, Reel: reel, Möbius: twist };
