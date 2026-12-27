@@ -50,14 +50,14 @@
         const half = Math.min(w, 1320) / 2;
         const mid = smooth(clamp(1 - o));
         const loose = 1 - mid;
-        const big = tall ? Math.min(0.86, (w * 0.72) / wide) : Math.min(0.94, (h * 0.76) / (wide * 0.625));
-        const small = tall ? (w * 0.4) / wide : mix(0.5, 0.36, clamp(o / 5));
+        const big = tall ? Math.min(0.86, (w * 0.8) / wide) : Math.min(0.94, (h * 0.76) / (wide * 0.625));
+        const small = tall ? (w * 0.44) / wide : mix(0.5, 0.36, clamp(o / 5));
         const k = mix(small, big, mid) * clamp((5.5 - o) * 2);
         const out = Math.sign(off) * (1 - Math.exp(-0.9 * o)) * 1.03;
         // Evenly up and down the pile, in no obvious order.
         const row = (((i * 4 + 2) % N) / (N - 1)) * 2 - 1;
-        const x = out * (half - (small * wide) / 2 - (tall ? w * -0.07 : 0)) + odd(i, 5) * wide * 0.03 * loose;
-        const y = row * h * (tall ? 0.33 : 0.27) * loose;
+        const x = out * (half - (small * wide) / 2 - (tall ? w * -0.08 : 0)) + odd(i, 5) * wide * 0.03 * loose;
+        const y = row * (tall ? Math.min(w * 0.26, h * 0.34) : h * 0.27) * loose;
         set(shot, 60 - Math.round(o * 4), `translate3d(${px(x)}, ${px(y)}, 0) rotate(${(odd(i, 7) * mix(1.4, 8, clamp(o / 3))).toFixed(2)}deg) scale(${k.toFixed(4)})`, 0);
       },
     },
