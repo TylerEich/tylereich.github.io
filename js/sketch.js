@@ -360,7 +360,6 @@ function nib(points, wide) {
   };
   return { outline, long };
 }
-// Points in between, so a few make a smooth line.
 function markup(card, sheet) {
   const layer = el("svg", {
     viewBox: "0 0 300 440",
