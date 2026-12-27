@@ -159,10 +159,9 @@
       const b = [0, 1].map((k) => (s[k] - m[k]) * dy + (t[k] - m[k]) * dx);
       return { o: [0, 1].map((k) => m[k] - a[k] * x - b[k] * y), a, b };
     };
-    const fill = (piece, { o, a, b }) => {
-      const points = piece.map(bend);
-      outline(points);
-      if (!facing(points)) {
+    const fill = (piece, { o, a, b }, front = true) => {
+      outline(piece.map(bend));
+      if (!front) {
         pen.fillStyle = dark.matches ? "#d5d1c7" : "#f1eee7";
         return pen.fill();
       }
@@ -206,18 +205,23 @@
       (rest, { past }) => cut(rest, (p) => -past(p)),
       whole,
     );
-    const parts = much ? 10 : 1;
-    for (let k = 0; k < parts; k++) {
-      // Each piece goes a hair under the next, so no light comes through.
-      const from = (k / parts - 0.5) * W - (k ? 0.8 : 0);
-      const piece = between(
-        flat,
-        (p) => p[0],
-        from,
-        ((k + 1) / parts - 0.5) * W,
-      );
-      if (piece.length > 2) fill(piece, frame(piece));
-    }
+    /* Far things look smaller, and one straight piece can't show that. So it's
+       cut across and down, finer for the sheets you see best. A piece goes a
+       hair under the next, so no light comes through. */
+    const near = fade < 0.2;
+    const [over, down] = much ? (near ? [9, 4] : [5, 2]) : [1, 1];
+    const pieces = (some, side, from, long, n) =>
+      Array.from({ length: n }, (_, k) =>
+        between(
+          some,
+          side,
+          from + (k / n) * long - (k ? 0.8 : 0),
+          from + ((k + 1) / n) * long,
+        ),
+      ).filter((piece) => piece.length > 2);
+    for (const column of pieces(flat, (p) => p[0], -W / 2, W, over))
+      for (const piece of pieces(column, (p) => p[1], -H / 2, H, down))
+        fill(piece, frame(piece));
     for (const roll of rolls) {
       const { dx, dy, lift, past, tight } = roll;
       if (lift < 1) continue;
@@ -235,14 +239,23 @@
           ? 0.07 + 0.1 * (1 - Math.cos(q))
           : 0.17 - 0.1 * clamp(q - 1.57);
       };
-      const bands = Math.ceil(clamp(lift / tight / 0.2, 3, 18));
+      const bands = Math.ceil(clamp(lift / tight / 0.25, 3, near ? 14 : 6));
+      const along = (p) => p[1] * dx - p[0] * dy;
       for (let k = 0; k < bands; k++) {
         const [from, to] = [(k / bands) * lift, ((k + 1) / bands) * lift];
-        const piece = between(whole, past, from - 0.9, to);
-        if (piece.length < 3) continue;
-        const spot = frame(piece, dx, dy);
-        fill(piece, spot);
-        shade(spot, roll, from, to, dim(from), dim(to));
+        let band = between(whole, past, from, to);
+        if (band.length < 3) continue;
+        const front = facing(band.map(bend));
+        if (front) band = between(whole, past, from - 0.9, to);
+        const ends = band.map(along);
+        const [start, end] = [Math.min(...ends), Math.max(...ends)];
+        const n = front
+          ? Math.ceil((end - start) / (wide * (near ? 0.2 : 0.4)))
+          : 1;
+        for (const piece of pieces(band, along, start, end - start, n))
+          fill(piece, frame(piece, dx, dy), front);
+        outline(band.map(bend));
+        shade(frame(band, dx, dy), roll, from, to, dim(from), dim(to));
       }
     }
     // Farther around, it fades into the page.

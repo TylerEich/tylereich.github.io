@@ -1240,6 +1240,7 @@ h1 i {
 .round .shot {
   grid-area: 1 / 1;
   background: none;
+  border-radius: 2px;
   cursor: inherit;
 }
 .round .shot img {
