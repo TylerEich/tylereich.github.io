@@ -1,6 +1,6 @@
 /* One for finished things, one for prototypes and the game, and one for
    handwriting. The pen draws the same letters as the last one, a stroke at a
-   time, and the font itself keeps the typing cursor in the right place. */
+   time, and the note at the end uses the font itself. */
 @font-face {
   font-family: "Geist";
   src: url("fonts/geist-latin.woff2") format("woff2");
