@@ -255,6 +255,9 @@ function Paper(face) {
       const [dx, dy] = [x + 0.5 - a[0], y + 0.5 - a[1]];
       const o = y * N + x;
       const close = a[2] + mx * dx + my * dy;
+      // Only for what you can see: not for a layer that's under another one.
+      const inside = o - out * (wide ? N : 1);
+      if (deep[inside] > close - out * (wide ? my : mx) + 6e-4) continue;
       // Nothing to do behind something, or where the same sheet goes on.
       if (cover <= 0 || (deep[o] && close < deep[o] + 2e-4)) continue;
       const [r, g, b2] = shadeOf(
