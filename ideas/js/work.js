@@ -99,12 +99,12 @@
         const [w, h] = area;
         const cols = w / h > 1.25 ? 4 : 2;
         const rows = Math.ceil(N / cols);
-        const [cw, ch] = [Math.min(w * 0.96, 1120) / cols, (h * 1.02) / rows];
+        const [cw, ch] = [Math.min(w * 0.96, 1120) / cols, (h * 0.97) / rows];
         const size = Math.min(cw * 0.94, ch * 1.6 * (cols === 2 ? 1.16 : 1.08));
         const r = Math.floor(i / cols);
         const last = r === rows - 1 ? (cols * rows - N) / 2 : 0; // a short row sits in the middle
         const x = (i % cols + last - (cols - 1) / 2) * cw + odd(i, 5) * cw * 0.045;
-        const y = (r - (rows - 1) / 2) * ch + odd(i, 6) * ch * 0.09;
+        const y = (r - (rows - 1) / 2) * ch + odd(i, 6) * ch * 0.09 + h * 0.03;
         const k = deal[i].at;
         set(shot, 20 + ((i * 7) % N), `translate3d(${px(mix(x * 0.2, x, k))}, ${px(mix(h * 1.1, y, k))}, 0) rotate(${(odd(i, 7) * 3.4 + (1 - k) * 34 * odd(i, 8)).toFixed(2)}deg) scale(${((size / wide) * (1 + (1 - k) * 0.25)).toFixed(4)})`, 0);
       },
