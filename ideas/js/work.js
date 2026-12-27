@@ -448,7 +448,7 @@
       return ((lo + (want - run[lo]) / (run[hi] - run[lo])) / LOOP) * Math.PI * 2;
     };
     far = wide * 3.6;
-    const rise = wide * (w < 700 ? 0.86 : 0.5);
+    const rise = wide * (w < 700 ? 0.86 : 0.6);
     mid = [w / 2, Math.min(h * (0.5 + OVER) + rise * 0.24, floor(h) - (P.h * wide) / 2)];
     ground(w / 2, mid[1] + P.h * wide * 0.56, wide * 0.85, wide * 0.055, 0.17);
     strip(
@@ -476,7 +476,7 @@
       (z, tw) => clamp(-z / (2 * size)) * 0.12 + 0.2 * Math.sin(tw) ** 2,
     );
   }
-  const DRAW = { Curl: curl, Reel: reel, Möbius: twist };
+  const DRAW = { Möbius: twist, Reel: reel, Curl: curl };
   function draw_paper() {
     const [w, h] = area;
     const tall = h * (1 + OVER * 2);
@@ -493,7 +493,7 @@
     DRAW[way]();
   }
 
-  let way = "Curl";
+  let way = "Möbius";
   const EACH = { Curl: 0.98, Reel: 1.06, Möbius: 1.05, Ring: 0.92 }; // how far a swipe is
   const FROM = { Curl: 3.4, Reel: 1.6, Möbius: 3.4, Ring: 3.4 };
   function place() {
