@@ -90,22 +90,30 @@ const look = (page, selectors) =>
     });
   }, selectors);
 
-// Scrolls from top to bottom and remembers the best spot for each thing.
+// Scrolls from top to bottom and remembers the best spot for each thing. A
+// thing that stays put for a while gets the middle of that stretch, so its
+// picture isn't taken halfway through a page turning.
 async function walk(page, selectors, perScreen, wait) {
-  const best = selectors.map(() => null);
+  const found = selectors.map(() => []);
   const step = Math.round(page.viewportSize().height / perScreen);
   for (let y = 0; ; y += step) {
     await scrollTo(page, y);
     await rest(page, wait);
     const seen = await look(page, selectors);
     seen.forEach((at, i) => {
-      if (at && (!best[i] || at.off < best[i].off)) best[i] = { ...at, y0: y };
+      if (at) found[i].push({ ...at, y0: y });
     });
     const end = await page.evaluate(
       () => scrollY + innerHeight >= document.documentElement.scrollHeight - 2,
     );
-    if (end) return best;
+    if (end) return found.map(middle);
   }
+}
+
+function middle(spots) {
+  const off = Math.min(...spots.map((spot) => spot.off));
+  const best = spots.filter((spot) => spot.off < off + 2);
+  return best[Math.floor(best.length / 2)] || null;
 }
 
 // The sheets unroll on a spring, which runs slow on a busy test machine. So
