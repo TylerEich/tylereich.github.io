@@ -1,9 +1,11 @@
-Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)
+The fonts here are cut down to the letters this site uses.
+
+Geist and Geist Mono: Copyright (c) 2023 Vercel, in collaboration with basement.studio
+Mynerve (also traced in js/letters.js): Copyright 2022 The Mynerve Project Authors (https://github.com/carolinashort/MyNerve)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 http://scripts.sil.org/OFL
-
 
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
@@ -44,7 +46,7 @@ new environment.
 "Author" refers to any designer, engineer, programmer, technical
 writer or other person who contributed to the Font Software.
 
-PERMISSION & CONDITIONS
+PERMISSION AND CONDITIONS
 Permission is hereby granted, free of charge, to any person obtaining
 a copy of the Font Software, to use, study, copy, merge, embed, modify,
 redistribute, and sell modified and unmodified copies of the Font
