@@ -361,28 +361,6 @@ function nib(points, wide) {
   return { outline, long };
 }
 // Points in between, so a few make a smooth line.
-function through4(p, n = 14) {
-  const at = (i) => p[clamp(i, 0, p.length - 1)];
-  const out = [];
-  for (let i = 0; i < p.length - 1; i++)
-    for (let s = 0; s < n; s++) {
-      const u = s / n;
-      out.push(
-        [0, 1].map((k) => {
-          const [a, b, c, d] = [-1, 0, 1, 2].map((j) => at(i + j)[k]);
-          return (
-            b +
-            0.5 *
-              u *
-              (c -
-                a +
-                u * (2 * a - 5 * b + 4 * c - d + u * (3 * (b - c) + d - a)))
-          );
-        }),
-      );
-    }
-  return [...out, p.at(-1)];
-}
 function markup(card, sheet) {
   const layer = el("svg", {
     viewBox: "0 0 300 440",
@@ -405,60 +383,15 @@ function markup(card, sheet) {
     const [px, py] = [x * 149 * mix(1, out, 0.4), y * 32 * out];
     return [150 + px + py * 0.05, 400.5 + py - px * 0.022];
   });
-  // The note it points at is under it on a phone, and beside it otherwise.
-  const small = matchMedia("(max-width: 720px)").matches;
-  const way = through4(
-    small
-      ? [
-          [284, 419],
-          [291, 438],
-          [274, 457],
-          [238, 468],
-        ]
-      : [
-          [4, 411],
-          [-15, 416],
-          [-36, 405],
-          [-52, 384],
-        ],
-  );
-  const [tip, before] = [way.at(-1), way.at(-5)];
-  const at = Math.atan2(tip[1] - before[1], tip[0] - before[0]);
-  const wing = (turn, far) => [
-    tip[0] - Math.cos(at + turn) * far,
-    tip[1] - Math.sin(at + turn) * far,
-  ];
-  const head = [
-    ...through4([wing(0.62, 13), tip]),
-    ...through4([tip, wing(-0.42, 15)]),
-  ];
-  const taper = (from, to) => (_, d, left) =>
-    mix(0.35, 1, clamp(d / from)) * mix(0.25, 1, clamp(left / to));
-  const press = taper(10, 46);
-  const plain = taper(6, 9);
-  let begin = 0.6;
-  const marks = [
-    [
-      loop,
-      (k, d, left) => {
-        const a = -0.72 - k * Math.PI * 2 * 1.16;
-        return (2.3 + 1.7 * Math.abs(Math.cos(a)) ** 3) * press(k, d, left);
-      },
-      1.15,
-    ],
-    [way, (...all) => 3 * plain(...all), 0.26],
-    [head, (...all) => 2.9 * plain(...all), 0.2],
-  ].map(([points, wide, time]) => {
-    const node = el("path", { class: "red" }, layer);
-    const mark = { node, time, begin, ...nib(points, wide) };
-    begin += time + 0.12;
-    return mark;
-  });
-  const show = (t) =>
-    marks.forEach(({ node, outline, begin, time }) => {
-      const k = part(t, begin, begin + time);
-      if (node.k !== k) node.setAttribute("d", outline((node.k = k)));
-    });
+  const wide = (k, d, left) => {
+    const a = -0.72 - k * Math.PI * 2 * 1.16;
+    const press = mix(0.35, 1, clamp(d / 10)) * mix(0.25, 1, clamp(left / 46));
+    return (2.3 + 1.7 * Math.abs(Math.cos(a)) ** 3) * press;
+  };
+  const { outline } = nib(loop, wide);
+  const red = el("path", { class: "red" }, layer);
+  const [BEGIN, END] = [0.6, 1.75];
+  const show = (t) => red.setAttribute("d", outline(part(t, BEGIN, END)));
   if (Hand.still) return show(99);
   let t = 0;
   let going = false;
@@ -468,6 +401,6 @@ function markup(card, sheet) {
   scene(card, (dt) => {
     if (!going) return false;
     show((t += dt));
-    return (going = t < begin);
+    return (going = t < END);
   });
 }

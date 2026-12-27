@@ -217,16 +217,6 @@ h2.pen {
 a.hand {
   text-decoration: none;
 }
-.margin {
-  --s: 18px;
-  --l: 24px;
-  top: 0;
-  color: var(--pencil);
-}
-.margin .ink {
-  stroke: var(--pencil);
-  stroke-width: 1.25px;
-}
 
 /* ---------- the opening ----------
    Type set on ruled lines, the way you'd lay out a drawing. */
@@ -490,10 +480,6 @@ h1 i {
   transform: scale(var(--k));
   transform-origin: 0 0;
 }
-.tell p:not(.hand) {
-  max-width: 25em;
-  font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
-}
 .s3 h2 {
   font-size: clamp(2.1rem, 5.2vw, 4rem);
 }
@@ -528,11 +514,6 @@ h1 i {
   50% {
     opacity: 0;
   }
-}
-.tell .margin {
-  margin-top: calc(2 * var(--d));
-  max-width: 320px;
-  transform: rotate(-3deg);
 }
 /* the cards: a prototype, and what it turned into */
 .card {
@@ -691,13 +672,6 @@ h1 i {
 }
 .red {
   fill: #e0452a;
-}
-.s2 .margin {
-  color: light-dark(#d23c20, #ff7a5c);
-}
-.s2 .margin .ink {
-  stroke: currentColor;
-  stroke-width: 1.6px;
 }
 .hold > .sketch {
   position: absolute;
@@ -1733,31 +1707,18 @@ h1 i {
     grid-template-rows: auto 1fr;
     justify-items: center;
     align-items: start;
-    gap: 14px;
-    padding-top: clamp(20px, 5svh, 56px);
+    gap: clamp(16px, 3svh, 28px);
+    padding-top: clamp(20px, 7svh, 72px);
   }
+  /* The headings sit right above the card, whether they take one line or two. */
   .tell {
+    display: grid;
+    align-content: end;
     width: 100%;
-    min-height: 122px;
-  }
-  .tell p:not(.hand) {
-    margin-top: 6px;
-    line-height: 1.42;
+    min-height: 76px;
   }
   .hold {
-    --k: min(1.1, (100svh - 270px) / 440px, (100vw - 56px) / 300px);
-  }
-  .tell .margin {
-    --s: min(17px, calc(var(--wide) / 20));
-    position: absolute;
-    z-index: 1;
-    top: auto;
-    left: 0;
-    right: 0;
-    bottom: calc(100lvh - 100svh + 12px);
-    width: max-content;
-    max-width: none;
-    margin: 0 auto;
+    --k: min(1.1, (100svh - 200px) / 440px, (100vw - 56px) / 300px);
   }
   .s3 h2 {
     font-size: 2.1rem;
