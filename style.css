@@ -1444,19 +1444,19 @@ h1 i {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px 12px;
+  gap: 10px 16px;
   width: min(352px, 100%);
   margin-bottom: 6px;
 }
 /* A thin sticky note. The top third is stuck down. The rest comes up off the
    page a little, until you press it. */
 .slip {
-  --up: 34deg;
+  --up: 36deg;
   --note: light-dark(#fbe89b, #e9d482);
   position: relative;
   height: 46px;
   padding-top: 14px;
-  perspective: 210px;
+  perspective: 330px;
   perspective-origin: 50% 0;
   -webkit-tap-highlight-color: transparent;
 }
@@ -1472,7 +1472,7 @@ h1 i {
   inset: 0 0 auto;
   height: 14.5px;
   border-radius: 1px 1px 0 0;
-  background: linear-gradient(#0000000d, #00000005), var(--note);
+  background: linear-gradient(#0000000a, #00000012), var(--note);
 }
 .flap {
   position: relative;
@@ -1482,7 +1482,7 @@ h1 i {
   padding: 0 14px 7px;
   border-radius: 0 0 2px 2px;
   background:
-    linear-gradient(#00000005, #0000000f 12%, #fff0 45%, #ffffff40), var(--note);
+    linear-gradient(#00000012, #00000008 22%, #fff0 50%, #ffffff40), var(--note);
   color: var(--sheet-ink);
   font: 400 18px/1 var(--script);
   white-space: nowrap;
@@ -1614,6 +1614,7 @@ h1 i {
   position: relative;
   z-index: 1;
   background: #000;
+  box-shadow: 0 2px #000;
 }
 .bar .page {
   display: flex;
