@@ -783,6 +783,11 @@
       return;
     start();
   };
+  // The phone's own ideas about a double tap or a hold: zooming, picking text.
+  const mine = (event) => event.cancelable && event.preventDefault();
+  node.addEventListener("touchstart", (e) => on && mine(e), { passive: false });
+  node.addEventListener("touchend", mine, { passive: false });
+  node.oncontextmenu = mine;
   node.onkeydown = (event) => {
     const { key } = event;
     const go = key === " " || key === "Enter" || key === "ArrowUp";

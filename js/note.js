@@ -72,7 +72,15 @@
         [98, 2.6],
       ]),
     ]);
-    b.onclick = () => begin(name);
+    // It stays down from the touch until it's picked, so it never bounces
+    // between the two.
+    const up = () => b.classList.remove("down");
+    b.onpointerdown = () => b.classList.add("down");
+    b.onpointercancel = b.onpointerleave = () => setTimeout(up, 60);
+    b.onclick = () => {
+      begin(name);
+      up();
+    };
     about.append(b);
     return [name, b];
   });
