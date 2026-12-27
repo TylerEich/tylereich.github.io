@@ -1222,10 +1222,9 @@ h1 i {
   object-fit: cover;
   -webkit-user-drag: none;
 }
-/* With motion, it's a real ring and it turns. The sheets are drawn, and the
-   buttons lie under them. */
+/* With motion, it's a real ring and it turns. Each picture is drawn on a sheet
+   of paper that lies over it. */
 .ring.round {
-  position: relative;
   display: grid;
   place-items: center;
   padding: 0;
@@ -1239,8 +1238,10 @@ h1 i {
 }
 .round .shot {
   grid-area: 1 / 1;
-  background: none;
+  overflow: visible;
   border-radius: 2px;
+  background: none;
+  will-change: transform;
   cursor: inherit;
 }
 .round .shot:focus-visible {
@@ -1249,9 +1250,30 @@ h1 i {
 .round .shot img {
   opacity: 0;
 }
-.curls {
+.shot :is(canvas, i) {
   position: absolute;
-  left: 0;
+  left: -3%;
+  top: -4.8%;
+  width: 106%;
+  height: 109.6%;
+  pointer-events: none;
+}
+/* Farther around, it fades into the page. */
+.shot i {
+  background: var(--desk);
+  opacity: 0;
+  will-change: opacity;
+}
+.floor {
+  grid-area: 1 / 1;
+  width: calc(var(--w) * 1.6);
+  height: calc(var(--w) * 0.11);
+  background: radial-gradient(
+    closest-side,
+    light-dark(#00000029, #00000080),
+    light-dark(#00000011, #00000036) 55%,
+    #0000
+  );
   pointer-events: none;
 }
 #which {

@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8" /><title>Spin</title><pre id="out">running</pre>
+<script>
+const q=new URLSearchParams(location.search),K=+(q.get("dpr")||3);
+const f=document.createElement("iframe");f.style.cssText="width:402px;height:740px;border:0";f.src=q.get("src")||"index.html";document.body.append(f);
+f.onload=()=>{const w=f.contentWindow,d=w.document;let js=0;const real=w.requestAnimationFrame.bind(w);Object.defineProperty(w,"devicePixelRatio",{get:()=>K});
+ w.requestAnimationFrame=(fn)=>real((t)=>{const a=performance.now();fn(t);js+=performance.now()-a;});
+ setTimeout(async()=>{w.scrollTo(0,d.querySelector(".ring").getBoundingClientRect().top+w.scrollY-250);await new Promise(r=>setTimeout(r,4000));
+  const gaps=[],work=[];let last=performance.now(),n=0;const st=last;let next=st;
+  const go=()=>{const t=performance.now();gaps.push(t-last);work.push(js);js=0;last=t;if(t>next){next=t+450;d.querySelector(".ring").dispatchEvent(new w.KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true,cancelable:true}))}
+   if(t-st<6000)return real(go);const s=[...gaps].sort((a,b)=>a-b),u=work.slice(3).sort((a,b)=>a-b),m=(x)=>x.reduce((a,b)=>a+b,0)/x.length;
+   document.getElementById("out").textContent=`fps ${(1000/m(gaps)).toFixed(0)} gap p95 ${s[s.length*.95|0].toFixed(0)}  js avg ${m(u).toFixed(1)} p95 ${u[u.length*.95|0].toFixed(1)} worst ${u.at(-1).toFixed(1)}  DONE`;};
+  real(go);},2500)};
+</script>

@@ -3,7 +3,7 @@
 One page, no framework, no libraries and no build step.
 
 - `index.html`: the page. `style.css`: all styles.
-- `js/`: one file per piece. `kit.js` has the shared helpers, `hand.js` the pen, `work.js` the ring of old sites (curled sheets drawn on a canvas, flat in front) and its viewer, `sheets.js` the unrolling sheets, `home.js` the example home page (prototype and finished), `sketch.js` the sketch of it (with the rubbing out) and the red pen on the prototype, `care.js` the small drawings, `ride.js` the cube, `note.js` the note and the plane it folds into, and `game.js` the game, which loads near the bottom.
+- `js/`: one file per piece. `kit.js` has the shared helpers, `hand.js` the pen, `work.js` the ring of old sites (curled sheets, one small canvas each, flat in front) and its viewer, `sheets.js` the unrolling sheets, `home.js` the example home page (prototype and finished), `sketch.js` the sketch of it (with the rubbing out) and the red pen on the prototype, `care.js` the small drawings, `ride.js` the cube, `note.js` the note and the plane it folds into, and `game.js` the game, which loads near the bottom.
 - `js/letters.js` is Mynerve traced into pen strokes. The note also loads the font itself, so change both together.
 - The fonts are under the SIL Open Font License, so keep `fonts/OFL.txt`.
 - `scripts/og.html`: source of the share image, `og.png`. Run `node scripts/render-og.mjs` (needs Playwright).
