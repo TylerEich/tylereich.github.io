@@ -64,12 +64,13 @@
     b.type = "button";
     const flap = make("span", "flap", name);
     b.append(make("span", "lift"), flap);
-    draw(canvas(flap.appendChild(make("i")), 100, 8), [
+    const long = name.length * 8.4;
+    draw(canvas(flap.appendChild(make("i")), long, 8), [
       curve([
         [2, 5],
-        [30, 3.4],
-        [64, 4.6],
-        [98, 2.6],
+        [long * 0.3, 3.4],
+        [long * 0.64, 4.6],
+        [long - 2, 2.6],
       ]),
     ]);
     // It stays down from the touch until it's picked, so it never bounces
