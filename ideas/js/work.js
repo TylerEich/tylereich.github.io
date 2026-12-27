@@ -82,7 +82,10 @@
       return c;
     };
     const size = Math.min(1300, Math.max(560, wide * w * sharp));
-    return (prints[key] = [make_one(size), make_one(size / 3)]);
+    return (prints[key] = [1, 2, 4].map((k) => {
+      const c = make_one(size / k);
+      return { w: c.width, h: c.height, ink: pen.createPattern(c, "repeat") };
+    }));
   }
   const holes = (p, w, h) => {
     p.fillStyle = token("--desk");
@@ -108,45 +111,45 @@
   const turns = (a, b, c) =>
     (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
 
-  // One piece: a, b along the top, c, d along the bottom.
-  function piece(sizes, u0, u1, v0, v1, a, b, c, d, shade) {
-    const ax = (b[0] - a[0] + d[0] - c[0]) / 2;
-    const ay = (b[1] - a[1] + d[1] - c[1]) / 2;
-    const bx = (c[0] - a[0] + d[0] - b[0]) / 2;
-    const by = (c[1] - a[1] + d[1] - b[1]) / 2;
-    const la = Math.hypot(ax, ay);
-    const lb = Math.hypot(bx, by);
-    if (la < 0.05 || lb < 0.05) return;
-    const x = (a[0] + b[0] + c[0] + d[0]) / 4 - ax / 2 - bx / 2;
-    const y = (a[1] + b[1] + c[1] + d[1]) / 4 - ay / 2 - by / 2;
-    pen.setTransform(ax * sharp, ay * sharp, bx * sharp, by * sharp, x * sharp, y * sharp);
-    // A hair wider than it is, so no light comes through between pieces.
-    const ga = Math.min(0.5, 0.45 / la);
-    const gb = v1 - v0 < 1 ? Math.min(0.5, 0.45 / lb) : 0;
-    if (shade > 0.012) {
-      pen.fillStyle = dark.matches ? "#0b0b0d" : "#4b463c";
-      pen.fillRect(-ga, -gb, 1 + 2 * ga, 1 + 2 * gb);
-      pen.globalAlpha = 1 - shade;
-    }
-    const c0 = sizes[la * sharp < (sizes[1].width * (u1 - u0)) * 1.15 ? 1 : 0];
-    pen.drawImage(c0, u0 * c0.width, v0 * c0.height, (u1 - u0) * c0.width, (v1 - v0) * c0.height, -ga, -gb, 1 + 2 * ga, 1 + 2 * gb);
-    pen.globalAlpha = 1;
-  }
-  function blank(a, b, c, d, color, shade) {
+  const shape = (points) => {
     pen.setTransform(sharp, 0, 0, sharp, 0, 0);
     pen.beginPath();
-    pen.moveTo(a[0], a[1]);
-    pen.lineTo(b[0], b[1]);
-    pen.lineTo(d[0], d[1]);
-    pen.lineTo(c[0], c[1]);
+    points.forEach((p, k) => (k ? pen.lineTo(p[0], p[1]) : pen.moveTo(p[0], p[1])));
     pen.closePath();
-    pen.fillStyle = pen.strokeStyle = color;
-    pen.lineWidth = 0.7;
+  };
+  const dusk = (shade) => {
+    if (shade < 0.012) return;
+    pen.setTransform(1, 0, 0, 1, 0, 0);
+    pen.fillStyle = `rgb(38 34 26 / ${Math.min(0.85, shade).toFixed(3)})`;
     pen.fill();
-    pen.stroke();
+  };
+  /* Fills a shape with part of a print. o is where the print's corner lands, a
+     and b are how far its full width and height reach from there. */
+  function patch(points, sizes, o, a, b) {
+    const across = Math.hypot(a[0], a[1]) * sharp;
+    const { w, h, ink } = sizes[across < sizes[2].w * 1.2 ? 2 : across < sizes[1].w * 1.2 ? 1 : 0];
+    shape(points);
+    pen.setTransform((a[0] * sharp) / w, (a[1] * sharp) / w, (b[0] * sharp) / h, (b[1] * sharp) / h, o[0] * sharp, o[1] * sharp);
+    pen.fillStyle = ink;
+    pen.fill();
+  }
+  // One slice of a strip: a, b along the top, c, d along the bottom.
+  function slice(sizes, u0, u1, a, b, c, d, shade) {
+    const n = 1 / (u1 - u0);
+    const along = [((b[0] - a[0] + d[0] - c[0]) / 2) * n, ((b[1] - a[1] + d[1] - c[1]) / 2) * n];
+    const down = [(c[0] - a[0] + d[0] - b[0]) / 2, (c[1] - a[1] + d[1] - b[1]) / 2];
+    const m = (u0 + u1) / 2;
+    const o = [0, 1].map((k) => (a[k] + b[k] + c[k] + d[k]) / 4 - along[k] * m - down[k] / 2);
+    if (Math.abs(along[0] * down[1] - along[1] * down[0]) < 1) return;
+    // A hair wider than it is, so no light comes through between slices.
+    const g = (p, q, by) => {
+      const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+      return [p[0] - ((q[0] - p[0]) / l) * by, p[1] - ((q[1] - p[1]) / l) * by];
+    };
+    patch([g(a, b, 0.5), g(b, a, 0.5), g(d, c, 0.5), g(c, d, 0.5)], sizes, o, along, down);
     if (shade > 0.012) {
-      pen.fillStyle = `rgb(40 36 28 / ${shade.toFixed(3)})`;
-      pen.fill();
+      shape([a, b, d, c]);
+      dusk(shade);
     }
   }
   const ground = (x, y, rx, ry, strong) => {
@@ -203,47 +206,61 @@
       const lift = (0.2 + odd(i, 2) * 0.09 + flow.at * 0.16) * wide * open;
       const tight = wide * (0.1 + odd(i, 3) * 0.035);
       const most = (W / 2) * dx + (H / 2) * dy;
-      const bow = wide * 0.03 * open * (1 + flow.at * 2);
-      const bend = (u, v) => {
-        let x = (u - 0.5) * W;
-        let y = (v - 0.5) * H;
-        let z = bow * (2 * u - 1) ** 2;
+      // Flat up to the fold, then round a roll. Each band of it is flat enough.
+      const bend = (x, y) => {
         const d = x * dx + y * dy - (most - lift);
-        if (d > 0) {
-          const q = d / tight;
-          const back_to = tight * Math.sin(q) - d;
-          x += dx * back_to;
-          y += dy * back_to;
-          z += tight * (1 - Math.cos(q));
-        }
-        return [x, y, z, d];
+        if (d <= 0) return at(x, y, 0);
+        const q = d / tight;
+        const back_to = tight * Math.sin(q) - d;
+        return at(x + dx * back_to, y + dy * back_to, tight * (1 - Math.cos(q)));
       };
-      const close = cos > 0.3;
-      const [nu, nv] = close ? [14, 9] : [8, 5];
-      const grid = [];
-      for (let r = 0; r <= nv; r++)
-        for (let c = 0; c <= nu; c++) {
-          const b = bend(c / nu, r / nv);
-          const p = at(b[0], b[1], b[2]);
-          p[3] = b[3];
-          p[4] = b[2];
-          grid.push(p);
-        }
+      const page = [[-W / 2, -H / 2], [W / 2, -H / 2], [W / 2, H / 2], [-W / 2, H / 2]];
+      const depth = (p) => p[0] * dx + p[1] * dy - (most - lift);
       const dim = (1 - cos) * 0.2;
-      const cells = [];
-      for (let r = 0; r < nv; r++)
-        for (let c = 0; c < nu; c++) {
-          const k = r * (nu + 1) + c;
-          cells.push([grid[k][4] + grid[k + nu + 2][4], r, c, k]);
+      const lay = (flat_piece, seam, shade, turned_over) => {
+        if (flat_piece.length < 3) return;
+        const pts = flat_piece.map(([x, y]) => bend(x, y));
+        // Where three points of the print land says where all of it does.
+        const [x, y] = [0, 1].map((k) => flat_piece.reduce((n, p) => n + p[k], 0) / flat_piece.length);
+        const [m, r0, d0] = [bend(x, y), bend(x + 2 * dx * 0.5, y + 2 * dy * 0.5), bend(x - dy, y + dx)];
+        const [ex, ey] = [
+          [(r0[0] - m[0]) * dx - (d0[0] - m[0]) * dy, (r0[1] - m[1]) * dx - (d0[1] - m[1]) * dy],
+          [(r0[0] - m[0]) * dy + (d0[0] - m[0]) * dx, (r0[1] - m[1]) * dy + (d0[1] - m[1]) * dx],
+        ];
+        if (turned_over) {
+          shape(pts);
+          pen.fillStyle = pen.strokeStyle = BACK();
+          pen.lineWidth = seam;
+          pen.fill();
+          pen.stroke();
+        } else {
+          const o = [0, 1].map((k) => m[k] - ex[k] * (x + W / 2) - ey[k] * (y + H / 2));
+          patch(pts, sizes, o, [ex[0] * W, ex[1] * W], [ey[0] * H, ey[1] * H]);
         }
-      cells.sort((p, q) => p[0] - q[0]);
-      for (const [, r, c, k] of cells) {
-        const [p, q, s, e] = [grid[k], grid[k + 1], grid[k + nu + 1], grid[k + nu + 2]];
-        const d = (p[3] + e[3]) / 2;
-        const roll = d / tight;
-        const shade = d > 0 ? 0.3 * Math.sin(Math.min(roll, 1.57)) ** 2 : 0.13 * clamp(1 + d / (wide * 0.13)) ** 2;
-        if (turns(p, q, s) + turns(q, e, s) > 0) piece(sizes, c / nu, (c + 1) / nu, r / nv, (r + 1) / nv, p, q, s, e, clamp(dim + shade * open));
-        else blank(p, q, s, e, BACK(), clamp(dim + 0.26 - 0.2 * clamp(roll - 1.57)));
+        shape(pts);
+        dusk(shade);
+      };
+      const flat_part = cut(page, (p) => -depth(p));
+      const parts = Math.abs(st) < 0.03 ? 1 : 7;
+      for (let k = 0; k < parts; k++) {
+        const [l, q] = [(k / parts - 0.5) * W - (k ? 0.6 : 0), ((k + 1) / parts - 0.5) * W];
+        lay(cut(cut(flat_part, (p) => p[0] - l), (p) => q - p[0]), 0, dim, false);
+      }
+      // The roll keeps the light off the paper just in front of it.
+      const shy = wide * 0.16;
+      for (let k = 0; k < 8; k++)
+        lay_dusk(cut(cut(flat_part, (p) => depth(p) + shy * (1 - k / 8)), (p) => -(depth(p) + shy * (1 - (k + 1) / 8))), 0.15 * ((k + 1) / 8) ** 2 * open);
+      const bands = cos > 0.3 ? 18 : 9;
+      for (let k = 0; k < bands; k++) {
+        const [from, to] = [(k / bands) * lift, ((k + 1) / bands) * lift];
+        const q = (from + to) / 2 / tight;
+        const over = Math.cos(q) * ct - 0 < 0.02;
+        lay(cut(cut(page, (p) => depth(p) - from + 0.7), (p) => to - depth(p)), 0.8, over ? dim + 0.3 - 0.26 * clamp(q - 1.5) : dim + 0.34 * Math.sin(q) ** 2 * open, over);
+      }
+      function lay_dusk(points, shade) {
+        if (points.length < 3) return;
+        shape(points.map(([x, y]) => bend(x, y)));
+        dusk(shade);
       }
     }
   }
@@ -286,7 +303,7 @@
     for (const [z, sizes, j, a, b] of todo) {
       const light = tone(z / 2, a.out, (a.u + b.u) / 2);
       if (turns(a.t, b.t, a.b) + turns(b.t, b.b, a.b) <= 0) continue;
-      piece(sizes, (j - 1) / slices, j / slices, 0, 1, a.t, b.t, a.b, b.b, clamp(light));
+      slice(sizes, (j - 1) / slices, j / slices, a.t, b.t, a.b, b.b, clamp(light));
     }
   }
 
@@ -295,13 +312,13 @@
     const [w, h] = area;
     const P = PRINT.Reel;
     const each = P.w * wide;
-    const r = Math.min(w * 0.115, 105);
-    const flat = Math.min(w / 2 - r * 0.92, 560);
+    const r = Math.min(w * 0.125, 112);
+    const flat = Math.min(w / 2 - r * 1.12, 560);
     const pitch = 0.2; // you look down on it a little
     const [cp, sp] = [Math.cos(pitch), Math.sin(pitch)];
     const tip = ([x, y, z]) => [x, y * cp + z * sp, z * cp - y * sp];
     far = wide * 4;
-    mid = [w / 2, h * (0.5 + OVER) + r * 0.25];
+    mid = [w / 2, h * (0.5 + OVER) - h * 0.02];
     const half = (P.h * wide) / 2;
     ground(w / 2, mid[1] + half * 1.12, flat + r * 1.6, r * 0.55, 0.17);
     // The rolls' tops: paper wound round a core, turning as it feeds.
@@ -372,7 +389,7 @@
     const each = P.w * wide;
     // A flattened circle, measured along the paper so nothing stretches.
     if (!loop || loop.wide !== wide) {
-      const flat = 1.42;
+      const flat = w < 700 ? 1 : 1.42;
       const run = [0];
       for (let k = 1; k <= LOOP; k++) {
         const a = ((k - 0.5) / LOOP) * Math.PI * 2;
@@ -393,7 +410,7 @@
       return ((lo + (want - run[lo]) / (run[hi] - run[lo])) / LOOP) * Math.PI * 2;
     };
     far = wide * 3.6;
-    const rise = wide * 0.62;
+    const rise = wide * (w < 700 ? 0.86 : 0.66);
     mid = [w / 2, h * (0.5 + OVER) + rise * 0.36];
     ground(w / 2, mid[1] + P.h * wide * 0.66, wide * 0.95, wide * 0.1, 0.16);
     strip(
@@ -416,9 +433,9 @@
           out: tw,
         };
       },
-      20,
+      26,
       N / 2,
-      (z) => clamp(-z / (2 * size)) * 0.3,
+      (z, tw) => clamp(-z / (2 * size)) * 0.2 + 0.22 * Math.sin(tw) ** 2,
     );
   }
   const DRAW = { Curl: curl, Reel: reel, Möbius: twist };
