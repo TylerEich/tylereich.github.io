@@ -201,6 +201,25 @@ async function visit(
   await rest(page);
 
   const names = Object.keys(STOPS);
+  if (engine === "WebKit" && screen.name === "Phone" && !still && colorScheme === "light") {
+    for (let y = 3400; y <= 6200; y += 281) {
+      await scrollTo(page, y);
+      await rest(page, 450);
+      const probe = () => page.evaluate(() => {
+        const n = document.querySelector(".s3 h2");
+        const r = n.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        const s = n.closest(".sheet");
+        return { y: scrollY, ih: innerHeight, top: Math.round(r.top), w: Math.round(r.width), vis: getComputedStyle(s).visibility, clip: s.style.clipPath.slice(0, 80), at: document.querySelector("#sheets").dataset.at, hit: hit && `${hit.tagName}.${hit.className}#${hit.id}`, h: document.querySelector("#sheets").offsetHeight };
+      });
+      console.log("probe", y, JSON.stringify(await probe()));
+      await rest(page, 1500);
+      console.log("probe later", y, JSON.stringify(await probe()));
+    }
+    console.log("probe select", await page.evaluate(() => JSON.stringify([...document.querySelectorAll("#last, #last *")].map((n) => [n.tagName, getComputedStyle(n).userSelect, getComputedStyle(n).getPropertyValue("-webkit-user-select")]))));
+    await scrollTo(page, 0);
+    await rest(page);
+  }
   const selectors = [...Object.values(STOPS), ...Object.values(SWIPE)];
   const key = `${screen.name} ${reducedMotion}`;
   if (!walked.has(key)) walked.set(key, walk(page, selectors));
