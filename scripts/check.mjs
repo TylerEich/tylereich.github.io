@@ -142,7 +142,9 @@ async function drag(page, cdp, { x, y }, distance) {
 
 // Answers how far the page moved each way, or nothing when that was enough.
 async function swipe(page, cdp, selector, spot) {
-  const moved = async (distance, wait) => {
+  // A finger going up takes the page down, and the other way around. Near the
+  // bottom there's less than a full swipe left, so only that much is asked.
+  const moved = async (by, wait) => {
     // Come at it from above, the way a visitor does: the cube only arrives
     // when you scroll to it.
     await scrollTo(page, spot.y0 - 300);
@@ -150,20 +152,26 @@ async function swipe(page, cdp, selector, spot) {
     await scrollTo(page, spot.y0);
     await rest(page, wait);
     const [at] = await look(page, [selector]);
-    if (!at) return "not there";
-    const before = await page.evaluate(() => scrollY);
-    await drag(page, cdp, at, distance);
+    if (!at) return { far: "not there", enough: false };
+    const [before, end] = await page.evaluate(() => [
+      scrollY,
+      document.documentElement.scrollHeight - innerHeight,
+    ]);
+    await drag(page, cdp, at, by);
     await rest(page, wait);
-    return (await page.evaluate(() => scrollY)) - before;
+    const far = (await page.evaluate(() => scrollY)) - before;
+    const room = by < 0 ? end - before : before;
+    return { far, enough: Math.abs(far) >= Math.min(100, Math.floor(room)) };
   };
   // More goes, more slowly, since a toy can still be on its way on a busy test
   // machine. A swipe that's really stuck fails them all.
-  let got;
+  let up, down;
   for (const wait of [700, 1500, 3000]) {
-    got = [await moved(-240, wait), await moved(240, wait)];
-    if (got[0] > 100 && got[1] < -100) return;
+    up = await moved(-240, wait);
+    down = await moved(240, wait);
+    if (up.enough && down.enough) return;
   }
-  return `up moved ${got[0]}, down moved ${got[1]}`;
+  return `up moved ${up.far}, down moved ${down.far}`;
 }
 
 // Touches everything there is to touch, to shake out errors.
