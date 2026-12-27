@@ -1825,7 +1825,7 @@ h1 i {
   background: var(--text);
   color: var(--desk);
 }
-.sheet {
+.onpaper {
   position: absolute;
   left: 0;
   z-index: 0;
@@ -1847,6 +1847,6 @@ h1 i {
 .round:not([data-way="Ring"]) .shot img {
   opacity: 0;
 }
-.round[data-way="Ring"] .sheet {
+.round[data-way="Ring"] .onpaper {
   display: none;
 }

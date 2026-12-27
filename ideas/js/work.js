@@ -40,7 +40,7 @@
   }
   /* ---------- the same pictures, on paper ----------
      One canvas. Paper is drawn as small pieces, each laid flat where it falls. */
-  const sheet = make("canvas", "sheet");
+  const sheet = make("canvas", "onpaper");
   const pen = sheet.getContext("2d");
   const flow = new Spring(0, 40, 11); // how much the moving air lifts the sheets
   const OVER = 0.16; // the canvas is a bit taller than its box, for corners
