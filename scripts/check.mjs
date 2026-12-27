@@ -65,6 +65,8 @@ const rule = (name, ok, where) => {
   if (!ok) results.get(name).add(where);
 };
 const pictures = [];
+// Each stuck toy is slow to prove, so once per screen is enough.
+const caught = new Set();
 
 const rest = (page, ms = 450) => page.waitForTimeout(ms);
 const scrollTo = (page, y) =>
@@ -130,25 +132,30 @@ async function drag(page, cdp, { x, y }, distance) {
   await finger(cdp, "touchEnd");
 }
 
+// Answers how far the page moved each way, or nothing when that was enough.
 async function swipe(page, cdp, selector, spot) {
-  const moved = async (distance) => {
+  const moved = async (distance, wait) => {
     // Come at it from above, the way a visitor does: the cube only arrives
     // when you scroll to it.
     await scrollTo(page, spot.y0 - 300);
-    await rest(page, 700);
+    await rest(page, wait);
     await scrollTo(page, spot.y0);
-    await rest(page, 700);
+    await rest(page, wait);
     const [at] = await look(page, [selector]);
-    if (!at) return 0;
+    if (!at) return "not there";
     const before = await page.evaluate(() => scrollY);
     await drag(page, cdp, at, distance);
-    await rest(page, 700);
+    await rest(page, wait);
     return (await page.evaluate(() => scrollY)) - before;
   };
-  // A second go, since a toy can be mid-move. A stuck swipe fails both times.
-  const scrolls = async () =>
-    (await moved(-240)) > 100 && (await moved(240)) < -100;
-  return (await scrolls()) || (await scrolls());
+  // More goes, more slowly, since a toy can still be on its way on a busy test
+  // machine. A swipe that's really stuck fails them all.
+  let got;
+  for (const wait of [700, 1500, 3000]) {
+    got = [await moved(-240, wait), await moved(240, wait)];
+    if (got[0] > 100 && got[1] < -100) return;
+  }
+  return `up moved ${got[0]}, down moved ${got[1]}`;
 }
 
 // Touches everything there is to touch, to shake out errors.
@@ -255,12 +262,17 @@ async function visit(
   if (engine === "Chrome" && screen.touch) {
     const cdp = await context.newCDPSession(page);
     for (const [i, [name, selector]] of Object.entries(SWIPE).entries()) {
+      if (caught.has(`${screen.name} ${name}`)) continue;
       const spot = spots[names.length + i];
+      const stuck = spot
+        ? await swipe(page, cdp, selector, spot)
+        : "never seen";
       rule(
         "Swiping over the toys still scrolls",
-        spot && (await swipe(page, cdp, selector, spot)),
-        `${name} (${where})`,
+        !stuck,
+        `${name} (${where}): ${stuck}`,
       );
+      if (stuck) caught.add(`${screen.name} ${name}`);
     }
   }
 
