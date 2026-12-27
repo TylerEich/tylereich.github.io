@@ -57,9 +57,6 @@
   --c-dot: light-dark(#b9bdc6, #9a9ca0);
   /* the sheets that fold */
   --sheet-paper: light-dark(#fdfdfc, #d9d8d4);
-  --sheet-back: light-dark(#f7f6f3, #cfcdc8);
-  --sheet-dot: light-dark(#c9ccd3, #a9aaa9);
-  --sheet-pencil: light-dark(#8b909b, #6c7079);
   --sheet-ink: #1c2a4d;
   --wide: min(calc(68 * var(--d)), round(down, 100vw - 40px, 32px));
 }
@@ -1432,17 +1429,14 @@ h1 i {
   width: min(336px, 100%);
   aspect-ratio: 1;
   color: var(--ink);
-  background: radial-gradient(circle, var(--sheet-dot) 1.1px, #0000 1.5px) 0 0 /
-    16px 16px var(--sheet-paper);
+  background: var(--sheet-paper);
   box-shadow:
     0 0 0 1px #0000000f,
     0 1px 2px #0000001a;
   --ink: var(--sheet-ink);
   will-change: transform;
 }
-/* Your words. The real letters are there but clear, for the cursor, copying and
-   screen readers. The pen draws the ones you see. */
-.words,
+/* Your words, and a hidden copy that measures them. */
 .write {
   position: absolute;
   inset: 0;
@@ -1453,7 +1447,7 @@ h1 i {
   width: 100%;
   height: 100%;
   margin: 0;
-  padding: var(--top) 24px 8px 30px;
+  padding: 30px 24px 8px 30px;
   border: 0;
   outline: 0;
   resize: none;
@@ -1471,8 +1465,7 @@ h1 i {
 .write::-webkit-scrollbar {
   display: none;
 }
-.js .write {
-  color: #0000;
+.write {
   caret-color: var(--accent);
 }
 .write::selection {
@@ -1513,26 +1506,9 @@ h1 i {
   background: #000;
   filter: blur(18px);
 }
-.wedge {
-  opacity: 0;
-}
-.wedge::before {
-  background: conic-gradient(from 153.4deg at 50% 0, #000 53.2deg, #0000 0);
-}
 .ask {
   margin-top: 6px;
   text-align: center;
-}
-.words {
-  overflow: hidden;
-}
-.words svg {
-  position: absolute;
-  inset: 0;
-}
-.odd {
-  fill: var(--ink);
-  font-family: system-ui, sans-serif;
 }
 .about {
   display: flex;
@@ -1583,7 +1559,6 @@ h1 i {
   top: 0;
   pointer-events: none;
   visibility: hidden;
-  will-change: transform;
 }
 .flying #sky {
   visibility: visible;

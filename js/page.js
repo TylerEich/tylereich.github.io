@@ -140,7 +140,7 @@ document.fonts.ready.then(() => {
   const lay = () => {
     if (innerWidth === width) return;
     width = innerWidth;
-    $$("h2.pen, .say").forEach(heading);
+    $$("h2.pen").forEach(heading);
   };
   lay();
   addEventListener("resize", lay);

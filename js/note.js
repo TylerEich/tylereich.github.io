@@ -1,12 +1,11 @@
 "use strict";
 /* ---------- one square of paper ----------
-   A note that was once folded into a plane and still has the creases. It settles
-   in as you reach it. Sending it folds it along them again, and then your own
-   email app opens. Nothing here sends anything by itself. */
+   A note you can write on. It settles in as you reach it. Sending it folds it
+   into a plane, and then your own email app opens. Nothing here sends anything
+   by itself. */
 {
   const root = $("#contact");
   const note = $(".note", root);
-  const holder = $(".words", note);
   const send = $("#send");
   const about = $(".about", root);
   const status = $(".after", root);
@@ -21,13 +20,11 @@
     "not sure yet": "I’ve got a problem and I’m not sure what I need.",
   };
   let W = 320; // it's square
-  let marks = []; // each letter: what it is, where it goes and its strokes
-  let layer = null;
   let busy = false;
 
   /* ---------- the words ----------
-     You type into a real text box with clear letters. The browser says where
-     each one goes, and the pen draws it there. */
+     Plain typing in a handwritten font. A hidden copy of it measures how much
+     room the words take, and later where each letter is. */
   const mirror = make("div", "mirror");
   mirror.setAttribute("aria-hidden", "true");
   note.append(mirror);
@@ -37,113 +34,18 @@
     [16.6, 24],
     [20, 20],
   ];
-  let size = 24;
-  const setSize = ([by, row]) => {
-    size = Math.max(16, W / by);
-    note.style.setProperty("--s", `${size}px`);
-    note.style.setProperty("--l", `${row}px`);
-    note.style.setProperty("--top", `${row === 32 ? 31 : 28}px`);
-  };
-  const known = (c) => (PEN_FONT[c] ? c : c.normalize("NFD")[0]);
-  function letter(c) {
-    const pen = known(c);
-    return PEN_FONT[pen]
-      ? { c, size, strokes: letters(pen, { size, loose: 0.9 }) }
-      : { c, size, strokes: null };
-  }
-  function words(live = false) {
+  function words() {
     const text = write.value;
     mirror.textContent = `${text}\u200b`;
-    for (const one of SIZES) {
-      setSize(one);
+    for (const [by, row] of SIZES) {
+      note.style.setProperty("--s", `${Math.max(16, W / by)}px`);
+      note.style.setProperty("--l", `${row}px`);
       if (mirror.scrollHeight <= W) break;
     }
-    // Keep every letter that was already there, so only new ones are drawn.
-    const now = [...text];
-    let head = 0;
-    while (head < marks.length && marks[head].c === now[head]) head++;
-    let tail = 0;
-    while (
-      tail < marks.length - head &&
-      tail < now.length - head &&
-      marks.at(-1 - tail).c === now.at(-1 - tail)
-    )
-      tail++;
-    const old = marks;
-    marks = now.map((c, i) => {
-      const kept =
-        i < head
-          ? old[i]
-          : i >= now.length - tail
-            ? old[old.length - now.length + i]
-            : null;
-      return kept?.size === size ? kept : { ...letter(c), fresh: !kept };
-    });
-    const range = document.createRange();
-    const from = mirror.firstChild;
-    const pose = note.style.transform; // measured lying flat
-    note.style.transform = "none";
-    const box = mirror.getBoundingClientRect();
-    let at = 0;
-    const kept = new Set(marks);
-    for (const m of old) if (!kept.has(m)) m.node?.remove();
-    let late = 0;
-    for (const m of marks) {
-      const start = at;
-      at += m.c.length;
-      if (!m.c.trim()) continue;
-      range.setStart(from, start);
-      range.setEnd(from, at);
-      const r = range.getBoundingClientRect();
-      m.x = r.left - box.left;
-      m.y = r.top + r.height / 2 - box.top + size * 0.32;
-      if (!m.node || m.node.parentNode !== layer) {
-        if (m.strokes)
-          m.node = draw(
-            layer,
-            m.strokes,
-            live && m.fresh && late < 900
-              ? { at: late, speed: size * 38, pause: 6, least: 24 }
-              : {},
-          ).g;
-        else {
-          m.node = el("text", { class: "odd", "font-size": size * 0.8 }, layer);
-          m.node.textContent = m.c;
-        }
-        if (m.fresh) late += live ? 26 : 0;
-      }
-      m.fresh = false;
-      m.node.setAttribute(
-        "transform",
-        `translate(${m.x.toFixed(1)} ${m.y.toFixed(1)})`,
-      );
-    }
-    note.style.transform = pose;
-    slide();
     const said = text.trim();
     send.href = said ? `${base}&body=${encodeURIComponent(said)}` : base;
     for (const [name, chip] of chips)
       chip.setAttribute("aria-pressed", text.includes(STARTS[name]));
-  }
-  // A very long note scrolls, and the writing goes with it.
-  const slide = () =>
-    layer?.setAttribute("transform", `translate(0 ${-write.scrollTop})`);
-  function sheet() {
-    const svg = canvas(holder, W, W);
-    for (const { p, k } of folds.sides)
-      el("path", { d: `M${p.join("L")}Z`, fill: "#000", opacity: k }, svg);
-    for (const [from, to, k] of folds.lines) {
-      const d = `M${from}L${to}`;
-      el("path", { d, stroke: "#000", opacity: 0.17 * k }, svg);
-      el(
-        "path",
-        { d, stroke: "#fff", opacity: 0.8 * k, transform: "translate(1 .6)" },
-        svg,
-      );
-    }
-    layer = el("g", {}, svg);
-    marks = [];
-    words();
   }
   // Picking one swaps the opening line and leaves your own words alone.
   function begin(name) {
@@ -154,7 +56,7 @@
       write.value = text.trim()
         ? `${text.trimEnd()}\n\n${STARTS[name]}`
         : `Hi Tyler,\n\n${STARTS[name]}`;
-    words(true);
+    words();
   }
   const chips = Object.keys(STARTS).map((name) => {
     const b = make("button", "", name);
@@ -163,60 +65,47 @@
     about.append(b);
     return [name, b];
   });
-  write.addEventListener("input", () => words(true));
-  write.addEventListener("scroll", slide, { passive: true });
-  // The letters can only be placed once the font that places them is here.
-  const placed = () =>
-    document.fonts
-      .load(`20px ${getComputedStyle(write).fontFamily}`)
-      .then(() => layer && sheet());
-  addEventListener("pen", placed);
-  // What's on the white side, as a picture for the folding sheet.
-  function ink(paper) {
-    const S = Math.round(W * paper.detail());
-    const picture = document.createElement("canvas");
-    picture.width = picture.height = S;
-    const c = picture.getContext("2d", { willReadFrequently: true });
+  write.addEventListener("input", words);
+  // The sheet as a picture, so the words fold along with it.
+  function picture() {
+    const k = Math.min(devicePixelRatio || 1, 3);
+    const sheet = document.createElement("canvas");
+    sheet.width = sheet.height = Math.round(W * k);
+    const c = sheet.getContext("2d");
+    c.scale(k, k);
     c.fillStyle = token("--sheet-paper");
-    c.fillRect(0, 0, S, S);
-    c.scale(S / W, S / W);
-    c.fillStyle = token("--sheet-dot");
-    for (let x = 8; x < W; x += 16)
-      for (let y = 8; y < W; y += 16)
-        (c.beginPath(), c.arc(x, y, 1.1, 0, 7), c.fill());
-    for (const { p, k } of folds.sides) {
-      c.beginPath();
-      p.forEach(([x, y], i) => c[i ? "lineTo" : "moveTo"](x, y));
-      c.fillStyle = `rgba(0,0,0,${k})`;
-      c.fill();
-    }
-    c.lineWidth = 1;
-    for (const [from, to, k] of folds.lines) {
-      const crease = new Path2D(`M${from}L${to}`);
-      c.strokeStyle = `rgba(0,0,0,${0.17 * k})`;
-      c.stroke(crease);
-    }
-    c.strokeStyle = token("--sheet-ink");
+    c.fillRect(0, 0, W, W);
     c.fillStyle = token("--sheet-ink");
-    c.lineWidth = 1.6;
-    c.lineCap = c.lineJoin = "round";
-    c.translate(0, -write.scrollTop);
-    for (const m of marks) {
-      if (!m.node) continue;
-      c.save();
-      c.translate(m.x, m.y);
-      if (m.strokes) m.strokes.forEach((s) => c.stroke(new Path2D(s.d)));
-      else ((c.font = `${m.size * 0.8}px sans-serif`), c.fillText(m.c, 0, 0));
-      c.restore();
+    const { font } = getComputedStyle(mirror);
+    c.font = font;
+    c.textBaseline = "alphabetic";
+    // The middle of a row is this far above the line its letters stand on.
+    const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } =
+      c.measureText("x");
+    const pose = note.style.transform; // measured lying flat
+    note.style.transform = "none";
+    const box = mirror.getBoundingClientRect();
+    const range = document.createRange();
+    let at = 0;
+    for (const letter of mirror.textContent) {
+      range.setStart(mirror.firstChild, at);
+      range.setEnd(mirror.firstChild, (at += letter.length));
+      if (!letter.trim() || letter === "\u200b") continue;
+      const r = range.getBoundingClientRect();
+      c.fillText(
+        letter,
+        r.left - box.left,
+        r.top + r.height / 2 - box.top + (up - down) / 2 - write.scrollTop,
+      );
     }
-    paper.skin(picture);
+    note.style.transform = pose;
+    return sheet;
   }
 
   /* ---------- it floats in ----------
      A sheet that has been let go of just above the page. It rocks a little,
      and by the time it's in the middle of the screen it's lying there. */
   const shade = $(".under", root);
-  const wedge = $(".wedge", root);
   const drop = new Spring(1, 26, 6.4); // how far up it still is
   const sway = new Spring(0, 15, 2.6);
   function lie() {
@@ -253,129 +142,19 @@
   if (!Hand.still) scene(note, float);
 
   /* ---------- the plane ----------
-     Every crease in a dart starts at the nose. */
+     One corner and then the other, twice. Then in half, and the wings down. */
   const paper = Hand.still ? null : Paper(sky);
-  const RAD = Math.PI / 180;
-  const EDGES = [0, 11.25, 22.5, 33.75, 45, 56.25, 67.5, 78.75, 90];
-  let faces = [];
-  function shape() {
-    faces = [];
-    for (const s of [1, -1]) {
-      const half =
-        s > 0
-          ? [
-              [0, 0],
-              [0, -W],
-              [W / 2, -W],
-              [W / 2, 0],
-            ]
-          : [
-              [0, 0],
-              [-W / 2, 0],
-              [-W / 2, -W],
-              [0, -W],
-            ];
-      for (let i = 0; i < 8; i++) {
-        const beyond =
-          (deg) =>
-          ([x, y]) =>
-            s * x * Math.cos(deg * RAD) + y * Math.sin(deg * RAD);
-        let p = cut(half, beyond(EDGES[i]));
-        p = cut(p, (q) => -beyond(EDGES[i + 1])(q));
-        for (let k = 1; k < p.length - 1; k++)
-          faces.push({
-            s,
-            a: (EDGES[i] + EDGES[i + 1]) / 2,
-            p: [p[0], p[k], p[k + 1]],
-          });
-      }
-    }
-  }
-  const swing = ([x, y, z], deg, by) => {
-    // Turns a point about the crease that leaves the nose at `deg`.
-    const [kx, ky] = [Math.sin(deg * RAD), -Math.cos(deg * RAD)];
-    const [c, s] = [Math.cos(by), Math.sin(by)];
-    const d = (kx * x + ky * y) * (1 - c);
-    return [
-      x * c + ky * z * s + kx * d,
-      y * c - kx * z * s + ky * d,
-      z * c + (kx * y - ky * x) * s,
-    ];
-  };
-  // The same creases, drawn on the sheet. They all start at the nose.
-  let folds = { sides: [], lines: [] };
-  function crease() {
-    const flat = (p) =>
-      p.map(([x, y]) => [+(x + W / 2).toFixed(1), +(-y).toFixed(1)]);
-    const lines = [[[W / 2, 0], [W / 2, W], 1]];
-    const sides = [];
-    for (const s of [1, -1]) {
-      EDGES.slice(1, -1).forEach((deg, i) => {
-        const [x, y] = [Math.sin(deg * RAD), Math.cos(deg * RAD)];
-        const far = Math.min(W / 2 / x, W / y);
-        const to = [+(W / 2 + s * x * far).toFixed(1), +(y * far).toFixed(1)];
-        lines.push([[W / 2, 0], to, [0.7, 1, 0.2, 1, 0.12, 0.35, 0.12][i]]);
-      });
-    }
-    // Each side of a crease catches the light a little differently.
-    for (const { s, a, p } of faces) {
-      const k = [0.006, 0.022, 0.004, 0.016, 0.026, 0.02, 0.024, 0.018][
-        Math.floor(a / 11.25)
-      ];
-      sides.push({ p: flat(p), k: s > 0 ? k : 0.028 - k });
-    }
-    folds = { sides, lines };
-  }
-  const plane = new Float32Array(200 * 24);
-  let box = 0;
-  function place(
-    fold,
-    { x, y, z = 0, head = 0, tilt = 0, bank = 0, size = 1 },
-  ) {
-    const f = (a, b) => smooth(part(fold, a, b)) * Math.PI;
-    const [one, two, wing, keel] = [
-      -0.975 * f(0, 0.34),
-      -0.985 * f(0.28, 0.6),
-      -0.4 * f(0.66, 1),
-      0.44 * f(0.56, 0.92),
-    ];
-    const [ch, sh, ct, st, cb, sb] = [
-      Math.cos(head),
-      Math.sin(head),
-      Math.cos(tilt),
-      Math.sin(tilt),
-      Math.cos(bank),
-      Math.sin(bank),
-    ];
-    const move = (p) => {
-      let [a, b, c] = [p[0], p[1] + W / 2, p[2]].map((n) => n * size);
-      [a, c] = [a * cb + c * sb, -a * sb + c * cb];
-      [b, c] = [b * ct - c * st, b * st + c * ct];
-      return [a * ch - b * sh, a * sh + b * ch, c + z];
+  const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
+  const settle = (t) => 1 + 2.1 * (t - 1) ** 3 + 1.1 * (t - 1) ** 2; // a bit too far, and back
+  function creases(t) {
+    const turn = (a, b, far) => Math.PI * far * ease(part(t, a, b));
+    const wings = part(t, 1.74, 2.24);
+    return {
+      first: [turn(0.2, 0.74, 0.988), turn(0.34, 0.88, 0.988)],
+      second: [turn(0.8, 1.28, 0.986), turn(0.92, 1.4, 0.986)],
+      keel: turn(1.34, 1.82, 0.475) - Math.PI * 0.05 * smooth(wings),
+      wing: [Math.PI * 0.405 * settle(wings), 0.5 * Math.sin(wings * Math.PI)],
     };
-    let n = 0;
-    for (const { s, a, p: corners } of faces) {
-      const at = corners.map(([px, py]) => {
-        let p = [s * px, py, 0];
-        let now = a;
-        if (now > 45) ((p = swing(p, 45, one)), (now = 90 - now));
-        if (now > 22.5) ((p = swing(p, 22.5, two)), (now = 45 - now));
-        if (now > 11.25) p = swing(p, 11.25, wing);
-        p = swing(p, 0, keel);
-        return move([s * p[0], p[1], p[2]]);
-      });
-      // The writing is on the side we see. The color is underneath.
-      const uv = corners.map(([px, py]) => [px / W + 0.5, -py / W]);
-      corner3(plane, n * 24, at[0], at[2], at[1], uv[0], uv[2], uv[1]);
-      n++;
-    }
-    // The canvas is a square that goes along with it.
-    sky.style.transform = `translate(${innerWidth / 2 + x - box / 2}px, ${innerHeight / 2 - y - box / 2}px)`;
-    paper.draw(plane.subarray(0, n * 24), {
-      outside: token("--accent-paper"),
-      distance: 1600,
-      tone: [0.72, 1.105],
-    });
   }
 
   const bezier = (p, t) => {
@@ -395,33 +174,28 @@
     ];
     return Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2;
   };
-  function run(ms, step, done) {
+  function run(seconds, step, done) {
     const start = performance.now();
     document.body.classList.add("flying");
     (function next(now) {
-      const t = clamp((now - start) / ms);
+      const t = clamp((now - start) / 1000, 0, seconds);
       step(t);
-      if (t < 1) requestAnimationFrame(next);
+      if (t < seconds) requestAnimationFrame(next);
       else done();
     })(start);
   }
   // The slow part, done as the finger goes down, so the first fold isn't late.
   let set = false;
-  function getReady() {
-    box = Math.ceil(W * 1.6);
-    sky.style.width = sky.style.height = `${box}px`;
-    paper.size(box, box);
-    ink(paper);
-    set = true;
-  }
+  const getReady = () => (set = paper.ready(picture()));
   const near = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  const [LET_GO, GONE] = [2.52, 3.75]; // in seconds
   function goOut() {
     if (busy) return;
-    busy = true;
     write.blur();
     drop.at = drop.to = drop.v = sway.at = sway.v = 0;
     lie();
-    if (!set) getReady();
+    if (!set && !getReady()) return void (location.href = send.href);
+    busy = true;
     set = false;
     let opened = false;
     let frame = 0;
@@ -429,45 +203,63 @@
     const origin = trail.getBoundingClientRect();
     const top = scrollY;
     const svg = canvas(trail, trail.clientWidth, trail.clientHeight);
+    const outside = token("--accent-paper")
+      .match(/[\d.]+/g)
+      .slice(0, 3)
+      .map((n) => n / 255);
     let mark = null;
     run(
-      3000,
+      GONE,
       (t) => {
         if (frame++ === 1) note.classList.add("away");
         const r = note.getBoundingClientRect();
-        const home = {
-          x: r.left + r.width / 2 - innerWidth / 2,
-          y: innerHeight / 2 - r.top - r.height / 2,
-        };
         const [w, h] = [innerWidth, innerHeight];
-        const fold = part(t, 0.02, 0.6);
-        const up = smooth(part(t, 0.1, 0.6));
-        const back = Math.sin(part(t, 0.58, 0.72) * Math.PI);
-        const fly = part(t, 0.68, 1) ** 1.5;
+        const home = [
+          r.left + r.width / 2 - w / 2,
+          h / 2 - r.top - r.height / 2,
+        ];
+        // It comes up off the page, hangs there while it's folded, dips back
+        // and goes.
+        const up = smooth(part(t, 0.05, 0.95));
+        const back = Math.sin(smooth(part(t, 2.2, LET_GO + 0.2)) * Math.PI);
+        const away = part(t, LET_GO, GONE);
+        const fly = away * (0.34 + 0.66 * away) * mix(0.4, 1, smooth(away));
         const path = [
-          [home.x, home.y, 90],
-          [home.x + w * 0.02, home.y + h * 0.3, 200],
-          [home.x - w * 0.3, home.y + h * 0.55, 260],
-          [w * 0.72 + W, h * 0.72 + W * 0.5, 420],
+          [home[0], home[1], 80],
+          [home[0] + w * 0.03, home[1] + h * 0.3, 130],
+          [home[0] - w * 0.34, home[1] + h * 0.56, 220],
+          [w * 0.6 + W, h * 0.62 + W * 0.5, 330],
         ];
         const [x, y, z] = bezier(path, fly);
-        const head =
-          fly > 0.01 ? near(slope(path, fly)) * smooth(part(fly, 0, 0.12)) : 0;
-        place(fold, {
-          x,
-          y: y - back * 34,
-          z: mix(0, z, up),
-          head,
-          tilt: -0.62 * up,
-          bank: 0.3 * up * Math.sin(t * 9) + fly * 0.7,
-          size: mix(1, 0.66, up),
-        });
-        // The square's shadow turns into the plane's, which stays behind.
-        const gone = 1 - part(fly, 0, 0.35);
-        shade.style.opacity = 0.3 * (1 - smooth(part(fold, 0.02, 0.2)));
-        wedge.style.opacity =
-          mix(0.3, 0.2, up) * smooth(part(fold, 0.14, 0.46)) * gone;
-        wedge.style.transform = `translate3d(${(x - home.x).toFixed(1)}px, ${(home.y - y + 10 + 26 * up).toFixed(1)}px, 0) scale(${mix(0.86, 0.36, part(fold, 0.5, 1)).toFixed(3)}, ${mix(0.94, 0.6, up).toFixed(3)})`;
+        const on = smooth(part(fly, 0, 0.16));
+        const head = near(slope(path, fly));
+        // It leans into the turn.
+        const lean = near(
+          slope(path, Math.min(1, fly + 0.05)) -
+            slope(path, Math.max(0, fly - 0.05)),
+        );
+        paper.draw(
+          creases(t),
+          {
+            x,
+            y: y - back * 30,
+            z: z * up,
+            head: head * on,
+            tilt: mix(-0.6 * up, -0.34, on) + back * 0.16,
+            bank:
+              0.13 * Math.sin(t * 2.4) * up * (1 - on) +
+              clamp(-lean * 1.25, -0.95, 0.95) * on,
+            scale: mix(1, 0.72, smooth(part(t, 0.1, 2.2))),
+          },
+          {
+            size: W,
+            outside,
+            shadow: 0.34 * smooth(part(t, 0, 0.12)) * mix(1, 0.45, fly),
+            soft: mix(13, 9, up),
+          },
+        );
+        shade.style.opacity = 0.3 * (1 - smooth(part(t, 0, 0.12)));
+        // Pencil dashes where it's been.
         if (fly > 0.02 && fly < 0.9) {
           const now = [
             x + w / 2 - origin.left,
@@ -491,7 +283,7 @@
             );
           if (step > 13) mark = now;
         }
-        if (t > 0.92 && !opened) {
+        if (away > 0.9 && !opened) {
           opened = true;
           location.href = send.href;
         }
@@ -527,10 +319,7 @@
 
   fit(note, () => {
     W = note.clientWidth;
-    shape();
-    crease();
-    sheet();
-    placed();
+    words();
     if (Hand.still) shade.style.opacity = 0.3;
   });
 }
