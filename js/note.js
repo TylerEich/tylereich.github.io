@@ -9,7 +9,7 @@
   const send = $("#send");
   const about = $(".about", root);
   const status = $(".after", root);
-  const post = $(".post", root);
+  const leaf = $(".leaf", root);
   const sky = $("#sky");
   const base = "mailto:me@tylereich.com?subject=Can%20you%20take%20a%20look%3F";
   const write = $(".write", note);
@@ -58,9 +58,20 @@
         : `Hi Tyler,\n\n${STARTS[name]}`;
     words();
   }
+  // Thin sticky notes: stuck down along the top, and loose from there on.
   const chips = Object.keys(STARTS).map((name) => {
-    const b = make("button", "", name);
+    const b = make("button", "slip");
     b.type = "button";
+    const flap = make("span", "flap", name);
+    b.append(make("span", "lift"), flap);
+    draw(canvas(flap.appendChild(make("i")), 100, 8), [
+      curve([
+        [2, 5],
+        [30, 3.4],
+        [64, 4.6],
+        [98, 2.6],
+      ]),
+    ]);
     b.onclick = () => begin(name);
     about.append(b);
     return [name, b];
@@ -117,7 +128,7 @@
   const writing = () => document.activeElement === write;
   function float(dt, fresh) {
     if (busy) return false; // it's off being a plane
-    const r = spot(post);
+    const r = spot(leaf);
     const seen = part(
       innerHeight - r.top,
       innerHeight * 0.08,
@@ -303,7 +314,6 @@
       () => {
         document.body.classList.remove("flying");
         paper.clear();
-        $(".small", root).hidden = true;
         say(
           status,
           "Your email app should be open now. If it isn’t, just write me at me@tylereich.com.",

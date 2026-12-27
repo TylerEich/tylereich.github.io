@@ -1,7 +1,8 @@
 "use strict";
 /* ---------- a home page ----------
    One small home page for a heating company that doesn't exist, built twice:
-   the plain prototype, and the finished one. Everything is in the same place
+   the plain prototype, which is only a picture, and the finished one, which
+   works. Everything is in the same place
    in both, and in the sketch, all 300 by 440. */
 const DAYS = (() => {
   // The next three days that aren't a weekend.
@@ -40,7 +41,10 @@ function picks(label, className, names, start, then) {
 /* The parts both have: the bar of a browser, the big picture with a headline
    over it, three things to pick from, and one button. `step` is 0 for the page,
    1 for asking, and 2 for done. */
-function page(className, { top, headline, front, ask, done, words, then }) {
+function page(
+  className,
+  { top, headline, front, ask = [], done = [], words, then },
+) {
   const card = make("div", `card ${className}`);
   const bar = make("div", "h-bar");
   bar.append(make("i"), make("i"), make("i"));
@@ -83,7 +87,6 @@ function page(className, { top, headline, front, ask, done, words, then }) {
 
 /* ---------- the prototype ---------- */
 function plainCard() {
-  const field = (name) => make("span", "h-field", name);
   const { card, art } = page("proto", {
     top: [make("b", "", "logo here"), make("span", "", "menu")],
     headline: [make("span", "", "Cold house?"), make("b", "", "say more here")],
@@ -91,10 +94,9 @@ function plainCard() {
       make("p", "", "a line or two about what they do"),
       picks("What do you need?", "h-jobs", ["fix", "tune up", "new"], 0),
     ],
-    ask: [field("name"), field("phone"), field("what’s wrong?")],
-    done: [make("b", "", "ok, it sends")],
-    words: (step) => ["Contact us", "Send", "Back"][step],
+    words: () => "Contact us",
   });
+  card.inert = true; // only the finished one does anything
   el("path", { d: "M0 0L300 226M300 0L0 226", class: "p-line" }, art);
   el("path", { d: "M0 206H300", class: "p-line" }, art);
   el("path", { d: "M168 200V146L215 108L262 146V200Z", class: "p-box" }, art);

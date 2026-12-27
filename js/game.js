@@ -9,6 +9,7 @@
   const pen = node.getContext("2d");
   const said = $("#said");
   const quit = $("#quit");
+  const foot = $("#last");
   const PX = 3;
   const MONO = getComputedStyle(node).getPropertyValue("--mono");
   const S = 17; // the cube: three tiles of five and the lines between
@@ -545,6 +546,13 @@
     for (let x = X() + 140; x < W; x += next) add((last = x));
     if (last) next -= W + 4 - last;
     node.classList.add("on");
+    if (!foot.classList.contains("open")) {
+      foot.classList.add("open");
+      foot.scrollIntoView({
+        block: "end",
+        behavior: still ? "auto" : "smooth",
+      });
+    }
     node.setAttribute(
       "aria-label",
       "Rolling. Space bar hops, and hops again in the air. Escape stops it.",
@@ -569,7 +577,8 @@
       "aria-label",
       "A puzzle cube. Press the space bar to hop over the bugs again.",
     );
-    quit.hidden = true;
+    trick = 2; // a new one hops in
+    stir = clock;
     best = Math.max(best, score);
     said.textContent = words;
     wake();
@@ -660,40 +669,35 @@
     if ((next -= speed * dt) < 0) add();
   }
 
-  // Waiting: a bug walks by, another kind each time. The cube hops over one and
-  // onto the next, to show you both.
-  const PARADE = ["beetle", "snail", "worm", "ant"];
+  /* Until you play, it only sits there, the size it is in the game. Once in a
+     while it rocks over its corner, or gives a small hop. */
+  let stir = -9; // when it last did
+  let trick = 0;
   function wait() {
-    const round = still ? 0 : (clock * 0.3) | 0;
-    const t = still ? 0 : (clock * 0.3) % 1;
-    const onto = round % 2 === 1;
-    const kind = KINDS[PARADE[round % PARADE.length]];
-    const aside = 7 - kind.wide / 2; // so the middle of each walks alike
-    const far = W / 4;
-    const at = (x) => (far + 6 - x) / (2 * far + 28); // when it gets to x
-    const from = onto ? at(-7) - 0.21 : at(16);
-    const long = onto ? 0.28 : at(-26) - from;
-    const k = clamp((t - from) / long);
-    let up = 4 * k * (1 - k) * Math.min(21, G / 2 - 26);
-    pen.save();
-    pen.translate(W / 2, G);
-    pen.scale(2, 2);
-    pen.save();
-    // It lands a little early on the second one: a bug is in the way.
-    const down = t - from - 0.255;
-    if (onto && down > 0) {
-      const again = clamp(down / 0.17);
-      pen.translate(-7 + aside, 0);
-      splat(kind.wide, down * 3, kind.color);
-      up = Math.max(1.4, 7 * (1 - again) + 4 * again * (1 - again) * 9);
-    } else {
-      pen.translate((still ? 15 : mix(far + 6, -far - 22, t)) + aside, 0);
-      kind.draw(still ? 0 : clock);
+    const t = clock - stir;
+    const over = (a, b) => Math.sin(part(t, a, b) * Math.PI);
+    if (trick % 3 < 2) {
+      const lean = 0.3 * over(0, 0.46) - 0.11 * over(0.46, 0.72);
+      const side = trick % 3 ? -1 : 1;
+      // Up on one corner, so that corner stays where it is.
+      const a = Math.abs(lean);
+      const h = S / 2;
+      const way = Math.sign(lean) * side;
+      const [c, n] = [Math.cos(a), Math.sin(a)];
+      block(X() + way * (h - h * c + h * n) * 1, G - (h * c + h * n), way * a);
+      return;
     }
-    pen.restore();
-    block(0, -up - S / 2, (smooth(k) * Math.PI) / 2);
-    pen.restore();
+    const press = 0.13 * over(0, 0.16) + 0.13 * over(0.5, 0.66);
+    const k = part(t, 0.14, 0.52);
+    block(X(), G - 4 * k * (1 - k) * 7 - S / 2, 0, press);
   }
+  if (!still)
+    setInterval(() => {
+      if (on || document.hidden) return;
+      trick++;
+      stir = clock;
+      wake();
+    }, 4600);
 
   function tick(dt) {
     if (!W) return false;
@@ -704,7 +708,7 @@
     // In two halves, so a slow screen can't skip past the top of a bug.
     for (let i = 0; i < 2; i++) if (on) play(dt / 2);
     ground();
-    const resting = !on && (ended < 0 || clock - ended > 1.8);
+    const resting = !on && (ended < 0 || clock - ended > 0.25);
     if (resting) {
       if (bugs.length || slabs.length || !tiles.length) {
         bugs = [];
@@ -759,7 +763,7 @@
       pen.globalAlpha = 1;
     }
     bits = bits.filter((b) => b.t > 0);
-    return on || bits.length > 0 || !still || clock - ended < 2;
+    return on || bits.length > 0 || clock - ended < 0.7 || clock - stir < 0.9;
   }
 
   /* While it's rolling, any touch is a hop, right when it lands. Before that
@@ -782,15 +786,21 @@
   node.onkeydown = (event) => {
     const { key } = event;
     const go = key === " " || key === "Enter" || key === "ArrowUp";
-    if (on && key === "Escape") stop(count());
+    if (key === "Escape" && !quit.hidden) shut();
     else if (go && !event.repeat) on ? fell < 0 && hop() : start();
     else if (!go) return;
     event.preventDefault();
   };
-  quit.onclick = () => stop(count());
-  // Scrolling away ends it, so it never holds on to the page.
+  said.onclick = () => on || start();
+  // Back to a strip. Scrolling away does it too, so it never holds the page.
+  const shut = () => {
+    stop(count());
+    quit.hidden = true;
+    foot.classList.remove("open");
+  };
+  quit.onclick = shut;
   new IntersectionObserver(
-    ([e]) => e.intersectionRatio < 0.35 && on && stop(count()),
+    ([e]) => e.intersectionRatio < 0.35 && !quit.hidden && shut(),
     { threshold: [0, 0.35, 0.7] },
   ).observe(node);
   document.addEventListener(

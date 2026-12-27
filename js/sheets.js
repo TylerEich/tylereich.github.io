@@ -14,7 +14,7 @@ const Sheets = { lip: () => $("#sheets").getBoundingClientRect().bottom };
   const all = $$(".sheet", stage);
   const [, one, two, three] = all;
   const down = [one, two, three];
-  sketchCard($(".hold", one));
+  sketchCard($(".hold", one), one);
   $(".hold", two).append(plainCard());
   $(".hold", three).append(realCard());
   markup($(".proto", two), two);

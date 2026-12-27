@@ -48,7 +48,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="style.css?v=36b51378" />
+    <link rel="stylesheet" href="style.css?v=ef25ada2" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -66,14 +66,14 @@
     <script src="js/letters.js?v=c3fb4a48" defer></script>
     <script src="js/hand.js?v=9c14cf44" defer></script>
     <script src="js/kit.js?v=21fbc76c" defer></script>
-    <script src="js/home.js?v=7cdefbd9" defer></script>
-    <script src="js/tools.js?v=3f0fb78b" defer></script>
-    <script src="js/sheets.js?v=00400704" defer></script>
+    <script src="js/home.js?v=a59d13b4" defer></script>
+    <script src="js/sketch.js?v=20566988" defer></script>
+    <script src="js/sheets.js?v=5ed64815" defer></script>
     <script src="js/ride.js?v=94678a39" defer></script>
     <script src="js/work.js?v=e10421f8" defer></script>
     <script src="js/care.js?v=d5334103" defer></script>
     <script src="js/paper.js?v=59e03341" defer></script>
-    <script src="js/note.js?v=931eed02" defer></script>
+    <script src="js/note.js?v=36c78637" defer></script>
     <script src="js/page.js?v=b436eba8" defer></script>
     <noscript>
       <style>
@@ -402,35 +402,30 @@
               </div>
               <div class="post">
                 <div class="trail" aria-hidden="true"></div>
-                <div class="under" aria-hidden="true"></div>
-                <div class="note">
-                  <textarea
-                    class="write"
-                    aria-label="Your note to Tyler"
-                    placeholder="What do you need?"
-                    maxlength="1200"
-                    spellcheck="false"
-                  >
+                <div class="about" role="group" aria-label="Pick a start"></div>
+                <div class="leaf">
+                  <div class="under" aria-hidden="true"></div>
+                  <div class="note">
+                    <textarea
+                      class="write"
+                      aria-label="Your note to Tyler"
+                      placeholder="What do you need?"
+                      maxlength="1200"
+                      spellcheck="false"
+                    >
 Hi Tyler,
 
 I’ve got a rough idea for a website.
 
 Can we talk it through?</textarea>
+                  </div>
                 </div>
-                <p class="ask" id="ask">Write on it, or pick a start.</p>
-                <div class="about" role="group" aria-labelledby="ask"></div>
                 <a
                   id="send"
                   href="mailto:me@tylereich.com?subject=Can%20you%20take%20a%20look%3F"
-                  >Fold it and send it</a
+                  >Send it</a
                 >
-                <div class="next">
-                  <p class="small">
-                    Opens your email app. Nothing goes out until you press send
-                    there.
-                  </p>
-                  <p class="after hand" aria-live="polite"></p>
-                </div>
+                <p class="after hand" aria-live="polite"></p>
               </div>
             </div>
           </div>
@@ -448,17 +443,21 @@ Can we talk it through?</textarea>
       </div>
     </main>
 
-    <footer id="last" data-game="js/game.js?v=2d1f0ff4">
-      <div class="page">
-        <p id="said" aria-live="polite">Got a minute? Tap to hop.</p>
-        <button type="button" id="quit" hidden>Done</button>
+    <footer id="last" data-game="js/game.js?v=e7819e7b">
+      <div class="bar">
+        <div class="page">
+          <p id="said" aria-live="polite">Got a minute? Tap to hop.</p>
+          <button type="button" id="quit" hidden>Done</button>
+        </div>
       </div>
-      <canvas
-        id="game"
-        tabindex="0"
-        role="button"
-        aria-label="A puzzle cube. Press the space bar to hop over the bugs, or onto them."
-      ></canvas>
+      <div class="strip">
+        <canvas
+          id="game"
+          tabindex="0"
+          role="button"
+          aria-label="A small puzzle cube. Press the space bar to hop over the bugs, or onto them."
+        ></canvas>
+      </div>
       <p class="page fine">© 2026 Tyler Eich LLC</p>
     </footer>
     <dialog id="look" aria-label="A closer look">
